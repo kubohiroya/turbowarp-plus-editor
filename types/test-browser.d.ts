@@ -46,6 +46,7 @@ interface Window {
     stageControlCalls: string[];
     dockviewStageIdentity: {vm: object; renderer: object; canvas: Element | null};
     dockviewStageControls: string[];
+    dockviewPlaybackDuration: number;
     originalSpriteNameInput: Element;
     originalBackdropTile: Element;
     originalStageCanvas: Element;

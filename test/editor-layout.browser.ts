@@ -971,6 +971,8 @@ test('the Dockview asset connection restores the native costume and sound select
     await page.evaluate(async prefix => {
         const vm = window.vm;
         const target = vm.editingTarget;
+        const stage = vm.runtime.getTargetForStage();
+        stage.createVariable('dockview-score', 'Shared score', '', false);
         target.createVariable('dockview-counter', 'Pane counter', '', false);
         target.variables['dockview-counter'].value = 9;
         await vm.duplicateCostume(0);
@@ -1033,7 +1035,9 @@ test('the Dockview asset connection restores the native costume and sound select
     await expect(previewSelected).toContainText('Pane costume A');
     sameBounds(costumeLayout, await bounds(preview));
     await expect.poll(() => preview.locator(listArea).evaluate(node => node.scrollTop)).toBe(48);
-    await expect(preview.getByRole('img', {name: 'Pane costume A'})).toBeVisible();
+    const costumePreview = preview.getByRole('img', {name: 'Pane costume A'});
+    await expect(costumePreview).toBeVisible();
+    assert.ok((await costumePreview.boundingBox()).height <= 360);
     // The first click resumes the pane, even when it lands on another costume.
     const otherCard = await preview.locator('[class*="selector_list-item_"]').filter({hasText: 'Pane costume B'}).boundingBox();
     assert(otherCard);
@@ -1049,6 +1053,8 @@ test('the Dockview asset connection restores the native costume and sound select
     await activate(0);
     await section('Sounds').click();
     const search = toolbar.getByRole('combobox', {name: 'Search within this sprite'});
+    const [toolbarBounds, searchBounds] = await Promise.all([toolbar.boundingBox(), search.boundingBox()]);
+    assert.ok(Math.abs(toolbarBounds.x + toolbarBounds.width - searchBounds.x - searchBounds.width - 6) <= 2);
     await search.fill('Pane sound B');
     await page.getByRole('option', {name: 'Pane sound B'}).click();
     await expect(selected).toContainText('Pane sound B');
@@ -1062,6 +1068,16 @@ test('the Dockview asset connection restores the native costume and sound select
     await page.keyboard.press('Enter');
     await expect(selected).toContainText('Pane sound B');
     await expect(page.locator('[class*="sound-editor_waveform-container_"]:visible')).toBeVisible();
+    await page.evaluate(() => {
+        const start = AudioBufferSourceNode.prototype.start;
+        window.dockviewPlaybackDuration = 0;
+        AudioBufferSourceNode.prototype.start = function (...args) {
+            if (this.buffer) window.dockviewPlaybackDuration = this.buffer.duration;
+            return start.apply(this, args);
+        };
+    });
+    await editor.getByTitle('Play', {exact: true}).click();
+    await expect.poll(() => page.evaluate(() => window.dockviewPlaybackDuration)).toBeGreaterThan(0);
     await section('Code').click();
     await section('Sounds').click();
     await expect(selected).toContainText('Pane sound B');
@@ -1086,6 +1102,13 @@ test('the Dockview asset connection restores the native costume and sound select
     const variable = (group: number) => page.locator('[id="' + viewIds[group] + '-content"]')
         .getByRole('textbox', {name: 'Pane counter'});
     const first = variable(0);
+    const table = page.locator('[id="' + viewIds[0] + '-content"]').getByRole('table');
+    await expect(table.locator('th[scope="rowgroup"]')).toHaveText(['For all sprites', 'This sprite only']);
+    await expect(table.getByRole('rowheader', {name: 'Shared score', exact: true})).toBeVisible();
+    await expect(table.getByRole('rowheader', {name: 'Pane counter', exact: true})).toBeVisible();
+    const [nameColumn, valueColumn] = await Promise.all(['Variable name', 'Value'].map(name =>
+        table.getByRole('columnheader', {name, exact: true}).boundingBox()));
+    assert.ok(nameColumn.width < valueColumn.width);
     await expect(first).toBeEditable();
     const width = (await first.boundingBox()).width;
     await first.fill('17');
@@ -1104,6 +1127,43 @@ test('the Dockview asset connection restores the native costume and sound select
     await expect(variable(1)).toHaveValue('23');
     assert.equal(await page.evaluate(() => window.vm.editingTarget.variables['dockview-counter'].value), 23);
     assert.deepEqual(errors, []);
+});
+
+test('the block context menu shows icons by default and duplicates a block', {timeout: 45_000}, async t => {
+    for (const enabled of [true, false]) {
+        const page = await openBrowser(t, path.join(pinnedGui(), 'build'), buildPrefix);
+        await page.goto(origin + buildPrefix + 'editor.html?lang=en' + (enabled ? '' : '&twPlusContextMenuIcons=0'));
+        await page.waitForFunction(() => window.vm?.editingTarget?.isOriginal && window.ScratchBlocks?.getMainWorkspace());
+        await page.evaluate(() => {
+            const vm = window.vm;
+            vm.editingTarget.blocks.createBlock({
+                id: 'context-menu-fixture', opcode: 'event_whenflagclicked', topLevel: true,
+                shadow: false, parent: null, next: null, x: 280, y: 180, inputs: {}, fields: {}
+            });
+            vm.refreshWorkspace();
+        });
+        await page.locator('[data-id="context-menu-fixture"]:visible').first().click({button: 'right'});
+        const menu = page.locator('.blocklyContextMenu:visible');
+        const duplicate = menu.getByRole('menuitem', {name: 'Duplicate', exact: true});
+        await expect(duplicate).toBeVisible();
+        const iconCounts = await menu.getByRole('menuitem').evaluateAll(items =>
+            items.map(item => item.querySelectorAll('svg').length));
+        assert.ok(iconCounts.length > 1);
+        assert.ok(iconCounts.every(count => count === (enabled ? 1 : 0)), JSON.stringify(iconCounts));
+        const countFlagBlocks = () => page.evaluate(() => window.ScratchBlocks.getMainWorkspace().getTopBlocks(false)
+            .filter(block => block.type === 'event_whenflagclicked').length);
+        const countVmFlagBlocks = () => page.evaluate(() => {
+            const blocks = window.vm.editingTarget.blocks;
+            return blocks.getScripts().filter(id => blocks.getBlock(id).opcode === 'event_whenflagclicked').length;
+        });
+        const originalCount = await countFlagBlocks();
+        await duplicate.click();
+        await expect.poll(countVmFlagBlocks).toBe(originalCount + 1);
+        // Place the new block to clear Blockly's temporary insertion marker.
+        await page.mouse.move(700, 480);
+        await page.mouse.click(700, 480);
+        await expect.poll(countFlagBlocks).toBe(originalCount + 1);
+    }
 });
 
 test('two Dockview code panes keep independent positions and zoom for the same sprite', {timeout: 45_000}, async t => {
