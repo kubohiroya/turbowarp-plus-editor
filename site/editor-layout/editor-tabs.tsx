@@ -2,8 +2,10 @@ import React from 'react';
 import {createSurface} from '@kubohiroya/turbowarp-editor-surfaces';
 import {DockablePanel, OpenWindowButton, useWindowHost} from '@kubohiroya/turbowarp-editor-windows';
 import {desktopCodeEnabled, openDesktopCode} from '../editor-views/desktop-code.ts';
-import styles from '@kubohiroya/turbowarp-editor-layout/editor.css';
-import {layoutFlags} from './index.tsx';
+import styles from '@kubohiroya/turbowarp-plus-editor-layout/editor.css';
+import {layoutFlags, layoutOptIns, WindowLayoutContext} from './index.tsx';
+import {useSpriteTabs} from '@kubohiroya/turbowarp-plus-editor-layout/sprite-tabs';
+import '@kubohiroya/turbowarp-plus-editor-layout/dockview-styles';
 import {attachBackpackDrop} from '../editor-backpack/integration.ts';
 import {BackCodeWindows, SpriteCodeProvider, useCodeWindows} from '@kubohiroya/turbowarp-editor-views/sprite-code-windows';
 
@@ -16,7 +18,15 @@ const resizeCode = () => {
 
 export function EditorTabLayout({vm, activeEditorTab, editorTargetIsStage, showUndock, locale, layout, render}) {
     const host = useWindowHost();
-    const code = useCodeWindows({vm, host, locale, enabled: (layoutFlags.spriteCodeWindows || layoutFlags.standardLayout) && !desktopCodeEnabled});
+    const {plusLayout} = React.useContext(WindowLayoutContext);
+    const spriteTabsAvailable = layoutFlags.standardLayout && layoutOptIns.dockviewSpriteTabs;
+    const spriteTabsEnabled = plusLayout && spriteTabsAvailable;
+    const spriteTabs = useSpriteTabs({
+        available: spriteTabsAvailable, enabled: spriteTabsEnabled, vm, locale, className: styles.spriteTabs,
+        activeSection: activeEditorTab, resize: () => requestAnimationFrame(resizeCode)
+    });
+    const code = useCodeWindows({vm, host, locale,
+        enabled: !spriteTabsEnabled && (layoutFlags.spriteCodeWindows || layoutFlags.standardLayout) && !desktopCodeEnabled});
     const [states, setStates] = React.useState([]);
     const action = React.useRef(null);
     const previousActive = React.useRef(null);
@@ -89,16 +99,22 @@ export function EditorTabLayout({vm, activeEditorTab, editorTargetIsStage, showU
         <div className={styles.tabRow}>{tabs}{tabAction}</div>;
 
     const content = render({...layout,
-        renderEditorTabRow,
+        renderEditorTabRow: tabs => {
+            const row = renderEditorTabRow(tabs);
+            return spriteTabs.renderEditorTabRow ? spriteTabs.renderEditorTabRow(row) : row;
+        },
         isEditorPanelOpen: index => Boolean(getMount(index)),
-        renderEditorPanel: (index, children) => <DockablePanel
-            dockLabel={dockLabel}
-            mount={getMount(index)}
-            onDock={() => index === codeTab && code?.front ? code.front.connection.close() : surfaces[index].dock()}
-            onResize={index === codeTab ? resizeCode : undefined}
-        >{children}</DockablePanel>
+        renderEditorPanel: (index, children) => {
+            const panel = <DockablePanel
+                dockLabel={dockLabel}
+                mount={getMount(index)}
+                onDock={() => index === codeTab && code?.front ? code.front.connection.close() : surfaces[index].dock()}
+                onResize={index === codeTab ? resizeCode : undefined}
+            >{children}</DockablePanel>;
+            return spriteTabs.renderEditorPanel ? spriteTabs.renderEditorPanel(index, panel) : panel;
+        }
     });
-    return <SpriteCodeProvider value={code?.context ?? null}>
+    return <SpriteCodeProvider value={spriteTabs.context ?? code?.context ?? null}>
         {content}
         {code && <BackCodeWindows vm={vm} windows={code.windows} front={code.front}
             previewClass={styles.codePreview} attachBackpackDrop={attachBackpackDrop} />}

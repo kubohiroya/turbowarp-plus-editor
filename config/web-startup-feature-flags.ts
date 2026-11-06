@@ -25,3 +25,11 @@ export function readWebStartupFeatureFlags(search = '') {
         twPlusWorkspaceMinimap: params.get('twPlusWorkspaceMinimap')
     });
 }
+
+export function readLayoutOptIns(search = '') {
+    const params = new URLSearchParams(search);
+    return {
+        extensionFileMenu: params.get('twPlusExtensionFileMenu') === '1',
+        dockviewSpriteTabs: params.get('twPlusDockviewSpriteTabs') === '1'
+    };
+}

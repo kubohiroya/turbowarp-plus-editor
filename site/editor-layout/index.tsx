@@ -1,9 +1,9 @@
 import React from 'react';
 import {IconMenuButton} from '@kubohiroya/turbowarp-plus-editor-ui';
-import {readWebStartupFeatureFlags} from '../../config/web-startup-feature-flags.ts';
-import {createStandardLayout} from '@kubohiroya/turbowarp-editor-layout/standard-layout';
-import styles from '@kubohiroya/turbowarp-editor-layout/editor.css';
-import targetStyles from '@kubohiroya/turbowarp-editor-layout/targets.css';
+import {readLayoutOptIns, readWebStartupFeatureFlags} from '../../config/web-startup-feature-flags.ts';
+import {createStandardLayout} from '@kubohiroya/turbowarp-plus-editor-layout/standard-layout';
+import styles from '@kubohiroya/turbowarp-plus-editor-layout/editor.css';
+import targetStyles from '@kubohiroya/turbowarp-plus-editor-layout/targets.css';
 import {EditorFullscreenButton, WindowDesktop, WindowList} from '@kubohiroya/turbowarp-editor-windows';
 import '@kubohiroya/turbowarp-editor-windows/styles.css';
 import {EditorTabLayout} from './editor-tabs.tsx';
@@ -11,7 +11,9 @@ import {StageDisplayMenuContext, WindowLayoutContext} from './context.ts';
 import {setHorizontalBlockPalette} from '../horizontal-block-palette/index.ts';
 
 export {WindowLayoutContext} from './context.ts';
-export const layoutFlags = readWebStartupFeatureFlags(typeof window === 'undefined' ? '' : window.location.search);
+const startupSearch = typeof window === 'undefined' ? '' : window.location.search;
+export const layoutFlags = readWebStartupFeatureFlags(startupSearch);
+export const layoutOptIns = readLayoutOptIns(startupSearch);
 export const stageCanUndock = layoutFlags.stagePanel || (layoutFlags.standardLayout && layoutFlags.stageDisplayMenu);
 const layoutMenuIcon = (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
