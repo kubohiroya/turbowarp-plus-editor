@@ -8,6 +8,7 @@ import {decorateSurface} from '../editor-backpack/surface-styles.ts';
 import {layoutFlags, layoutViews, stageCanUndock, stageDrawerEnabled, WindowLayoutContext} from './index.tsx';
 import styles from '@kubohiroya/turbowarp-plus-editor-layout/editor.css';
 
+const smallStageWidth = 240;
 const desktopPopout = createDesktopPanelHost('stage', 'twPlusStagePopout', 680, 520);
 const externalHost = desktopPopout ?? (layoutFlags.standardLayout ? createWebPanelHost('stage', 680, 520) : null);
 
@@ -85,7 +86,7 @@ function StageViewport({aspect, width, defaultWidth, floating, workspace, useNat
         const measure = () => {
             const height = node.clientHeight - (header.current?.offsetHeight ?? 0) - 8;
             if (node.clientWidth < 12 || height < 1) return;
-            const limit = workspace ? defaultWidth : Infinity;
+            const limit = workspace && defaultWidth === smallStageWidth ? smallStageWidth : Infinity;
             setFloatingWidth(Math.max(1, Math.floor(Math.min(node.clientWidth - 12, height * aspect, limit))));
         };
         const observer = new (inputDocument?.defaultView.ResizeObserver ?? ResizeObserver)(measure);
@@ -95,7 +96,7 @@ function StageViewport({aspect, width, defaultWidth, floating, workspace, useNat
         return () => observer.disconnect();
     }, [aspect, defaultWidth, fit, inputDocument, workspace]);
 
-    const displayWidth = fit ? floatingWidth ?? Math.min(240, width ?? defaultWidth) : width;
+    const displayWidth = fit ? floatingWidth ?? Math.min(smallStageWidth, width ?? defaultWidth) : width;
     const canvas = <>
         {render(displayWidth, Boolean(stageDrawer || fit || externalBounds || resizable), inputDocument)}
         {resizable && ['left', 'bottom', 'corner'].map(edge => <StageResizeHandle key={edge}

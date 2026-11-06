@@ -1258,6 +1258,9 @@ test('the Dockview stage keeps its renderer, controls and input through split an
     await expect(groups).toHaveCount(2);
     await expect(dockedStage.locator('[data-gui-stage] canvas')).toBeVisible();
     assert.ok((await stageGroup.boundingBox()).x > (await codeGroup.boundingBox()).x);
+    await expect(stageGroup.getByRole('button', {name: 'Editor panel layout'})).toHaveCount(0);
+    await expect(codeGroup.getByRole('button', {name: 'Editor panel layout'})).toBeVisible();
+    await expect.poll(async () => (await canvas.boundingBox()).width).toBeGreaterThan(480);
     await assertStage();
 
     const sash = workspace.locator('.dv-sash:visible').first();
