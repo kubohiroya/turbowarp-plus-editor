@@ -3,7 +3,7 @@ import type {ExternalYamlFilePort} from '@kubohiroya/turbowarp-document-editor';
 import {IconMenuButton} from '@kubohiroya/turbowarp-plus-editor-ui';
 import {createTargetSwitchFeedback} from '@kubohiroya/turbowarp-plus-editor-ui/busy-cursor';
 import {readWebStartupFeatureFlags} from '../../config/web-startup-feature-flags.ts';
-import {useDockviewStage} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
+import {getDocumentWorkspace, useDockviewStage} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {createStandardLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/standard-layout';
 import styles from '@kubohiroya/turbowarp-plus-editor-workbench/editor.css';
 import targetStyles from '@kubohiroya/turbowarp-plus-editor-workbench/targets.css';
@@ -83,8 +83,10 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
         const agents = aiAgents.drawerMenu;
         if (typeof (window as Window & {showDirectoryPicker?: unknown}).showDirectoryPicker !== 'function') return {agents};
         const marks = (directory: FileSystemDirectoryHandle, update) => followChangeMarks(vm, directory, update);
+        const {open: openFile} = getDocumentWorkspace(vm);
         return {views: [
-            {id: 'project' as const, render: ({locale}) => renderProjectFolderExplorer(React.createElement, {vm, locale, marks})},
+            {id: 'project' as const, render: ({locale}) =>
+                renderProjectFolderExplorer(React.createElement, {vm, locale, marks, openFile})},
             {id: 'git-history' as const, render: ({locale}) => renderHistoryView(React.createElement, {vm, locale})}
         ], agents};
     }, [vm]);
