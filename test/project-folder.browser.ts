@@ -95,6 +95,7 @@ test('the browser folder commands save localized Git diffs to the original worki
     ]);
     const git = (...args: string[]) => execFileSync('git', args, {cwd: folder, encoding: 'utf8'}).trim();
     git('init', '-q');
+    git('config', 'core.autocrlf', 'false');
     git('add', '.');
     git('-c', 'user.name=Editor folder fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture');
     await writeFile(path.join(folder, 'new.txt'), 'A new file\n');
