@@ -246,8 +246,8 @@ test('the browser folder commands save localized Git diffs to the original worki
     await editNote('working draft');
     await previewButton('Diff').click();
     await expect(preview.locator('.twpf-diff-headings')).toContainText(git('rev-parse', 'HEAD').slice(0, 8));
-    await expect(leftCode.locator('.twpf-syntax-string')).toContainText('committed');
-    await expect(rightCode.locator('.twpf-syntax-string')).toContainText('working draft');
+    await expect(leftCode.locator('.twpf-syntax-string', {hasText: 'committed'})).toBeVisible();
+    await expect(rightCode.locator('.twpf-syntax-string', {hasText: 'working draft'})).toBeVisible();
     await expect(leftCode.getByText('// Header', {exact: true})).toHaveCount(0);
     await previewButton('Full file').click();
     await expect(leftCode.getByText('// Header', {exact: true})).toBeVisible();
