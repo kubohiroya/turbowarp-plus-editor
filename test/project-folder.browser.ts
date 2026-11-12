@@ -227,12 +227,22 @@ test('the browser folder commands save localized Git diffs to the original worki
     await expect.poll(() => preview.getByRole('img', {name: costume.md5ext}).evaluate((image: HTMLImageElement) =>
         image.naturalWidth)).toBe(32);
     await closeFile(costume.md5ext);
+    const expectPlayback = async (selector: string) => {
+        const media = preview.locator(selector);
+        await media.evaluate(async (element: HTMLMediaElement) => {
+            element.muted = true;
+            await element.play();
+        });
+        await expect.poll(() => media.evaluate((element: HTMLMediaElement) => element.currentTime)).toBeGreaterThan(0);
+    };
     await openFile(`assets/${sound.md5ext}`);
     await expect.poll(() => preview.locator('audio[controls]').evaluate((audio: HTMLAudioElement) => audio.duration))
         .toBeCloseTo(0.1);
+    await expectPlayback('audio[controls]');
     await closeFile(sound.md5ext);
     await openFile('clip.webm');
     await expect.poll(() => preview.locator('video[controls]').evaluate((video: HTMLVideoElement) => video.videoWidth)).toBe(16);
+    await expectPlayback('video[controls]');
     await closeFile('clip.webm');
     await drawerBar.getByRole('button', {name: 'Sprites', exact: true}).click();
     assert.deepEqual(await page.evaluate(() => {
