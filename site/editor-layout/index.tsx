@@ -13,7 +13,7 @@ import {EditorTabLayout} from './editor-tabs.tsx';
 import {stageLauncherSlot, StageDisplayMenuContext, TargetSwitchContext, WindowLayoutContext} from './context.ts';
 import {setHorizontalBlockPalette} from '../horizontal-block-palette/index.ts';
 import {renderProjectFolderExplorer} from '@kubohiroya/turbowarp-plus-editor-project-folder/explorer';
-import {followChangeMarks, renderHistoryView} from '@kubohiroya/turbowarp-plus-editor-git';
+import {followChangeMarks, readProjectHeadFile, renderHistoryView} from '@kubohiroya/turbowarp-plus-editor-git';
 import {createAiAgents} from '@kubohiroya/turbowarp-plus-editor-workbench/ai-agents';
 
 export {WindowLayoutContext} from './context.ts';
@@ -83,10 +83,12 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
         const agents = aiAgents.drawerMenu;
         if (typeof (window as Window & {showDirectoryPicker?: unknown}).showDirectoryPicker !== 'function') return {agents};
         const marks = (directory: FileSystemDirectoryHandle, update) => followChangeMarks(vm, directory, update);
+        const readBaseline = (directory: FileSystemDirectoryHandle, path: string, limit: number) =>
+            readProjectHeadFile(vm, directory, path, limit);
         const {open: openFile} = getDocumentWorkspace(vm);
         return {views: [
             {id: 'project' as const, render: ({locale}) =>
-                renderProjectFolderExplorer(React.createElement, {vm, locale, marks, openFile})},
+                renderProjectFolderExplorer(React.createElement, {vm, locale, marks, openFile, readBaseline})},
             {id: 'git-history' as const, render: ({locale}) => renderHistoryView(React.createElement, {vm, locale})}
         ], agents};
     }, [vm]);

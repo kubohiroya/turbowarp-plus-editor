@@ -15,6 +15,8 @@ const block = (opcode, next, parent, inputs = {}, position = {}) =>
 const target = (name, isStage, blocks, costumes, sounds = []) =>
     ({isStage, name, variables: {}, lists: {}, broadcasts: {}, blocks, comments: {}, costumes, sounds, currentCostume: 0, volume: 100});
 const projectFile = 'project.source.json';
+const noteFile = 'notes.js';
+const note = (value: string) => ['// Header', `export const note = "${value}";`, '// Footer', ''].join('\n');
 const origin = 'http://localhost:41015';
 const prefix = '/turbowarp-plus-editor/';
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -85,6 +87,7 @@ test('the browser folder commands save localized Git diffs to the original worki
         writeFile(path.join(folder, 'assets', costume.md5ext), svg),
         writeFile(path.join(folder, 'assets', sound.md5ext), wav),
         writeFile(path.join(folder, 'clip.webm'), videoFixture),
+        writeFile(path.join(folder, noteFile), '\uFEFF' + note('committed').replaceAll('\n', '\r\n')),
         writeFile(path.join(folder, 'embedded-extensions.json'), stringify({formatVersion: 1, extensions: []})),
         writeFile(path.join(folder, 'sb3-source.json'), stringify({formatVersion: 1, project: projectFile,
             embeddedExtensions: 'embedded-extensions.json', assetsDirectory: 'assets',
@@ -94,6 +97,7 @@ test('the browser folder commands save localized Git diffs to the original worki
     git('init', '-q');
     git('add', '.');
     git('-c', 'user.name=Editor folder fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture');
+    await writeFile(path.join(folder, 'new.txt'), 'A new file\n');
 
     const args = ['--enable-experimental-web-platform-features', '--enable-unsafe-swiftshader'];
     if (process.platform === 'darwin') args.push('--single-process', '--no-zygote', '--disable-crash-reporter');
@@ -218,10 +222,65 @@ test('the browser folder commands save localized Git diffs to the original worki
     const openFile = (name: string) => page.locator(`[data-path="${name}"]`).click();
     const closeFile = (name: string) => fileTab(name).locator('.dv-default-tab-action').click();
     await openFile(projectFile);
-    await expect(preview.locator('.hljs-attr').first()).toHaveText('"targets"');
+    await expect(preview.locator('.twpf-syntax-name').first()).toHaveText('"targets"');
     await openFile(projectFile);
     await expect(fileTab(projectFile)).toHaveCount(1);
     await closeFile(projectFile);
+
+    await page.locator(`[data-path="${noteFile}"]`).press('Enter');
+    const editor = preview.getByRole('textbox', {name: noteFile, exact: true});
+    const previewButton = (name: string) => preview.getByRole('button', {name, exact: true});
+    const leftCode = preview.locator('.cm-merge-a .cm-content');
+    const rightCode = preview.locator('.cm-merge-b .cm-content');
+    await expect(editor.locator('.twpf-syntax-keyword').first()).toHaveText('export');
+    await previewButton('Diff').click();
+    await expect(preview.getByText('No differences.', {exact: true})).toBeVisible();
+    await previewButton('Edit').click();
+    const editNote = async (value: string) => {
+        await editor.focus();
+        await page.keyboard.press('ControlOrMeta+a');
+        await page.keyboard.insertText(note(value));
+        await expect(previewButton('Save file')).toBeEnabled();
+    };
+    await editNote('working draft');
+    await previewButton('Diff').click();
+    await expect(preview.locator('.twpf-diff-headings')).toContainText(git('rev-parse', 'HEAD').slice(0, 8));
+    await expect(leftCode.locator('.twpf-syntax-string')).toContainText('committed');
+    await expect(rightCode.locator('.twpf-syntax-string')).toContainText('working draft');
+    await expect(leftCode.getByText('// Header', {exact: true})).toHaveCount(0);
+    await previewButton('Full file').click();
+    await expect(leftCode.getByText('// Header', {exact: true})).toBeVisible();
+    await expect(rightCode.getByText('// Footer', {exact: true})).toBeVisible();
+    await previewButton('Changes only').click();
+    await expect(leftCode.getByText('// Header', {exact: true})).toHaveCount(0);
+    await previewButton('Edit').click();
+    await expect(editor).toContainText('working draft');
+    await editor.press('ControlOrMeta+s');
+    await expect(preview.getByText('File saved.', {exact: true})).toBeVisible();
+    assert.equal(await readFile(path.join(folder, noteFile), 'utf8'), '\uFEFF' + note('working draft').replaceAll('\n', '\r\n'));
+    assert.equal(git('diff', '--cached', '--name-only'), '');
+
+    await editNote('conflicting draft');
+    await writeFile(path.join(folder, noteFile), note('external'));
+    await previewButton('Save file').click();
+    await expect(preview.getByRole('status')).toContainText('The file changed outside this tab.');
+    assert.equal(await readFile(path.join(folder, noteFile), 'utf8'), note('external'));
+    await expect(editor).toContainText('conflicting draft');
+    page.once('dialog', dialog => dialog.dismiss());
+    await closeFile(noteFile);
+    await expect(fileTab(noteFile)).toBeVisible();
+    page.once('dialog', dialog => dialog.accept());
+    await closeFile(noteFile);
+    await expect(fileTab(noteFile)).toHaveCount(0);
+    git('restore', '--', noteFile);
+
+    await openFile('new.txt');
+    await previewButton('Diff').click();
+    await expect(preview.getByText('This file is not in the latest commit.', {exact: true})).toBeVisible();
+    await expect(rightCode).toContainText('A new file');
+    await closeFile('new.txt');
+    await rm(path.join(folder, 'new.txt'));
+
     await openFile('assets');
     await openFile(`assets/${costume.md5ext}`);
     await expect.poll(() => preview.getByRole('img', {name: costume.md5ext}).evaluate((image: HTMLImageElement) =>
