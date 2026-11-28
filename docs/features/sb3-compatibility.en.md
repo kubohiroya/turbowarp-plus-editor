@@ -1,8 +1,8 @@
-# TurboWarp-Plus-Editor: SB3 compatibility and feature list
+# TurboWarp Plus Editor: SB3 compatibility and feature list
 
 [日本語](sb3-compatibility.md)
 
-**TurboWarp-Plus-Editor opens `.sb3` files saved by Scratch 3 and by standard TurboWarp alike.** Use "File" → "Open SB3 File…" for both. The same item also opens the older `.sb` and `.sb2` formats. You can edit and run both standard Scratch blocks and the TurboWarp-specific blocks included in the editor. Projects that use custom extensions open as long as the extensions can be fetched and the required permission to run them is granted. [Loading projects in TurboWarp](https://docs.turbowarp.org/scratch-accounts) · [TurboWarp-specific blocks](https://docs.turbowarp.org/blocks) · [Custom extensions](https://docs.turbowarp.org/development/extensions/introduction)
+**TurboWarp Plus Editor opens `.sb3` files saved by Scratch 3 and by standard TurboWarp alike.** Use "File" → "Open SB3 File…" for both. The same item also opens the older `.sb` and `.sb2` formats. You can edit and run both standard Scratch blocks and the TurboWarp-specific blocks included in the editor. Projects that use custom extensions open as long as the extensions can be fetched and the required permission to run them is granted. [Loading projects in TurboWarp](https://docs.turbowarp.org/scratch-accounts) · [TurboWarp-specific blocks](https://docs.turbowarp.org/blocks) · [Custom extensions](https://docs.turbowarp.org/development/extensions/introduction)
 
 Each verdict describes **a normal Scratch 3 or standard TurboWarp SB3 right after it is opened in the public editor (GitHub Pages) of TurboWarp Plus Editor**. The project contains no Plus extensions or Plus-specific data, and the editor starts with its default settings. "Yes" means the feature works with ordinary project data, "No" means it does not work in that state, and "N/A" means the operation happens outside the editor. When extra extensions, data or startup settings are needed, or a feature only works in a development build, the last column says so.
 

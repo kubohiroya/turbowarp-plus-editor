@@ -1,16 +1,16 @@
 # Scratch数値入力の仕様メモ（全角数字・小数・整数の扱い）
 
-対象：TurboWarp-Plus-Editor の数値引数欄。2026年11月19日、code-views 0.22.1 と Editor の接続を確認。入力時の半角変換は実装済みで、追加の警告・実行前検査は提案です。
+対象：TurboWarp Plus Editor の数値引数欄。2026年11月19日、code-views 0.22.1 と Plus Editor の接続を確認。入力時の半角変換は実装済みで、追加の警告・実行前検査は提案です。
 
 ## 1. 背景と実装状況
 
-- 数値の引数欄では、キーボードの文字制限だけでは日本語 IME の確定入力を制限できず、全角数字が残る場合がありました。現在は code-views の installBlockNumberInput を、Editor のブロック登録時に組み込んでいます。
+- 数値の引数欄では、キーボードの文字制限だけでは日本語 IME の確定入力を制限できず、全角数字が残る場合がありました。現在は code-views の installBlockNumberInput を、Plus Editor のブロック登録時に組み込んでいます。
 - 対象は、Scratch Blocks の restrictor_（1文字ずつの入力制限）を持つ入力欄です。数値・整数・角度・リストの位置などの欄が含まれます。文字列の引数欄には適用しません。
 - この文書は入力時の変換を説明します。Scratch 実行時のすべての数値変換や、標準 Scratch の公式仕様を定義するものではありません。
 
 ## 2. 数値と整数の用語（検討用）
 
-- ScratchNumericInput と ScratchIntegerInput は、このメモで提案を整理するための独自名です。次の正規表現による値全体の検証は、現在の Editor には導入していません。既存の各欄の入力制限と検証に従います。
+- ScratchNumericInput と ScratchIntegerInput は、このメモで提案を整理するための独自名です。次の正規表現による値全体の検証は、現在の Plus Editor には導入していません。既存の各欄の入力制限と検証に従います。
 - ScratchNumericInput：座標・角度・秒数・拡大率などの一般の数値引数を想定します。
 - ScratchIntegerInput：リストの位置・繰り返し回数など、整数を前提とする引数を想定します。
 - これらは JSON Schema や ECMAScript の正式な型名ではありません。空白・Infinity・16進数などの実行時の扱いを変更する契約でもありません。
@@ -53,7 +53,7 @@ ScratchIntegerInput
 
 ## 7. 実装の参照先
 
-- 確認対象は package-lock.json と一致する code-views 0.22.1 の公開アーカイブです。src/block-number-input.ts が変換・IME・入力制限の処理を持ち、Editor の site/plus-integration.ts が registerBlockShapes から接続します。
-- 切り戻す場合は、Editor の接続と code-views の固定を検証済みの組み合わせへ戻して再ビルドします。入力時の処理を戻しても、すでに確定・保存した値は自動で元には戻りません。保存前の作品を保持してください。
+- 確認対象は package-lock.json と一致する code-views 0.22.1 の公開アーカイブです。src/block-number-input.ts が変換・IME・入力制限の処理を持ち、Plus Editor の site/plus-integration.ts が registerBlockShapes から接続します。
+- 切り戻す場合は、Plus Editor の接続と code-views の固定を検証済みの組み合わせへ戻して再ビルドします。入力時の処理を戻しても、すでに確定・保存した値は自動で元には戻りません。保存前の作品を保持してください。
 
-[Code Views](https://github.com/kubohiroya/turbowarp-plus-editor-code-views) · [Editor の接続](https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/site/plus-integration.ts)
+[Code Views](https://github.com/kubohiroya/turbowarp-plus-editor-code-views) · [Plus Editor の接続](https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/site/plus-integration.ts)

@@ -1,10 +1,10 @@
 # リソース利用宣言の接続と検証
 
-関連Issue: [Editor #738](https://github.com/kubohiroya/turbowarp-plus-editor/issues/738)、[契約 #9](https://github.com/kubohiroya/turbowarp-extension-manifest/issues/9)、[family #134](https://github.com/kubohiroya/turbowarp-plus-packages/issues/134)、[画面 #99](https://github.com/kubohiroya/turbowarp-extension-security-dialog/issues/99)。
+関連Issue: [Plus Editor #738](https://github.com/kubohiroya/turbowarp-plus-editor/issues/738)、[契約 #9](https://github.com/kubohiroya/turbowarp-extension-manifest/issues/9)、[family #134](https://github.com/kubohiroya/turbowarp-plus-packages/issues/134)、[画面 #99](https://github.com/kubohiroya/turbowarp-extension-security-dialog/issues/99)。
 
 各拡張の `package.json` にある `turbowarpExtension.resourceDeclaration` が情報源です。既存manifestパッケージの契約で検証し、familyの生成する `extensions-v1.json` に運びます。ダッシュボードもこの生成済みカタログを使い、リポジトリHEADの宣言を公開済みnpm版へ混ぜません。
 
-Editorは既存の `plusCatalog` を `createCatalogLibrary` と `createProjectSecurityReview` に渡します。表示、型、検証、対象版の照合は独立パッケージが担当します。Editor・Scratch GUIに表示本体やパッケージ名からの推測表を追加しません。固定GUI `b2e75a129546db48e6563f72c80a3d3d46d86fb5` の既存接続口で対応できます。
+Editorは既存の `plusCatalog` を `createCatalogLibrary` と `createProjectSecurityReview` に渡します。表示、型、検証、対象版の照合は独立パッケージが担当します。Plus Editor・Scratch GUIに表示本体やパッケージ名からの推測表を追加しません。固定GUI `b2e75a129546db48e6563f72c80a3d3d46d86fb5` の既存接続口で対応できます。
 
 - 追加画面と作品を開く確認画面は、共通の `ExtensionRow` で通常はアイコンのみを表示し、クリック・Enter・Spaceでラベルと説明を展開します。
 - 利用条件、用途、連携先、通信の方向・内容を展開して読めます。

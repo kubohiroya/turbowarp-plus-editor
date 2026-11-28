@@ -1,6 +1,11 @@
-# TurboWarp-Plus-Editorの責務と配信
+# TurboWarp Plus Editorの責務と配信
 
-本リポジトリは、TurboWarp-Plus-Editorの統合・検証・GitHub Pages配信を所有します。名称は **TurboWarp-Plus-Editor** で統一します。
+本リポジトリは、TurboWarp Plus Editorの統合・検証・GitHub Pages配信を所有します。名称は次のとおり統一します。
+
+- 正式名称は **TurboWarp Plus Editor** です。
+- 短縮名は **Plus Editor** です。単独の「Plus Editor」「Plus」でエディターを指しません。
+- スペースや記号を使えない場所（パッケージ名・リポジトリ名・URL・ファイル名・識別子など）では **`turbowarp-plus-editor`** と書きます。`TurboWarp-Plus-Editor` のようなハイフン区切りの大文字表記は使いません。
+- **TurboWarp Plus** は、エディターではなくファミリー（TurboWarp Plus Project）と、その拡張カタログ・ブランドを指す名前です。
 
 ## 依存方向
 
@@ -26,7 +31,7 @@
 
 フォーク（`kubohiroya/scratch-gui`・`kubohiroya/scratch-vm`）への本家 develop の取り込みと、`guiRevision` / `vmRevision` / `vmBaseRevision` / `packagerRevision` の更新は、[turbowarp-plus-packages](https://github.com/kubohiroya/turbowarp-plus-packages) の `npm run upstream:sync -- --repos-dir <親dir>` で行います。このコマンドは、フォークの追従ブランチと本リポジトリの `chore/upstream/sync-<id>` をローカルに作り、上の照合を含む CI と同じ検証を走らせて報告します。push と PR の作成は `--publish` を付けたときだけ行い、1件ずつ確認を取ります。手順、衝突時の再開、リリースまでの流れは、同リポジトリの [docs/release-executor.md の「本家追従」](https://github.com/kubohiroya/turbowarp-plus-packages/blob/main/docs/release-executor.md#本家追従turbowarp-plus-editor)を参照してください。フォークの PR はマージコミットで入れます。squash では、固定した SHA が develop から辿れなくなります。
 
-## 実験で起動する Editor の版
+## 実験で起動する Plus Editor の版
 
 最新版の実験では開始時にリモート `main` を解決し、その SHA の checkout と固定依存で成果物を用意します。過去版を再現する場合は、対象の完全な SHA を指定して結果を区別します。
 
@@ -40,9 +45,9 @@ Web の実験ランナーは、実際に配信する `build-info.json` の `site
 
 Desktop の公式アプリに Plus を組み込む試験用コピーでは、`test/stage3/check-desktop.ts` が `.app` の ASAR にある `gui/build-info.json` の `editorRevision` を照合します。Plus Desktop の製品パッケージは、同じ期待値で `node scripts/desktop/check-editor-revision.ts /absolute/path/to/TurboWarp-Plus.app` を実行すると、`plus-gui` に同梱された版を起動前に検証できます。公式 Desktop を使う D3 作品プロセス CI の結果は別に扱います。
 
-### Editor ホストのローカル検証
+### Plus Editor ホストのローカル検証
 
-固定 GUI と Packager を準備し、通常の `build:pages` の設定に `TW_PLUS_TEST_EDITOR_HOST=1` を追加して検証用の Editor をビルドします。ヘッドレス Chromium の初期作品で、作品フォルダと Git が使うホストを、最小ランタイムと共通の `verifyEditorHost` で照合します。
+固定 GUI と Packager を準備し、通常の `build:pages` の設定に `TW_PLUS_TEST_EDITOR_HOST=1` を追加して検証用の Plus Editor をビルドします。ヘッドレス Chromium の初期作品で、作品フォルダと Git が使うホストを、最小ランタイムと共通の `verifyEditorHost` で照合します。
 
 ```sh
 TW_PLUS_TEST_EDITOR_HOST=1 npm run build:pages
@@ -88,7 +93,7 @@ curl -fsS -H 'Cache-Control: no-cache' \
 
 #### 公開版での復旧確認
 
-配信と公開後検証の結果を確認し、公開 URL の `siteRevision` が対象 SHA または修正を含むと照合済みの後続 SHA に一致することを確かめます。公開 Editor をヘッドレス Chromium で開き、変更箇所を操作します。Dockview のコードパネルの場合は、左右をタブクリックと Enter キーで切り替えます。選択中だけにパレットとズームボタンが出ること、両パネルに半透明の衣装サムネイルとミニマップが出ること、衣装が各スプライトに対応することを確認します。パネルの位置と大きさ、ズームインの動作も確認し、配信 SHA と結果を関連 Issue に残します。 [公開 Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html)
+配信と公開後検証の結果を確認し、公開 URL の `siteRevision` が対象 SHA または修正を含むと照合済みの後続 SHA に一致することを確かめます。公開 Plus Editor をヘッドレス Chromium で開き、変更箇所を操作します。Dockview のコードパネルの場合は、左右をタブクリックと Enter キーで切り替えます。選択中だけにパレットとズームボタンが出ること、両パネルに半透明の衣装サムネイルとミニマップが出ること、衣装が各スプライトに対応することを確認します。パネルの位置と大きさ、ズームインの動作も確認し、配信 SHA と結果を関連 Issue に残します。 [公開 Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html)
 
 公開後に機能の回帰が見つかった場合は、問題の差分を取り消す変更を通常 CI と公開ゲートに通し、同じ手順で切り戻しを確認します。
 

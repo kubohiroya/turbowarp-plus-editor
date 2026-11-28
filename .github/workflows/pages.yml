@@ -1,4 +1,4 @@
-name: Publish TurboWarp-Plus-Editor
+name: Publish TurboWarp Plus Editor
 on:
   workflow_run:
     workflows: [CI]

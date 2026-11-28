@@ -43,8 +43,8 @@ test('branded landing preserves signed project URLs, settings and language befor
     const {marker, requests} = await signedProjectFixture(page);
     await page.setViewportSize({width:390,height:844});
     await page.goto(`?${new URLSearchParams({lang:'ja',project_url:original,fps:'60'})}`);
-    await expect(page).toHaveTitle('TurboWarp-Plus-Editor');
-    await expect(page.locator('header .brand')).toContainText('TurboWarp-Plus-Editor');
+    await expect(page).toHaveTitle('TurboWarp Plus Editor');
+    await expect(page.locator('header .brand')).toContainText('TurboWarp Plus Editor');
     await expect(page.locator('header .brand img')).toHaveAttribute('src','assets/icon.svg');
     const button=page.locator('a[data-editor]');
     await expect(button).toHaveText('指定された作品を開く');

@@ -22,7 +22,7 @@
 | [設定例](examples/lesson-01.proposal.json) | 最初の教材の編集許可と安定した対象参照の案 |
 | [機能レジストリ案](examples/feature-registry.proposal.json) | 20の粗い機能群、依存、章ごとのプリセット |
 
-関連する既存タスクは [Editor Issue 724](https://github.com/kubohiroya/turbowarp-plus-editor/issues/724)。同IssueはGuide・紙芝居連携を扱う。能力制御、編集制限、学習記録と教員管理は[子Issueの分割案](implementation.ja.md#子issueの分割案)へ分ける。本資料に記した案は未投稿であり、実装着手を示すIssueの完了記録ではない。
+関連する既存タスクは [Plus Editor Issue 724](https://github.com/kubohiroya/turbowarp-plus-editor/issues/724)。同IssueはGuide・紙芝居連携を扱う。能力制御、編集制限、学習記録と教員管理は[子Issueの分割案](implementation.ja.md#子issueの分割案)へ分ける。本資料に記した案は未投稿であり、実装着手を示すIssueの完了記録ではない。
 
 ## 成立させる体験
 

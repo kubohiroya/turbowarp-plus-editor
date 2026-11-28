@@ -42,7 +42,7 @@ export function renderEditButton(options: EditButtonOptions = {}): string {
     const size = options.size ?? 'normal';
     if (!['normal', 'small'].includes(size)) throw new TypeError('size must be normal or small');
     const small = size === 'small';
-    const label = options.language === 'en' ? 'Edit in TurboWarp-Plus-Editor' : 'TurboWarp-Plus-Editorで編集';
+    const label = options.language === 'en' ? 'Edit in TurboWarp Plus Editor' : 'TurboWarp Plus Editorで編集';
     const text = small ? (options.language === 'en' ? 'Edit' : '編集') : label;
     const attributes = small ? ` title="${label}" aria-label="${label}"` : '';
     const iconSize = small ? 24 : 36;

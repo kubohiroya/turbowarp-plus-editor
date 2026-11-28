@@ -1,4 +1,4 @@
-<title>Developer guide — TurboWarp-Plus-Editor</title>
+<title>Developer guide — TurboWarp Plus Editor</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,20 +217,20 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 </style>
 
 <header class="masthead">
-  <div class="kicker">TURBOWARP-PLUS-EDITOR · DEVELOPER GUIDE</div>
-  <h1>TurboWarp-Plus-Editor Developer Guide</h1>
+  <div class="kicker">TURBOWARP PLUS EDITOR · DEVELOPER GUIDE</div>
+  <h1>TurboWarp Plus Editor Developer Guide</h1>
   <p class="subtitle">Three ways to add features to the editor</p>
-  <p>Four documents that compare Scratch addons, TurboWarp addons and the sockets of TurboWarp-Plus-Editor, specify how Plus builds in its added features, and explain how to build a new one.</p>
+  <p>Four documents that compare Scratch addons, TurboWarp addons and the sockets of TurboWarp Plus Editor, specify how Plus Editor builds in its added features, and explain how to build a new one.</p>
   <ul class="reading" aria-label="How to read">
     <li><b>Get the big picture</b><span>Start with the <a href="#article">01 Article</a> (a short read), then <a href="#comparison">02 Comparison and conclusion</a></span></li>
     <li><b>Look up how it works</b><span><a href="#spec">03 Spec</a>: the sockets, their rules, startup flags and the API exposed to extensions</span></li>
     <li><b>Build a feature</b><span>Start with <a href="#howto">04 How-to</a> and consult 03 as needed</span></li>
   </ul>
-  <p>In these documents, an <strong>added feature</strong> is something Plus builds into the editor itself on top of standard TurboWarp, and an <strong>extension</strong> is a Scratch or TurboWarp extension that a project loads.</p>
+  <p>In these documents, an <strong>added feature</strong> is something Plus Editor builds into the editor itself on top of standard TurboWarp, and an <strong>extension</strong> is a Scratch or TurboWarp extension that a project loads.</p>
   <div class="legend" aria-label="Color legend">
     <span><i class="k-sa"></i>Scratch Addons (for Scratch)</span>
     <span><i class="k-tw"></i>TurboWarp bundled addons</span>
-    <span><i class="k-plus"></i>TurboWarp-Plus-Editor</span>
+    <span><i class="k-plus"></i>TurboWarp Plus Editor</span>
   </div>
 </header>
 
@@ -252,12 +252,12 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
       <ol>
         <li><a href="#comparison-1">1. Scratch Addons: a browser extension injected into the page</a></li>
         <li><a href="#comparison-2">2. TurboWarp addons: bundled, running on the same API</a></li>
-        <li><a href="#comparison-3">3. TurboWarp-Plus-Editor: bound to sockets at build time</a></li>
+        <li><a href="#comparison-3">3. TurboWarp Plus Editor: bound to sockets at build time</a></li>
         <li><a href="#comparison-4">4. When each takes effect</a></li>
         <li><a href="#comparison-5">5. How each breaks when upstream changes</a></li>
         <li><a href="#comparison-6">6. Side-by-side comparison</a></li>
-        <li><a href="#comparison-7">7. Can Plus's added features take the addon form?</a></li>
-        <li><a href="#comparison-8">8. Conclusion: why the Plus approach is better</a></li>
+        <li><a href="#comparison-7">7. Can Plus Editor's added features take the addon form?</a></li>
+        <li><a href="#comparison-8">8. Conclusion: why the Plus Editor approach is better</a></li>
       </ol>
     </li>
     <li data-doc="spec"><a href="#spec"><b>03</b>How features are built in</a>
@@ -283,7 +283,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
             <li><a href="#howto-3-2">3.2 Implement it in a package</a></li>
             <li><a href="#howto-3-3">3.3 Raise the version and publish to npm</a></li>
             <li><a href="#howto-3-4">3.4 (D only) Open a socket in the fork</a></li>
-            <li><a href="#howto-3-5">3.5 Raise the version and SHA in the Editor</a></li>
+            <li><a href="#howto-3-5">3.5 Raise the version and SHA in Plus Editor</a></li>
             <li><a href="#howto-3-6">3.6 Wire it in site/</a></li>
             <li><a href="#howto-3-7">3.7 For A: register controls from the extension</a></li>
             <li><a href="#howto-3-8">3.8 Verify</a></li>
@@ -304,19 +304,19 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 <article class="doc" id="article">
   <header>
     <div class="kind">01 · SHORT ARTICLE</div>
-    <h2>Addons reach in from outside; Plus gets called from inside</h2>
+    <h2>Addons reach in from outside; Plus Editor gets called from inside</h2>
     <p class="lede">There are three main ways to add features to a Scratch-family editor. The core difference is which side calls the other: the feature code or the editor.</p>
   </header>
 
   <div class="prose">
     <p>The official Scratch 3 editor has no mechanism for users to add features. The community browser extension <strong class="sa">Scratch Addons</strong> fills that gap. It injects scripts into scratch.mit.edu pages, then looks for on-screen elements and internal state from the outside and adds features to them.</p>
     <p><strong class="tw">TurboWarp</strong> took the editor-oriented addons from Scratch Addons and bundled them into its own build. The code style and API are nearly the same, but they run as part of the editor instead of as a browser extension.</p>
-    <p><strong class="plus">TurboWarp-Plus-Editor</strong> reverses the direction. Its fork of scratch-gui has named sockets that say "use this if something is supplied here", and the build binds Plus's implementation to them. When nothing is supplied, the fork behaves exactly like upstream TurboWarp.</p>
+    <p><strong class="plus">TurboWarp Plus Editor</strong> reverses the direction. Its fork of scratch-gui has named sockets that say "use this if something is supplied here", and the build binds Plus Editor's implementation to them. When nothing is supplied, the fork behaves exactly like upstream TurboWarp.</p>
   </div>
 
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 330" role="img" aria-label="The direction of calls differs across the three approaches. For Scratch Addons and TurboWarp addons, the arrow points from the feature code to the editor. For Plus, it points from the editor to the feature code.">
+      <svg viewBox="0 0 760 330" role="img" aria-label="The direction of calls differs across the three approaches. For Scratch Addons and TurboWarp addons, the arrow points from the feature code to the editor. For Plus Editor, it points from the editor to the feature code.">
         <defs>
           <marker id="a1-sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah sa"/></marker>
           <marker id="a1-tw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah tw"/></marker>
@@ -344,7 +344,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="232" y1="168" x2="516" y2="168" class="ln tw" stroke-width="2" marker-end="url(#a1-tw)"/>
         <text x="374" y="160" text-anchor="middle" class="t-tw t-b">After startup, same API, from outside</text>
         <rect x="30" y="234" width="200" height="72" rx="8" class="box plus"/>
-        <text x="130" y="262" text-anchor="middle" class="t-b">Plus implementation</text>
+        <text x="130" y="262" text-anchor="middle" class="t-b">Plus Editor implementation</text>
         <text x="130" y="282" text-anchor="middle" class="t-s">npm packages and site/</text>
         <rect x="520" y="234" width="220" height="72" rx="8" class="box"/>
         <text x="630" y="262" text-anchor="middle" class="t-b">scratch-gui fork</text>
@@ -354,7 +354,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="374" y="291" text-anchor="middle" class="t-s">Bound at build time; empty = upstream</text>
       </svg>
     </div>
-    <figcaption><b>Fig. 1</b>Addons reach from the feature side into the editor. In Plus, the editor calls Plus's implementation, one socket at a time.</figcaption>
+    <figcaption><b>Fig. 1</b>Addons reach from the feature side into the editor. In Plus Editor, the editor calls Plus Editor's implementation, one socket at a time.</figcaption>
   </figure>
 
   <div class="cards">
@@ -369,15 +369,15 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
       <dl><dt>Install</dt><dd>Bundled from the start</dd><dt>Toggle</dt><dd>The /addons settings page</dd><dt>Access</dt><dd>The same API, from outside</dd></dl>
     </section>
     <section class="card plus">
-      <h5>TurboWarp-Plus-Editor</h5>
+      <h5>TurboWarp Plus Editor</h5>
       <p>Implementations are passed to the fork's named sockets at build time. The implementations themselves live in versioned npm packages.</p>
       <dl><dt>Install</dt><dd>Built into the bundle</dd><dt>Toggle</dt><dd>URL flags at startup</dd><dt>Access</dt><dd>Called by the GUI</dd></dl>
     </section>
   </div>
 
   <div class="prose">
-    <p>The addon approach doesn't touch the editor itself. In exchange, when the page structure changes, addons silently stop working. The Plus approach leaves call lines in the fork, but its contracts are pinned by types and tests. It can also handle work that must take effect before a project loads, and replace the whole layout.</p>
-    <p>Plus's main features are the layout, extension review and the save flow. None of them fit the "add from outside" model, so there is little point in Plus aiming for addon compatibility. Small features that can be removed again are written, like addons, so they can be attached later and detached.</p>
+    <p>The addon approach doesn't touch the editor itself. In exchange, when the page structure changes, addons silently stop working. The Plus Editor approach leaves call lines in the fork, but its contracts are pinned by types and tests. It can also handle work that must take effect before a project loads, and replace the whole layout.</p>
+    <p>Plus Editor's main features are the layout, extension review and the save flow. None of them fit the "add from outside" model, so there is little point in Plus Editor aiming for addon compatibility. Small features that can be removed again are written, like addons, so they can be attached later and detached.</p>
   </div>
   <p class="next">The detailed comparison is in <a href="#comparison">02 Comparison and conclusion</a>, and the list of sockets is in <a href="#spec">03 Spec</a>.</p>
   <nav class="pager" aria-label="Previous and next documents">
@@ -389,8 +389,8 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 <article class="doc" id="comparison">
   <header>
     <div class="kind">02 · COMPARISON AND CONCLUSION</div>
-    <h2>Comparing the three approaches, and why Plus chooses sockets</h2>
-    <p class="lede">This compares the mechanism, when each takes effect, how each breaks and how each is toggled. It ends with the advantages of the Plus approach and the reasons for them.</p>
+    <h2>Comparing the three approaches, and why Plus Editor chooses sockets</h2>
+    <p class="lede">This compares the mechanism, when each takes effect, how each breaks and how each is toggled. It ends with the advantages of the Plus Editor approach and the reasons for them.</p>
   </header>
 
   <h3 id="comparison-1">1. Scratch Addons: a browser extension injected into the page</h3>
@@ -502,14 +502,14 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
     <figcaption><b>Fig. 3</b>In TurboWarp, importing happens at build time and connecting at run time. The connection still works like Scratch Addons, by searching from the outside.</figcaption>
   </figure>
 
-  <h3 id="comparison-3">3. TurboWarp-Plus-Editor: bound to sockets at build time</h3>
+  <h3 id="comparison-3">3. TurboWarp Plus Editor: bound to sockets at build time</h3>
   <div class="prose">
-    <p>Plus does not add a single file to its scratch-gui fork that upstream doesn't have. It puts <code>getHostIntegration()</code> in <code>src/addons/hooks.js</code>, a file upstream also has, and 28 files other than hooks.js ask for values by name, as in <code>getHostIntegration()?.EditorLayout</code>.</p>
+    <p>Plus Editor does not add a single file to its scratch-gui fork that upstream doesn't have. It puts <code>getHostIntegration()</code> in <code>src/addons/hooks.js</code>, a file upstream also has, and 28 files other than hooks.js ask for values by name, as in <code>getHostIntegration()?.EditorLayout</code>.</p>
     <p>In the distributed build, webpack's <code>ProvidePlugin</code> binds <code>__TW_GUI_HOST__</code> to this repository's <code>site/gui-integration/index.ts</code>. From there it connects to the integration object in <code>site/plus-integration.ts</code> and to the versioned <code>@kubohiroya/turbowarp-*</code> npm packages. When the GUI is built on its own, <code>__TW_GUI_HOST__</code> doesn't exist, the getter returns <code>null</code>, and the GUI behaves like upstream.</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 320" role="img" aria-label="How Plus works. site/plus-integration.ts bundles the npm packages, and gui-integration/index.ts exposes them as the host bridge. webpack's ProvidePlugin binds it to __TW_GUI_HOST__, the fork's hooks.js getHostIntegration returns it, and call sites in 28 files ask for values by name.">
+      <svg viewBox="0 0 760 320" role="img" aria-label="How Plus Editor works. site/plus-integration.ts bundles the npm packages, and gui-integration/index.ts exposes them as the host bridge. webpack's ProvidePlugin binds it to __TW_GUI_HOST__, the fork's hooks.js getHostIntegration returns it, and call sites in 28 files ask for values by name.">
         <defs>
           <marker id="c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
           <marker id="c3p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah plus"/></marker>
@@ -549,16 +549,16 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="434" y="258" text-anchor="middle" class="t-s">asks by name</text>
       </svg>
     </div>
-    <figcaption><b>Fig. 4</b>In Plus, each call site in the fork names a socket and receives the value supplied at build time. When there is no value, it falls back to upstream behavior.</figcaption>
+    <figcaption><b>Fig. 4</b>In Plus Editor, each call site in the fork names a socket and receives the value supplied at build time. When there is no value, it falls back to upstream behavior.</figcaption>
   </figure>
 
   <h3 id="comparison-4">4. When each takes effect</h3>
   <div class="prose">
-    <p>The three approaches differ in when a feature starts working. Addons attach asynchronously after the page or GUI starts running, so they are a poor fit for work that must be in effect before a project loads. Plus can pass such work, like extension review, synchronously through a socket, so it is settled before loading.</p>
+    <p>The three approaches differ in when a feature starts working. Addons attach asynchronously after the page or GUI starts running, so they are a poor fit for work that must be in effect before a project loads. Plus Editor can pass such work, like extension review, synchronously through a socket, so it is settled before loading.</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 250" role="img" aria-label="When each approach takes effect. Scratch Addons attach asynchronously from page load. TurboWarp addons attach asynchronously after the GUI renders. Plus is bound at build time, and extension review is in effect before the project loads. In both addon approaches, the user can toggle features while editing.">
+      <svg viewBox="0 0 760 250" role="img" aria-label="When each approach takes effect. Scratch Addons attach asynchronously from page load. TurboWarp addons attach asynchronously after the GUI renders. Plus Editor is bound at build time, and extension review is in effect before the project loads. In both addon approaches, the user can toggle features while editing.">
         <text x="196" y="24" text-anchor="middle" class="t-s">Build</text>
         <text x="314" y="24" text-anchor="middle" class="t-s">Page load</text>
         <text x="432" y="24" text-anchor="middle" class="t-s">GUI render</text>
@@ -572,7 +572,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="20" y="72" class="t-b t-sa">Scratch Addons</text>
         <text x="20" y="138" class="t-b t-tw">TurboWarp</text>
         <text x="20" y="154" class="t-b t-tw">addons</text>
-        <text x="20" y="204" class="t-b t-plus">Plus</text>
+        <text x="20" y="204" class="t-b t-plus">Plus Editor</text>
 
         <rect x="259" y="58" width="481" height="18" rx="4" class="bar sa" opacity=".85"/>
         <text x="266" y="96" class="t-s">Injected; attaches once elements appear</text>
@@ -592,16 +592,16 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="506" y="228" class="t-s t-warn t-b">Review applies before load</text>
       </svg>
     </div>
-    <figcaption><b>Fig. 5</b>Addons attach later and users can toggle them. Plus is bound from the start, so it can also hold work that must take effect before a project loads.</figcaption>
+    <figcaption><b>Fig. 5</b>Addons attach later and users can toggle them. Plus Editor is bound from the start, so it can also hold work that must take effect before a project loads.</figcaption>
   </figure>
 
   <h3 id="comparison-5">5. How each breaks when upstream changes</h3>
   <div class="prose">
-    <p>Addons look for CSS module class names by prefix (<code>scratchClass</code>, <code>[class*='menu-bar_file-group']</code> and so on). When upstream changes the page structure, the search fails and nothing happens. Plus's sockets are calls written into the fork's source, so a clash with an upstream change stops at the merge conflict, the type check or the integration tests.</p>
+    <p>Addons look for CSS module class names by prefix (<code>scratchClass</code>, <code>[class*='menu-bar_file-group']</code> and so on). When upstream changes the page structure, the search fails and nothing happens. Plus Editor's sockets are calls written into the fork's source, so a clash with an upstream change stops at the merge conflict, the type check or the integration tests.</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 220" role="img" aria-label="How each breaks. With addons, when upstream changes the menu bar structure, the selector stops matching and the button just doesn't appear, with no error. With Plus, the upstream change conflicts with the call line during the merge and is stopped by CI, type checks and integration tests.">
+      <svg viewBox="0 0 760 220" role="img" aria-label="How each breaks. With addons, when upstream changes the menu bar structure, the selector stops matching and the button just doesn't appear, with no error. With Plus Editor, the upstream change conflicts with the call line during the merge and is stopped by CI, type checks and integration tests.">
         <defs>
           <marker id="c5w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah warn"/></marker>
           <marker id="c5p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah plus"/></marker>
@@ -619,7 +619,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="232" y1="60" x2="267" y2="60" class="ln warn" marker-end="url(#c5w)"/>
         <line x1="482" y1="60" x2="517" y2="60" class="ln warn" marker-end="url(#c5w)"/>
 
-        <text x="20" y="128" class="t-b">Plus</text>
+        <text x="20" y="128" class="t-b">Plus Editor</text>
         <rect x="20" y="142" width="210" height="52" rx="8" class="box"/>
         <text x="125" y="165" text-anchor="middle">Upstream changes</text>
         <text x="125" y="183" text-anchor="middle">menu-bar.jsx</text>
@@ -633,17 +633,17 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="482" y1="168" x2="517" y2="168" class="ln plus" marker-end="url(#c5p)"/>
       </svg>
     </div>
-    <figcaption><b>Fig. 6</b>Addons silently stop working. With Plus, you notice when you update the fork.</figcaption>
+    <figcaption><b>Fig. 6</b>Addons silently stop working. With Plus Editor, you notice when you update the fork.</figcaption>
   </figure>
 
   <h3 id="comparison-6">6. Side-by-side comparison</h3>
   <div class="table-wrap">
     <table class="wide">
-      <thead><tr><th>Aspect</th><th class="sa">Scratch Addons</th><th class="tw">TurboWarp addons</th><th class="plus">TurboWarp-Plus-Editor</th></tr></thead>
+      <thead><tr><th>Aspect</th><th class="sa">Scratch Addons</th><th class="tw">TurboWarp addons</th><th class="plus">TurboWarp Plus Editor</th></tr></thead>
       <tbody>
         <tr><th>Distribution</th><td>Browser extension</td><td>Bundled in the editor build</td><td>npm packages built into the bundle</td></tr>
         <tr><th>Unit of a feature</th><td>Manifest + userscripts/userstyles</td><td>The same (converted to <code>_manifest_entry.js</code>)</td><td>Package functions and components, plus entries in the integration object</td></tr>
-        <tr><th>Editor changes</th><td>None</td><td>Only the runner (<code>src/addons/</code>)</td><td>Call lines in 28 fork files</td></tr>
+        <tr><th>Plus Editor changes</th><td>None</td><td>Only the runner (<code>src/addons/</code>)</td><td>Call lines in 28 fork files</td></tr>
         <tr><th>When it connects</th><td>Run time (injection)</td><td>Run time (after the GUI starts)</td><td>Bound at build time, read synchronously while rendering</td></tr>
         <tr><th>Connection points</th><td>DOM, Redux, VM and Blockly, from outside</td><td>The same, plus 9 shared spaces</td><td>Named sockets (React components, reducer fragments, services)</td></tr>
         <tr><th>What it can do</th><td>Additions, partial replacement</td><td>The same</td><td>Additions, plus replacing the whole layout, review before load, the save flow</td></tr>
@@ -655,13 +655,13 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
     </table>
   </div>
 
-  <h3 id="comparison-7">7. Can Plus's added features take the addon form?</h3>
+  <h3 id="comparison-7">7. Can Plus Editor's added features take the addon form?</h3>
   <div class="prose">
-    <p>Plot Plus's added features on two axes, "adds or replaces" and "the user may turn it off, or it must always be on". Only the top-left area can take the addon form.</p>
+    <p>Plot Plus Editor's added features on two axes, "adds or replaces" and "the user may turn it off, or it must always be on". Only the top-left area can take the addon form.</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 380" role="img" aria-label="Classifying Plus's added features. The horizontal axis is adds versus replaces; the vertical axis is whether the user may turn it off or it must always be on. Top left: context menu icons, minimap, palette delete preview, script transfer menu, project search and stage controls, which can take the addon form. Top right: horizontal palette, code in separate windows and sprite list enhancements, where only look and toggling can align. Bottom half: extension review, project state reducers, Dockview layout, stage panel and save flow, which are not aligned.">
+      <svg viewBox="0 0 760 380" role="img" aria-label="Classifying Plus Editor's added features. The horizontal axis is adds versus replaces; the vertical axis is whether the user may turn it off or it must always be on. Top left: context menu icons, minimap, palette delete preview, script transfer menu, project search and stage controls, which can take the addon form. Top right: horizontal palette, code in separate windows and sprite list enhancements, where only look and toggling can align. Bottom half: extension review, project state reducers, Dockview layout, stage panel and save flow, which are not aligned.">
         <rect x="80" y="30" width="330" height="160" class="zone plus"/>
         <rect x="410" y="30" width="330" height="160" class="zone warn" opacity=".7"/>
         <rect x="80" y="190" width="660" height="150" class="zone tw" opacity=".6"/>
@@ -701,20 +701,20 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         </g>
       </svg>
     </div>
-    <figcaption><b>Fig. 7</b>Only area A, small additive features, can take the addon form. Area C, at the center of Plus, lies outside the addon model.</figcaption>
+    <figcaption><b>Fig. 7</b>Only area A, small additive features, can take the addon form. Area C, at the center of Plus Editor, lies outside the addon model.</figcaption>
   </figure>
 
-  <h3 id="comparison-8">8. Conclusion: why the Plus approach is better</h3>
+  <h3 id="comparison-8">8. Conclusion: why the Plus Editor approach is better</h3>
   <div class="prose">
-    <p>For TurboWarp-Plus-Editor to add features to TurboWarp, the current approach of placing named sockets in the fork and binding implementations at build time suits it better than the addon approach. There are six reasons.</p>
+    <p>For TurboWarp Plus Editor to add features to TurboWarp, the current approach of placing named sockets in the fork and binding implementations at build time suits it better than the addon approach. There are six reasons.</p>
   </div>
   <ol class="reasons">
     <li><b>It can take effect before the project</b><span>Extension review and the list of trusted extensions must be settled before a project loads. Addons attach asynchronously after startup and can't guarantee that order. Sockets are read synchronously at render time.</span></li>
     <li><b>It can replace whole structures</b><span>The Dockview layout, stage panel, sprite list and save flow are not additions to the existing screen. Doing them as addons would mean hiding upstream's DOM and rebuilding it. A socket can take a React component or a reducer fragment as is.</span></li>
-    <li><b>The contract is visible and testable</b><span>Addons connect through hashed class names and on-screen text. Plus's sockets have fixed names and arguments, which <code>test/plus-integration.test.ts</code> and <code>test:gui-integration</code> can pin down. When upstream changes, tests stop the change instead of letting it break silently.</span></li>
+    <li><b>The contract is visible and testable</b><span>Addons connect through hashed class names and on-screen text. Plus Editor's sockets have fixed names and arguments, which <code>test/plus-integration.test.ts</code> and <code>test:gui-integration</code> can pin down. When upstream changes, tests stop the change instead of letting it break silently.</span></li>
     <li><b>The diff from upstream stays small</b><span>Every socket is optional; with nothing passed in, the fork behaves like upstream. Only call lines remain in the fork, and it has zero files that upstream lacks. When upstream updates are merged, conflicts are limited to those call lines.</span></li>
     <li><b>Implementations are reusable, versioned parts</b><span>The implementations live in <code>@kubohiroya/turbowarp-*</code> npm packages, each with its own versions, tests and releases. The same packages work in the single-HTML player that Packager produces. Addons only run inside their editor.</span></li>
-    <li><b>It connects to runtime extensions</b><span>Some sockets are exposed to extensions as <code>Scratch.gui.stageControls</code> and <code>Scratch.gui.blockEditors</code>, so extensions such as the camera can register their own controls in the Editor's control bar. The addon API was not designed to be used from extensions.</span></li>
+    <li><b>It connects to runtime extensions</b><span>Some sockets are exposed to extensions as <code>Scratch.gui.stageControls</code> and <code>Scratch.gui.blockEditors</code>, so extensions such as the camera can register their own controls in Plus Editor's control bar. The addon API was not designed to be used from extensions.</span></li>
   </ol>
   <div class="callout warn">
     <div class="label">COSTS WE ACCEPT</div>
@@ -734,13 +734,13 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 <article class="doc" id="spec">
   <header>
     <div class="kind">03 · SPECIFICATION</div>
-    <h2>How TurboWarp-Plus-Editor builds in added features</h2>
-    <p class="lede">This defines how Plus's added features reach the forked scratch-gui, the list of sockets, the rules they follow, startup flags and the API exposed to runtime extensions.</p>
+    <h2>How TurboWarp Plus Editor builds in added features</h2>
+    <p class="lede">This defines how Plus Editor's added features reach the forked scratch-gui, the list of sockets, the rules they follow, startup flags and the API exposed to runtime extensions.</p>
   </header>
 
   <h3 id="spec-1">1. Three repositories and the direction of dependency</h3>
   <div class="prose">
-    <p>Plus's added features span three repositories. Dependencies go one way; upstream knows nothing about downstream.</p>
+    <p>Plus Editor's added features span three repositories. Dependencies go one way; upstream knows nothing about downstream.</p>
   </div>
   <figure>
     <div class="canvas">
@@ -784,11 +784,11 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="380" y1="202" x2="380" y2="241" class="ln" marker-end="url(#s1)"/>
       </svg>
     </div>
-    <figcaption><b>Fig. 8</b>Implementations live in the family packages (such as <code>turbowarp-plus-editor-*</code>, each in its own repository), wiring and deployment in the Editor, and only the socket call lines in the fork. The packages never import GPL code, so the direction is fixed: the GPL side calls the packages' sockets. The family catalog and documents such as the architecture and migration plan live in turbowarp-plus-packages.</figcaption>
+    <figcaption><b>Fig. 8</b>Implementations live in the family packages (such as <code>turbowarp-plus-editor-*</code>, each in its own repository), wiring and deployment in Plus Editor, and only the socket call lines in the fork. The packages never import GPL code, so the direction is fixed: the GPL side calls the packages' sockets. The family catalog and documents such as the architecture and migration plan live in turbowarp-plus-packages.</figcaption>
   </figure>
 
   <div class="prose">
-    <p>As of 19 November 2026, the implementations for palettes, project tools, extension reviews and save conversion have also moved to existing independent packages. The Editor's <code>site/</code> keeps startup settings, pinned dependencies and wiring that passes GUI values and callbacks.</p>
+    <p>As of 19 November 2026, the implementations for palettes, project tools, extension reviews and save conversion have also moved to existing independent packages. Plus Editor's <code>site/</code> keeps startup settings, pinned dependencies and wiring that passes GUI values and callbacks.</p>
   </div>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Feature owner</th><th>Implementation, state, wording and focused verification</th></tr></thead>
@@ -1007,7 +1007,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <line x1="640" y1="50" x2="640" y2="77" class="ln warn" marker-end="url(#s4)"/>
       </svg>
     </div>
-    <figcaption><b>Fig. 11</b>Either path registers into the same service, and the buttons line up in the Editor's menu bar. The Editor itself knows nothing about individual extensions.</figcaption>
+    <figcaption><b>Fig. 11</b>Either path registers into the same service, and the buttons line up in Plus Editor's menu bar. Plus Editor itself knows nothing about individual extensions.</figcaption>
   </figure>
   <div class="prose">
     <p>Buttons added with <code>addButton</code> start with <code>visible: false</code>. Call <code>update({visible: true})</code> to show them. <code>update</code> can change four things: <code>label</code>, <code>text</code>, <code>visible</code> and <code>expanded</code>. To show an element when the button is expanded, hand it to the host with the service's <code>placePanel(element)</code>. The registering side owns the element; the host only mounts it.</p>
@@ -1065,7 +1065,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
   </div>
 
   <h3 id="spec-9">9. Verification</h3>
-  <p>Verify a changed feature in its owning package and limit Editor checks to affected integration boundaries. The commands below are options, not a requirement to repeat every check for a documentation edit or publication alone. Current CI runs unit and integration checks and builds; browser E2E runs locally in headless mode during development.</p>
+  <p>Verify a changed feature in its owning package and limit Plus Editor checks to affected integration boundaries. The commands below are options, not a requirement to repeat every check for a documentation edit or publication alone. Current CI runs unit and integration checks and builds; browser E2E runs locally in headless mode during development.</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>Command</th><th>What it checks</th></tr></thead>
@@ -1074,7 +1074,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><td><code>E2E_GUI_ROOT=… npm run test:gui-integration</code></td><td>The pinned fork has no files upstream lacks; socket semantics; relocated tests</td></tr>
         <tr><td><code>node --test test/package/feature-ownership.test.ts</code></td><td>Migrated adapters contain no local UI, classes or feature state</td></tr>
         <tr><td><code>npm run typecheck</code></td><td>Type checking</td></tr>
-        <tr><td><code>E2E_GUI_ROOT=… npm run build:pages</code></td><td>The distribution build. Also set <code>TW_PLUS_PACKAGER_ROOT</code> to the pinned Packager checkout. Compare <code>revision</code> in <code>build-info.json</code> with the pinned GUI and <code>siteRevision</code> with the full target Editor SHA</td></tr>
+        <tr><td><code>E2E_GUI_ROOT=… npm run build:pages</code></td><td>The distribution build. Also set <code>TW_PLUS_PACKAGER_ROOT</code> to the pinned Packager checkout. Compare <code>revision</code> in <code>build-info.json</code> with the pinned GUI and <code>siteRevision</code> with the full target Plus Editor SHA</td></tr>
         <tr><td><code>npm run test:e2e</code></td><td>Integration E2E with Playwright</td></tr>
       </tbody>
     </table>
@@ -1094,7 +1094,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
   <header>
     <div class="kind">04 · BUILDING A FEATURE</div>
     <h2>How to build a new added feature</h2>
-    <p class="lede">The steps from deciding where a feature belongs to implementing it in a package, wiring it in the Editor, verifying and shipping it.</p>
+    <p class="lede">The steps from deciding where a feature belongs to implementing it in a package, wiring it in Plus Editor, verifying and shipping it.</p>
   </header>
 
   <h3 id="howto-1">1. Decide where it goes</h3>
@@ -1158,7 +1158,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
 
   <h3 id="howto-2">2. Order of work</h3>
   <div class="prose">
-    <p>Publish the implementation from the package's own repository first; the Editor upgrades to that npm release and then wires it in. When a new socket is needed, work on the fork change in parallel and pin its SHA in the Editor.</p>
+    <p>Publish the implementation from the package's own repository first; Plus Editor upgrades to that npm release and then wires it in. When a new socket is needed, work on the fork change in parallel and pin its SHA in Plus Editor.</p>
   </div>
   <figure>
     <div class="canvas">
@@ -1169,7 +1169,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <text x="20" y="48" class="t-b t-s">packages</text>
         <text x="20" y="128" class="t-b t-s">fork</text>
         <text x="20" y="144" class="t-s">(D only)</text>
-        <text x="20" y="218" class="t-b t-s">plus-editor</text>
+        <text x="20" y="218" class="t-b t-s">Plus Editor</text>
         <line x1="96" y1="88" x2="740" y2="88" class="ln thin dash"/>
         <line x1="96" y1="170" x2="740" y2="170" class="ln thin dash"/>
 
@@ -1202,14 +1202,14 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <text x="508" y="160" class="t-s">SHA in source.json</text>
       </svg>
     </div>
-    <figcaption><b>Fig. 14</b>Work flows one way, from upstream to downstream. Editor changes start by using a published version.</figcaption>
+    <figcaption><b>Fig. 14</b>Work flows one way, from upstream to downstream. Plus Editor changes start by using a published version.</figcaption>
   </figure>
 
   <h3 id="howto-3">3. Steps</h3>
   <ol class="steps">
     <li>
       <h5 id="howto-3-1">Decide the placement and the socket</h5>
-      <p>Use Fig. 13 to decide which of A to D applies, and pick the socket from the <a href="#spec">socket list in the spec</a>. Also decide now, while writing the design or issue, which package (which repository) the implementation goes into. The body of a new feature goes into a separate turbowarp-plus family package (MPL-2.0, <code>turbowarp-plus-editor-*</code>); the Editor holds only the pinned versions and the wiring that hands the packages' sockets to the GUI. The former <code>packages/editor-*</code> have all moved to family packages (for example, in-page windows and dialog actions to <code>-windows</code>, project reads and edits to <code>-project-model</code>, the Git panel and publishing to <code>-git</code>, code views and the block palette to <code>-code-views</code>, web fonts to <code>-fonts</code>, and layout, menus, file dialogs, stage controls and the backpack to <code>-workbench</code>). Don't recreate <code>packages/</code> in the Editor.</p>
+      <p>Use Fig. 13 to decide which of A to D applies, and pick the socket from the <a href="#spec">socket list in the spec</a>. Also decide now, while writing the design or issue, which package (which repository) the implementation goes into. The body of a new feature goes into a separate turbowarp-plus family package (MPL-2.0, <code>turbowarp-plus-editor-*</code>); Plus Editor holds only the pinned versions and the wiring that hands the packages' sockets to the GUI. The former <code>packages/editor-*</code> have all moved to family packages (for example, in-page windows and dialog actions to <code>-windows</code>, project reads and edits to <code>-project-model</code>, the Git panel and publishing to <code>-git</code>, code views and the block palette to <code>-code-views</code>, web fonts to <code>-fonts</code>, and layout, menus, file dialogs, stage controls and the backpack to <code>-workbench</code>). Don't recreate <code>packages/</code> in Plus Editor.</p>
     </li>
     <li>
       <h5 id="howto-3-2">Implement it in a package</h5>
@@ -1229,7 +1229,7 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
     </li>
     <li>
       <h5 id="howto-3-3">Raise the version and publish to npm</h5>
-      <p>Each package publishes to npm from its own repository, and the trigger differs per repository. Most publish through GitHub Actions trusted publishing (OIDC) when a version bump in <code>package.json</code> reaches main and that version is not yet on npm. <code>turbowarp-plus-editor-git</code> publishes when a <code>v&lt;version&gt;</code> tag is pushed. Publish the first version of a new package by hand, then configure its Trusted Publisher on npm (trusted publishing can only be set up for an existing package). Don't bundle tgz files into the Editor.</p>
+      <p>Each package publishes to npm from its own repository, and the trigger differs per repository. Most publish through GitHub Actions trusted publishing (OIDC) when a version bump in <code>package.json</code> reaches main and that version is not yet on npm. <code>turbowarp-plus-editor-git</code> publishes when a <code>v&lt;version&gt;</code> tag is pushed. Publish the first version of a new package by hand, then configure its Trusted Publisher on npm (trusted publishing can only be set up for an existing package). Don't bundle tgz files into Plus Editor.</p>
     </li>
     <li>
       <h5 id="howto-3-4">(D only) Open a socket in the fork</h5>
@@ -1238,10 +1238,10 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
 const SpriteBadges = getHostIntegration()?.SpriteBadges || null;
 // ...
 {SpriteBadges ? &lt;SpriteBadges vm={vm} /&gt; : null}</code></pre>
-      <p>Don't add new files or tests to the fork. Cover the socket's semantics with tests on the Editor side. If the value should be read as an entry of the integration object, add a <code>host…</code> helper that returns a default to <code>site/gui-integration/lib/tw-plus-integration-points.ts</code>.</p>
+      <p>Don't add new files or tests to the fork. Cover the socket's semantics with tests on the Plus Editor side. If the value should be read as an entry of the integration object, add a <code>host…</code> helper that returns a default to <code>site/gui-integration/lib/tw-plus-integration-points.ts</code>.</p>
     </li>
     <li>
-      <h5 id="howto-3-5">Raise the version and SHA in the Editor</h5>
+      <h5 id="howto-3-5">Raise the version and SHA in Plus Editor</h5>
       <p>Upgrade <code>package.json</code> and <code>package-lock.json</code> to the npm release. For D, replace the fork SHA in <code>site/source.json</code> with the full 40-character SHA of the commit that opened the socket.</p>
     </li>
     <li>
@@ -1254,7 +1254,7 @@ export const SpriteBadges = startup.spriteBadges ? SpriteBadgesView : undefined;
     </li>
     <li>
       <h5 id="howto-3-7">For A: register controls from the extension</h5>
-      <p>A runtime extension can use the control bar without knowing the Editor's internals. In builds without <code>Scratch.gui.stageControls</code>, it should do nothing.</p>
+      <p>A runtime extension can use the control bar without knowing Plus Editor's internals. In builds without <code>Scratch.gui.stageControls</code>, it should do nothing.</p>
 <pre><code>const controls = Scratch.gui?.stageControls;
 if (controls) {
     const button = controls.addButton({
@@ -1287,21 +1287,21 @@ if (controls) {
 
   <h3 id="howto-5">5. Before you ship</h3>
   <ul class="checklist">
-    <li>The implementation lives in a package, and Editor changes are limited to version bumps and a few wiring lines</li>
+    <li>The implementation lives in a package, and Plus Editor changes are limited to version bumps and a few wiring lines</li>
     <li>Everything attached comes off with <code>dispose()</code>, and nothing is attached twice when the VM changes</li>
     <li>With no value passed in, the fork behaves like upstream TurboWarp</li>
     <li>GUI internals arrive as arguments; no fork modules are imported</li>
     <li>Displayed strings have <code>ja</code> and <code>en</code> translations (plus <code>ja-hira</code> where hiragana display is needed)</li>
     <li>Startup flags are read only from the URL, never from project data</li>
-    <li>Unit tests are in the package; socket tests are in the Editor's <code>test/</code></li>
+    <li>Unit tests are in the package; socket tests are in Plus Editor's <code>test/</code></li>
     <li>You checked the screen with freshly rebuilt output</li>
   </ul>
   <h4>Don't</h4>
   <ul class="checklist no">
     <li>Add new files, custom tests, or CSS that targets upstream class names to the fork</li>
     <li>Find and rewrite upstream's DOM by class name (that is the addon approach; use a socket if one exists)</li>
-    <li>Import GPL code (the fork, or the Editor's <code>site/</code>) from a package</li>
-    <li>Bundle packages into the Editor as tgz files</li>
+    <li>Import GPL code (the fork, or Plus Editor's <code>site/</code>) from a package</li>
+    <li>Bundle packages into Plus Editor as tgz files</li>
   </ul>
   <h3 id="howto-6">6. Notes for maintainers of this repository</h3>
   <div class="callout warn">

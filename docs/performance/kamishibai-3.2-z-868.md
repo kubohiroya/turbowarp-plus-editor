@@ -11,7 +11,7 @@ Z/Nへの切り替えを同じ入力・同じ描画完了条件で比較した�
 
 ## 比較条件
 
-- 比較前: Editor `27c46f920bfdb3ddd22971170d17e28018125745`、Code Views 0.26.5、Workbench 0.40.1。候補: 同じEditor・Workbenchに未公開のCode Views 0.26.7を一時導入。
+- 比較前: Plus Editor `27c46f920bfdb3ddd22971170d17e28018125745`、Code Views 0.26.5、Workbench 0.40.1。候補: 同じEditor・Workbenchに未公開のCode Views 0.26.7を一時導入。
 - GUI `60b87e2f2503206847f509285aa4de3cee3670c7`、VM `88a2c06e9deb3dd652c52c20daf4f728b387d41d`、Packager `d690225b9f326c98be617a51c7c65f76758048ee`。
 - 公開Kamishibai 3.2、853938 bytes、SHA-256 `9c94368b68297e68c3b37a0e2b15a81c07461dd78a2d0c876b0805ef07ea1d11`。12の外部拡張ソースを固定し、translateはVM内蔵。
 - MacBookPro18,2 / Apple M1 Max / 64 GiB / Node v26.7.0 / Chromium 156.0.8078.4 / 1360×900 / headless / ソフトウェアGPU。

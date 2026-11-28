@@ -36,7 +36,7 @@ GUIには本家に既存の `src/addons/hooks.js` 内の `getHostIntegration()` 
 
 UI と読み込みは `@kubohiroya/turbowarp-plus-editor-fonts` が担当します。`customFonts` のシステムフォント項目に `webFont: {provider: "google-fonts", id: "..."}` を加え、フォント本体は表示時だけ使います。配信ビルドが既存の GUI ホスト接続にフォント画面を渡します。
 
-作品フォルダの処理は `turbowarp-plus-editor-project-folder` が担当します。Editor では変更を含むソース付きアーカイブをロックファイルで固定します。埋め込みフォント付きの作品フォルダを SB3 に戻すには、同対応を含む `sb3-toolchain build` を使います。
+作品フォルダの処理は `turbowarp-plus-editor-project-folder` が担当します。Plus Editor では変更を含むソース付きアーカイブをロックファイルで固定します。埋め込みフォント付きの作品フォルダを SB3 に戻すには、同対応を含む `sb3-toolchain build` を使います。
 
 保存済みの Web フォント付き SB3 は通常の TurboWarp でシステムフォントとして読み込めます。
 
@@ -76,7 +76,7 @@ CIと同じ入れ子checkoutでは、テスト補助のresolverの転送対象�
 ## 追加操作列の描画をホストで所有する
 
 `@kubohiroya/turbowarp-plus-editor-workbench/stage-controls-view` がボタンとパネルの描画、サービスの購読と破棄を担当します。
-通常の編集画面では Editor のビルドでメニューバー末尾を `renderStageControls` に接続します。
+通常の編集画面では Plus Editor のビルドでメニューバー末尾を `renderStageControls` に接続します。
 プレイヤーと全画面表示では、GUI の `afterStop` を使います。
 `Scratch.gui.stageControls` と同じVM単位のserviceを使い、登録APIと表示条件は維持します。
 GUI単体は任意の描画部品がなければ標準の操作列を表示します。CSSはGUIの公開テーマ変数を使います。
@@ -98,17 +98,17 @@ GUIはネイティブのコンテキストメニュー部品とファイル選�
 
 ## 標準配置
 
-配置切り替え、ステージ表示、対象一覧のレイアウトと CSS は `@kubohiroya/turbowarp-plus-editor-workbench` が所有します。Editor は起動設定、既存画面、ウィンドウ操作とパレットを接続します。
+配置切り替え、ステージ表示、対象一覧のレイアウトと CSS は `@kubohiroya/turbowarp-plus-editor-workbench` が所有します。Plus Editor は起動設定、既存画面、ウィンドウ操作とパレットを接続します。
 
-Plus 標準配置ではスプライト編集画面を Dockview のタブで開きます。「別画面で開く」からは既存の別画面コード編集を利用できます。切り戻すときは起動 URL に `twPlusDockviewSpriteTabs=0` を追加して再読み込みします。Editor は npm で公開されたレイアウトパッケージのバージョン、取得 URL、整合性を lockfile に固定し、Scratch GUI の既存の編集タブ列・編集パネルの接続口を使います。
+Plus 標準配置ではスプライト編集画面を Dockview のタブで開きます。「別画面で開く」からは既存の別画面コード編集を利用できます。切り戻すときは起動 URL に `twPlusDockviewSpriteTabs=0` を追加して再読み込みします。Plus Editor は npm で公開されたレイアウトパッケージのバージョン、取得 URL、整合性を lockfile に固定し、Scratch GUI の既存の編集タブ列・編集パネルの接続口を使います。
 
 Web 版では Dockview の分割ワークスペースが既定で有効です。同じスプライトを複数のペインに開き、コスチュームや音の選択と一覧のスクロール位置をペインごとに保持できます。変数タブでは、編集中のペインでプロジェクトの変数値を変更できます。「ステージの表示」から「ステージをタブで開く」を選ぶと、ステージをコードと同じ Dockview で移動・分割できます。ステージタブを閉じると元の表示位置へ戻ります。作品内 YAML は「データソース」ハットのファイルアイコンから同じワークスペースに開きます。切り戻すときは文書と SB3 を保存し、URL に `twPlusDockview=0` を指定して開き直すと、従来の編集レイアウトと文書モーダルに戻ります。
 
 タブ順、分割の向きとサイズ、各グループの選択タブをブラウザーのローカルストレージに保存します。同じブラウザープロファイルで作品を開き直すと、現在の作品のスプライトと文書に結び直して復元します。配置の形式が無効な場合や作品内の対象と照合できない場合は初期配置で開きます。文書の草稿は、再起動前に文書と SB3 を保存してください。
 
-背景タイルでは GUI がタイルとネイティブのメニュー部品を任意の `wrapBackdropTile` 接続口に渡します。どの配置で転送メニューを表示し、どの項目を含めるかは Editor の既存ステージ転送接続で決めます。
+背景タイルでは GUI がタイルとネイティブのメニュー部品を任意の `wrapBackdropTile` 接続口に渡します。どの配置で転送メニューを表示し、どの項目を含めるかは Plus Editor の既存ステージ転送接続で決めます。
 
-### Editor のツールバーに置くアイコン付きメニュー
+### Plus Editor のツールバーに置くアイコン付きメニュー
 
 1つのアイコンから関連する操作や表示の選択肢を開く場合は、`@kubohiroya/turbowarp-plus-editor-windows` から `IconMenuButton` をインポートする。パネルの表示や配置の切り替えなどが対象。ステージ表示、編集タブ横の配置、別窓のレイアウト変更の各メニューを利用例とし、今後同じ形式のツールバー操作を追加・改修するときの共通部品とする。
 
@@ -125,11 +125,11 @@ windows パッケージは npm の完全一致版として Web と Desktop の�
 
 Plus 標準配置では既定で、ファイルメニューの項目にアイコンが付き、末尾の「機能拡張の追加」から既存のライブラリを開く。切り戻す場合は URL に `twPlusExtensionFileMenu=0` を指定して再読み込みする。
 
-項目の描画と文言は `@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu` が担当する。Editor は GUI の接続口に、既存のライブラリを開く操作とファイルメニュー項目を渡す。拡張カタログの画面操作はデスクトップ幅で検証する。
+項目の描画と文言は `@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu` が担当する。Plus Editor は GUI の接続口に、既存のライブラリを開く操作とファイルメニュー項目を渡す。拡張カタログの画面操作はデスクトップ幅で検証する。
 
 ## 別窓ステージ入力とスプライト設定の接続
 
-独立した `@kubohiroya/turbowarp-plus-editor-workbench` が、別窓ステージの入力管理、スプライト設定フォーム、ウィンドウ部品とスタイルを提供する。Editor は起動設定と表示先を接続する。`site/source.json` の GUI 固定先は、この接続口を含む版である。スプライト設定は Plus 配置または起動オプション `twPlusSpriteProperties=1` から利用できる。
+独立した `@kubohiroya/turbowarp-plus-editor-workbench` が、別窓ステージの入力管理、スプライト設定フォーム、ウィンドウ部品とスタイルを提供する。Plus Editor は起動設定と表示先を接続する。`site/source.json` の GUI 固定先は、この接続口を含む版である。スプライト設定は Plus 配置または起動オプション `twPlusSpriteProperties=1` から利用できる。
 
 `package.json` と `package-lock.json` は workbench を npm の完全一致版と integrity で固定する。配信時は `notices/family.json` にライセンスと同梱ソースを記録する。
 
@@ -138,7 +138,7 @@ Plus 標準配置では既定で、ファイルメニューの項目にアイコ
 ## デバッガーをワークスペースのタブで開く
 
 ビルド時に `scripts/site/connect-addon-menu-buttons.cts` が、デバッガーアドオンのボタンに加えてウィンドウ要素もホストへ渡します。GUI のソースは変更しません。
-タブ化と配色は workbench パッケージの `debugger-panel` と `debugger-panel.css` が担当し、Editor は `setDebuggerInterface` で受け取った要素をそこへ渡すだけです。
+タブ化と配色は workbench パッケージの `debugger-panel` と `debugger-panel.css` が担当し、Plus Editor は `setDebuggerInterface` で受け取った要素をそこへ渡すだけです。
 Dockview のワークスペースがパネルを受け付けるときは「デバッガー」タブで開き、タブとデバッガーの開閉が連動します。`twPlusDockview=0` などで Dockview を使わない起動では、従来どおり浮動ウィンドウで開きます。どちらでもアドオン固有の青緑の代わりに GUI のテーマ変数を使います。
 切り戻しは、このローダーの差し替え部分とホストの `setDebuggerInterface` を外して行います。
 

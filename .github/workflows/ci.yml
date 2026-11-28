@@ -170,7 +170,7 @@ jobs:
         if: steps.scope.outputs.mode != 'scoped' || contains(steps.scope.outputs.checks, '|project-tools|')
         env:
           E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
-      - name: Build TurboWarp-Plus-Editor
+      - name: Build TurboWarp Plus Editor
         id: site-build
         if: steps.scope.outputs.mode != 'scoped' || contains(steps.scope.outputs.checks, '|site-build|')
         env:

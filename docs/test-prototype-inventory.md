@@ -1,10 +1,10 @@
 # 試作・補助テストの棚卸し
 
-[Editor #823 の第5節](https://github.com/kubohiroya/turbowarp-plus-editor/issues/823)の記録。Editor `5b6c900` を基準とする。表中の `stage*`・`sprite-properties`・`vscode-edit-driver` は `test/` 以下。旧段階の受け入れ記録は現行の製品・OSを再検証した結果とは区別する。
+[Plus Editor #823 の第5節](https://github.com/kubohiroya/turbowarp-plus-editor/issues/823)の記録。Plus Editor `5b6c900` を基準とする。表中の `stage*`・`sprite-properties`・`vscode-edit-driver` は `test/` 以下。旧段階の受け入れ記録は現行の製品・OSを再検証した結果とは区別する。
 
 | ファイル・入口 | 到達経路と分類 | 実行区分 / 保持根拠 |
 | --- | --- | --- |
-| stage2/README.md | #151 段階2の契約・手順・2026-11-04のログ | 歴史資料。無効な Editor 契約テストコマンドのみ所有先へ誘導 |
+| stage2/README.md | #151 段階2の契約・手順・2026-11-04のログ | 歴史資料。無効な Plus Editor 契約テストコマンドのみ所有先へ誘導 |
 | stage2/build.ts | READMEの直接コマンド。esbuild で同ディレクトリ editor.ts と製品の site/editor-backpack/child.ts を束ね、HTMLを出力 | 手動 fixture build、通常CIの検証対象ではない。Desktop #155 が要求する別名出力を保持 |
 | stage2/editor.ts | build.ts の入口。windows /surfaces、/transfer と試験 DOM だけを使用 | 重複試作候補だが製品の作業データを書き換えない最小ホスト。DOM の isTrusted・ownerDocument・双方向 DataTransfer を実測するため owner の Node 契約と等価でない |
 | stage2/editor.html | build.ts が editor.html / gui.html にコピー。Chrome は前者、Desktop 子ルート付きの親は後者 | 上記の最小ホストのドック、選択、drop fixture |
@@ -24,10 +24,10 @@
 | stage6/css-animation-fields.ts | README に一般、--programmatic-promise、--async-commit、--delayed-set-value、--attached-set-value、--collect-before-save、--layout、--resources の呼出。版検査、esbuild、code-views、windows、拡張fixture | headlessでブラウザー描画・Promise/commit、収集・保存、外部窓のCSSとリソースを実測。owner内の DOM/契約とは別。全体を捨てる等価性なし |
 | stage6/fixtures/native-extension.ts / programmatic-extension.ts | css-animation-fields.ts と stage3/check-desktop.ts が動的に読む。code-views の公開型を import | 共有なので同名テストの片方と一緒に消せない |
 | sprite-properties/README.md / dock.ts | README直接コマンドと stage3/check-desktop.ts --sprite-properties。版検査、layout-menu | sprite-panes の所有テストはフォーム自体を証明、dock.ts は同一DOM/実VM更新・アプリ内配置・GUIフラグ/fallbackを実測。既定headless、実機コマンドは別 |
-| vscode-edit-driver/{README.md,package.json,tsconfig.json,extension.cts} | README英日からリンク、root build:test-driver -> 専用tsconfig -> dist/extension.cjs -> extension manifest main。helperが --extensionDevelopmentPath で指定 | 通常 Editor build の一部ではない、公式VSCodeの検証を行う手動機能。@types/vscodeも残す。ビルド成功はVSCode実行成功ではない |
+| vscode-edit-driver/{README.md,package.json,tsconfig.json,extension.cts} | README英日からリンク、root build:test-driver -> 専用tsconfig -> dist/extension.cjs -> extension manifest main。helperが --extensionDevelopmentPath で指定 | 通常 Plus Editor build の一部ではない、公式VSCodeの検証を行う手動機能。@types/vscodeも残す。ビルド成功はVSCode実行成功ではない |
 | test/yaml-native-launch.ts / test/native-dialog-save.ts | 前者は後者がimport、ドライバーREADMEのAPI。後者は独立した native YAML/save 検証スクリプト、標準 npm test のglob外 | VSCode本体の拡張起動/VSC schema/ファイル編集を実証する唯一の接続。CLI/モックには還元不可 |
 | test/e2e/turbowarp/native-picker.cts / native-picker.swift | editor.spec.cts が require、CTSがSWIFT runnerを起動。package test:e2e:nativeで指定された chrome-macos-native 経路のみOS入力 | headless E2E と分ける。通常版は import のみの可能性、Swift実行なし。OS権限の実測は今回不可 |
-| test/fixtures/layout-menu.ts / select-backdrop.ts | stage3–6 + sprite-propertiesでlayout-menu、文書・YAML・Git・Playwright・native系でも利用（select-backdropは文書/YAML/browser refs） | active。残る Editor の結線確認で共有 |
+| test/fixtures/layout-menu.ts / select-backdrop.ts | stage3–6 + sprite-propertiesでlayout-menu、文書・YAML・Git・Playwright・native系でも利用（select-backdropは文書/YAML/browser refs） | active。残る Plus Editor の結線確認で共有 |
 | test/fixtures/git-native-project.ts | git-connection.browser.ts / git-remote.browser.ts | active。stageからは未参照だが §5 の整理で消さない |
 | test/fixtures/document-source/runtime.ts / yaml-editor/{base-project.ts,settings-extension.ts} | scripts/yaml-editor/build-{document-source,settings}-fixture.ts がesbuild入力、base-projectは Playwright settings-project.cts が実行 | active。通常 TypeScript checking と fixture生成・E2E実行を区別 |
 
@@ -35,7 +35,7 @@
 
 ## 削減と切り戻し
 
-- 既に移管・削除された `test/stage2/contracts.test.ts`（Editor #606・#753）と `test/project-tools/properties.test.ts`（Editor #790）を呼ぶ古いコマンド3参照を、所有先で実行する案内に更新した。
+- 既に移管・削除された `test/stage2/contracts.test.ts`（Plus Editor #606・#753）と `test/project-tools/properties.test.ts`（Plus Editor #790）を呼ぶ古いコマンド3参照を、所有先で実行する案内に更新した。
 - 実行ファイルは削除しない。単体テストと検証項目が重なるランナーでも、実ブラウザーの別窓・転送、実VMを含むGUI結線、OSレベルの入力などを別に確認している。同じ機能名だけでは検証の同等性を示せない。また手順が現在も公開ページから参照される、または他のランナー・ビルドに共有されるものがある。
 - 切り戻しはこの文書変更のrevert。版固定、試験用プロファイル、OS入力ガード、既存の実機メモに変更はない。
 
@@ -45,14 +45,14 @@
 
 | 所有先 | 実行 | 結果 |
 | --- | --- | --- |
-| Editor | `npm run typecheck`、`npm run build:test-driver`、`node --test test/editor-revision.test.ts`、`node --test --import ./test/asset-hooks.ts test/extension-loader.test.ts` | 型・ビルド成功、版検査2件と結線30件が成功。ブラウザー／Desktopを起動しない |
-| Editor | `node test/stage2/build.ts <出力先>` | 試験HTML・JSの生成のみ成功 |
+| Plus Editor | `npm run typecheck`、`npm run build:test-driver`、`node --test test/editor-revision.test.ts`、`node --test --import ./test/asset-hooks.ts test/extension-loader.test.ts` | 型・ビルド成功、版検査2件と結線30件が成功。ブラウザー／Desktopを起動しない |
+| Plus Editor | `node test/stage2/build.ts <出力先>` | 試験HTML・JSの生成のみ成功 |
 | windows 0.2.3 | `npm test` | 27件が成功、skipなし。表示先・転送・ブラウザー境界のNode/DOM契約 |
 | workbench 0.39.0 | `npm test`、`node --test test/layout.browser.ts` | 250件＋ローカルfixtureでのheadless 5件が成功、skipなし |
 | sprite-panes 0.11.3 | `npm test`、`node --test test/sprite-properties.browser.ts` | 89件＋ローカルfixtureでのheadless 4件が成功、skipなし |
 | code-views 0.26.5 | `npm test` | 178件が成功、skipなし |
 
-上の表はローカル実行結果。GitHub Actions のログでは、Editor が固定する各版について以下を確認した。
+上の表はローカル実行結果。GitHub Actions のログでは、Plus Editor が固定する各版について以下を確認した。
 
 | 所有パッケージ | GitHub Actionsでの実行 |
 | --- | --- |

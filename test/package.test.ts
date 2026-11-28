@@ -16,7 +16,7 @@ test('edit URL preserves a signed nested project URL and editor parameters',()=>
 });
 test('embed HTML escapes URL values and uses a visible named edit action',()=>{
     const html=renderEditButton({parameters:{title:'"><script>"'},language:'ja'});
-    assert.ok(html.includes('TurboWarp-Plus-Editorで編集'));
+    assert.ok(html.includes('TurboWarp Plus Editorで編集'));
     assert.ok(html.includes('aria-hidden="true"'));
     assert.ok(!html.includes('<script>'));
     assert.ok(html.includes('&amp;'));
@@ -47,15 +47,15 @@ test('distribution identifies the new site owner and all pinned integrated compo
             assert.ok(guide.includes(`<a href="../?lang=${lang}">`),file);
             assert.ok(guide.includes(`<a href="${other}" hreflang=`),file);
         }
-        assert.ok((await readFile(path.join(dir,'assets/icon.svg'),'utf8')).includes('<title>TurboWarp-Plus-Editor</title>'));
+        assert.ok((await readFile(path.join(dir,'assets/icon.svg'),'utf8')).includes('<title>TurboWarp Plus Editor</title>'));
         assert.match(await readFile(path.join(dir,'LICENSE.MPL-2.0'),'utf8'),/^Mozilla Public License Version 2\.0/);
     }finally{await rm(dir,{recursive:true,force:true});}
 });
 
 test('small edit buttons keep the full action as a tooltip and accessible name',()=>{
     for (const [language,text,label] of [
-        ['ja','編集','TurboWarp-Plus-Editorで編集'],
-        ['en','Edit','Edit in TurboWarp-Plus-Editor']
+        ['ja','編集','TurboWarp Plus Editorで編集'],
+        ['en','Edit','Edit in TurboWarp Plus Editor']
     ]) {
         const html=renderEditButton({size:'small',language,projectURL:'https://example.com/demo.sb3'});
         assert.ok(html.includes('class="twpe-edit-button twpe-edit-button--small"'));
