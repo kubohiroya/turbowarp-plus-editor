@@ -56,6 +56,7 @@
     "site/gui-integration/lib/tw-plus-extension-load-failure.ts",
     "site/gui-integration/lib/tw-plus-extension-permissions.ts",
     "site/gui-integration/lib/tw-plus-integration-points.ts",
+    "site/gui-integration/lib/tw-plus-pair-programming.ts",
     "site/gui-integration/lib/tw-plus-transfer.ts",
     "site/gui-integration/lib/tw-preview-vm.ts",
     "site/gui-integration/lib/tw-sprite-properties-panel.tsx",
