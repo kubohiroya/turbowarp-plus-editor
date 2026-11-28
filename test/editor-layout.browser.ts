@@ -3232,7 +3232,7 @@ test('the hats and functions list and the calls section show each script alone i
     // which this page cannot reach.)
     await toolbar.first().getByRole('tab', {name: 'ハット・関数一覧', exact: true}).click();
     await pane.getByRole('button', {name: '新しい関数を追加', exact: true}).click();
-    await expect(addDialog.getByRole('radio', {name: 'TurboWarp-Plus の名前付き関数', exact: true})).toBeVisible();
+    await expect(addDialog.getByRole('radio', {name: 'TurboWarp Plus の名前付き関数', exact: true})).toBeVisible();
     await expect(addDialog.getByRole('radio', {name: '標準（ブロック定義）', exact: true})).toBeChecked();
     await page.keyboard.type('wave');
     await addDialog.getByRole('button', {name: '追加', exact: true}).click();
