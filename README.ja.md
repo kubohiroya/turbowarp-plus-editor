@@ -85,9 +85,9 @@
 
 ### ブロック編集を、外の道具とつなぐ
 
-作品をプロジェクトフォルダに展開すると、データ・素材・拡張をファイルとして扱えます。VS Codeや生成AIアプリで編集し、Editorへ戻って動作と変更内容を確かめる制作ができます。
+作品をプロジェクトフォルダに展開すると、データ・素材・拡張をファイルとして扱えます。VS Codeや生成AIアプリで編集し、Plus Editorへ戻って動作と変更内容を確かめる制作ができます。
 
-[![Editorで保存した作品フォルダをVS CodeやClaude Code・Codexで編集し、Editorに戻って変更の読み込み、動作確認、Git差分レビューとコミットを行う流れ](docs/features/images/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/#agent)
+[![Plus Editorで保存した作品フォルダをVS CodeやClaude Code・Codexで編集し、Plus Editorに戻って変更の読み込み、動作確認、Git差分レビューとコミットを行う流れ](docs/features/images/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/#agent)
 
 *外部ツールとの連携例（模式図）。共通の作品フォルダを介して変更を受け渡します。*
 
@@ -103,13 +103,13 @@
 
 #### VS Codeでテキストを編集
 
-ローカル補助プロセスからEditorを開くと、ファイルタブの「VSCodeで編集」で作業コピーを開けます。VSCodeで保存し、「終了して取り込む」→「ファイルを保存」で元のファイルへ反映します。外部編集中はタブの表示・操作全体が無効になります。OPFSもローカル連携のURLの保存領域で利用できます。 [ファイルタブと外部編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#folder-files)
+ローカル補助プロセスからPlus Editorを開くと、ファイルタブの「VSCodeで編集」で作業コピーを開けます。VSCodeで保存し、「終了して取り込む」→「ファイルを保存」で元のファイルへ反映します。外部編集中はタブの表示・操作全体が無効になります。OPFSもローカル連携のURLの保存領域で利用できます。 [ファイルタブと外部編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#folder-files)
 
 #### 生成AIアプリと共同編集
 
-Claude Code・Codexなど、ローカルファイルを読み書きする生成AIアプリに作品フォルダを渡して、スクリプトの修正を依頼できます。たとえば「ネコの移動速度を変える」という変更を依頼し、Editorで動作とブロック差分を確かめます。 [生成AIアプリと共同編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/#agent)
+Claude Code・Codexなど、ローカルファイルを読み書きする生成AIアプリに作品フォルダを渡して、スクリプトの修正を依頼できます。たとえば「ネコの移動速度を変える」という変更を依頼し、Plus Editorで動作とブロック差分を確かめます。 [生成AIアプリと共同編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/#agent)
 
-外部編集前にEditorで保存し、作品を止めます。未保存の編集がなければスクリプトの変更は自動反映されます。素材や変数などの変更は作品全体を再読み込みし、未保存の編集がある場合は比較して採用する内容を選びます。 [外部変更の取り込み方](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#external-changes)
+外部編集前にPlus Editorで保存し、作品を止めます。未保存の編集がなければスクリプトの変更は自動反映されます。素材や変数などの変更は作品全体を再読み込みし、未保存の編集がある場合は比較して採用する内容を選びます。 [外部変更の取り込み方](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#external-changes)
 
 #### Gitで変更を比較・記録
 
@@ -159,13 +159,13 @@ Plus Editorでは、コスチューム画像・背景画像・音などの素材
 
 ## 作品を開く
 
-手元のSB3や作品フォルダは、Editorの**ファイル**メニューから開きます。URLで開くときは、ブラウザーから取得できるHTTPSのSB3を、URLエンコードして `project_url` に指定します。
+手元のSB3や作品フォルダは、Plus Editorの**ファイル**メニューから開きます。URLで開くときは、ブラウザーから取得できるHTTPSのSB3を、URLエンコードして `project_url` に指定します。
 
 ```text
 https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_url=https%3A%2F%2Fexample.com%2Fstory.sb3
 ```
 
-`lang` は `ja` か `en` です。トップページの編集ボタンは、受け取った `project_url` などのEditorのパラメーターをそのまま引き継ぎます。
+`lang` は `ja` か `en` です。トップページの編集ボタンは、受け取った `project_url` などのPlus Editorのパラメーターをそのまま引き継ぎます。
 
 <a id="edit-button"></a>
 ## 「TurboWarp Plus Editorで編集」ボタン
@@ -206,7 +206,7 @@ const url = createEditorURL({
 const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https://example.com/story.sb3'});
 ```
 
-パッケージには、ブランドのSVG（`./assets/icon.svg`）、ボタンのCSS（`./assets/edit-button.css`）、型定義付きのURL・HTMLヘルパー、拡張ローダーの起動部（`./extension-loader`）、固定した配信情報（`./source.json`）が入っています。URLヘルパーはHTTP(S)以外の作品URLと未対応の言語を拒否します。Editor本体はPages向けにビルドするもので、パッケージには含みません。
+パッケージには、ブランドのSVG（`./assets/icon.svg`）、ボタンのCSS（`./assets/edit-button.css`）、型定義付きのURL・HTMLヘルパー、拡張ローダーの起動部（`./extension-loader`）、固定した配信情報（`./source.json`）が入っています。URLヘルパーはHTTP(S)以外の作品URLと未対応の言語を拒否します。Plus Editor本体はPages向けにビルドするもので、パッケージには含みません。
 
 コマンドも2つ入ります。
 
@@ -216,7 +216,7 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
   npx --package=@kubohiroya/turbowarp-plus-editor turbowarp-plus-editor-sb3-format --input in.sb3 --output out.sb3 --extensions embedded-file
   ```
 
-- **`turbowarp-plus-editor-yaml`** は、ビルド済みのEditorを、組み込みYAML文書をVS Codeで編集するためのローカル補助プロセスと一緒に配信します。VS Codeには専用の作業ファイルと独立した設定領域を渡し、スキーマ付きの文書を初めて開いたときに、そこへ `redhat.vscode-yaml` を入れます。手元の設定や拡張には触れません。
+- **`turbowarp-plus-editor-yaml`** は、ビルド済みのPlus Editorを、組み込みYAML文書をVS Codeで編集するためのローカル補助プロセスと一緒に配信します。VS Codeには専用の作業ファイルと独立した設定領域を渡し、スキーマ付きの文書を初めて開いたときに、そこへ `redhat.vscode-yaml` を入れます。手元の設定や拡張には触れません。
 
   ```sh
   npx --package=@kubohiroya/turbowarp-plus-editor turbowarp-plus-editor-yaml --site-dir /absolute/path/to/editor/build --data-dir /absolute/path/to/work-files
@@ -224,7 +224,7 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
 
 ## URLの切り替え
 
-以下はすべて既定で有効です。EditorのURLにパラメーターを加えて再読込すると変わります。
+以下はすべて既定で有効です。Plus EditorのURLにパラメーターを加えて再読込すると変わります。
 
 | パラメーター | 効果 |
 | --- | --- |
@@ -286,7 +286,7 @@ TW_PLUS_PACKAGER_ROOT=/absolute/path/to/pinned/packager npm run build:pages
 
 ブラウザー版のローカル Git を使うときは、ビルド時に `TW_PLUS_GIT_BFF_ORIGIN` と `TW_PLUS_GIT_PROXY_ORIGIN` を正確なHTTPSオリジンで指定します。
 
-**テスト。** `npm test` とほかの `test:*` は単体・結合テストです。Playwright の E2E（`E2E_GUI_ROOT` を指定して `npm run test:e2e`）と `*.browser.ts` はビルド済みのEditorに対して開発中にローカルで実行するもので、CIでは走らせません。
+**テスト。** `npm test` とほかの `test:*` は単体・結合テストです。Playwright の E2E（`E2E_GUI_ROOT` を指定して `npm run test:e2e`）と `*.browser.ts` はビルド済みのPlus Editorに対して開発中にローカルで実行するもので、CIでは走らせません。
 
 **CIとリリース。** CIは型検査、単体・結合テスト、パッケージの検査、サイトのビルドを実行します。リポジトリ変数 `TW_PLUS_CI_SCOPED=1` のとき、PRは差分に必要な検査だけを実行し、`main` は同じツリーで通った検査を再利用します。差分が読めなければ全体の検証に戻ります。Pagesは、`main` で成功した実行の成果物を、そのSHAのまま配信します。npmへは、パッケージの版と一致するタグから、OIDCのTrusted Publisherで公開します。
 
@@ -309,7 +309,7 @@ node --test --test-concurrency=1 test/project-folder-save.browser.ts test/projec
 
 ### 組み込み文書
 
-文書の編集はパッケージが持ち、このリポジトリは持ちません。`turbowarp-document-editor` がダイアログ・プレビュー・外部エディターとの橋渡しを、`turbowarp-document-data` が保存・参照・提供元の登録を、`turbowarp-document-source` がハットと共通YAMLブロックを、`turbowarp-yaml-json`・`turbowarp-named-data`・`turbowarp-structured-data` が解析・スキーマ・射影を担います。文書を所有する拡張が、その検証・スキーマ・変換を提供します。EditorはAppを埋め込まず、登録された提供元が所有する文書にだけファイルのアイコンを出します。
+文書の編集はパッケージが持ち、このリポジトリは持ちません。`turbowarp-document-editor` がダイアログ・プレビュー・外部エディターとの橋渡しを、`turbowarp-document-data` が保存・参照・提供元の登録を、`turbowarp-document-source` がハットと共通YAMLブロックを、`turbowarp-yaml-json`・`turbowarp-named-data`・`turbowarp-structured-data` が解析・スキーマ・射影を担います。文書を所有する拡張が、その検証・スキーマ・変換を提供します。Plus EditorはAppを埋め込まず、登録された提供元が所有する文書にだけファイルのアイコンを出します。
 
 既存のビルドにYAMLの道具を加え（`build:pages` は自動で加えます）、補助プロセスと一緒に配信するには次のようにします。
 
@@ -318,7 +318,7 @@ npm run build:yaml-tools -- /absolute/path/to/editor/build
 npm run editor:yaml -- --site-dir /absolute/path/to/editor/build --data-dir /absolute/path/to/work-files
 ```
 
-`npm run test:yaml` がビルドとCLIを確かめます。往復の検証（`test:yaml:roundtrip`・`test:yaml:multi-document`）は `TWPE_YAML_SITE`・`TWPE_YAML_FIXTURE`・`TWPE_YAML_EVIDENCE`・`TWPE_CHROME_EXECUTABLE` を使って実際のChromeでビルド済みのEditorを動かします。fixtureは [`scripts/yaml-editor/`](scripts/yaml-editor/) のスクリプトで作ります。VS Code 本体での確認には [`test/vscode-edit-driver/`](test/vscode-edit-driver/) のテスト専用ドライバー（`npm run build:test-driver`）を使います。
+`npm run test:yaml` がビルドとCLIを確かめます。往復の検証（`test:yaml:roundtrip`・`test:yaml:multi-document`）は `TWPE_YAML_SITE`・`TWPE_YAML_FIXTURE`・`TWPE_YAML_EVIDENCE`・`TWPE_CHROME_EXECUTABLE` を使って実際のChromeでビルド済みのPlus Editorを動かします。fixtureは [`scripts/yaml-editor/`](scripts/yaml-editor/) のスクリプトで作ります。VS Code 本体での確認には [`test/vscode-edit-driver/`](test/vscode-edit-driver/) のテスト専用ドライバー（`npm run build:test-driver`）を使います。
 
 ## ドキュメント
 

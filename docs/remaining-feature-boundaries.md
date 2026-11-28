@@ -12,13 +12,13 @@ Plus Editor `6d2c73199de2b9ff76e27c516f7d2354605a9ed8` を調査元とし、残�
 | turbowarp-plus-editor-workbench | 0.40.5 / [#167](https://github.com/kubohiroya/turbowarp-plus-editor-workbench/pull/167) | project-folder-integration: タイトル・タブ・未保存ファイルとフォルダ/Gitの調整、VM単位の接続と破棄 |
 | turbowarp-plus-editor-test | 0.6.0 / [#13](https://github.com/kubohiroya/turbowarp-plus-editor-test/pull/13) | editor-host / frame-host: スナップショット、対象の照合、iframeと別窓（別窓の通信 origin は Plus Editor の document から取る）の実行、失敗した確かめるブロックへの印、拡張の実行方針（Plus Editor がサンドボックスの外で動かした拡張はテストでも外で動かす）、検証済みURLの寿命 |
 
-Editorの対象7ファイルは配布URL、カタログと制限値、共有するVM/Renderer/Packager、GUIのRedux/Desktop preloadから読む値とコールバックを渡します。GUIの固定 `60b87e2f2503206847f509285aa4de3cee3670c7` とVMの `88a2c06e9deb3dd652c52c20daf4f728b387d41d` は変えず、GUIソースの差分はありません。新しいパッケージやEditor内のworkspaceパッケージ、既定OFFの新フラグは作りません。既定値と保存形式を維持します。
+Plus Editorの対象7ファイルは配布URL、カタログと制限値、共有するVM/Renderer/Packager、GUIのRedux/Desktop preloadから読む値とコールバックを渡します。GUIの固定 `60b87e2f2503206847f509285aa4de3cee3670c7` とVMの `88a2c06e9deb3dd652c52c20daf4f728b387d41d` は変えず、GUIソースの差分はありません。新しいパッケージやPlus Editor内のworkspaceパッケージ、既定OFFの新フラグは作りません。既定値と保存形式を維持します。
 
-統合中にmainへ入ったProject Folderの画面状態保存とWorkbenchの外部更新APIは保持し、そのcallbackも分離先から渡します。WorkbenchはGit >=0.32.2 / Project Folder >=0.22.3を要求します。開発用の共有LoaderはEditorと同じnpm overrideで一つに固定し、npmの公開版4件と固定したTestコミットでクリーンインストールを確認します。
+統合中にmainへ入ったProject Folderの画面状態保存とWorkbenchの外部更新APIは保持し、そのcallbackも分離先から渡します。WorkbenchはGit >=0.32.2 / Project Folder >=0.22.3を要求します。開発用の共有LoaderはPlus Editorと同じnpm overrideで一つに固定し、npmの公開版4件と固定したTestコミットでクリーンインストールを確認します。
 
 ## 由来とライセンス
 
-元ファイル追加の著者をgit logで確認しました（`9e26481`、`5be9371`、`5726276`、`aa4f4b3`、いずれもHiroya Kubo）。著作権者の「自分が権利を保有し、MPL-2.0での提供を認める」という確認をPlus独自部分に適用し、各上流の `EDITOR-MIGRATION.md` とソースのSPDXに記録します。本家GUIのコンポーネントやReduxは移しません。Packagerの実体はEditorから渡します。
+元ファイル追加の著者をgit logで確認しました（`9e26481`、`5be9371`、`5726276`、`aa4f4b3`、いずれもHiroya Kubo）。著作権者の「自分が権利を保有し、MPL-2.0での提供を認める」という確認をPlus独自部分に適用し、各上流の `EDITOR-MIGRATION.md` とソースのSPDXに記録します。本家GUIのコンポーネントやReduxは移しません。Packagerの実体はPlus Editorから渡します。
 
 ## 境界検査
 
@@ -28,12 +28,12 @@ nativeの読み取り、引数の投影、subscribe/dispatch、共有コンス�
 
 ## 検証と反映の条件
 
-- 初期候補は上流5パッケージのbuild、LoaderとEditorの型検査、変更範囲の68件（単体・結合・DOM 67件、headless Chromium 1件）が成功。
+- 初期候補は上流5パッケージのbuild、LoaderとPlus Editorの型検査、変更範囲の68件（単体・結合・DOM 67件、headless Chromium 1件）が成功。
 - Loaderはクリーン状態での型検査と、Webpack 4向けの公開入口・配布契約2件も確認。
 - 最新main統合後、Project Folderは画面状態保存を含む13件、Workbenchは画面状態13件とheadlessの接続・破棄1件を確認。
 - 上流5件はCI成功後、最新base/headと公開差分を確認してSquash Merge。
 - npmアーカイブはSHA-512、MPL-2.0、同梱srcとマージ済みソースの一致を照合する。
-- EditorはLoader、Project Folder、Git、Workbenchを公開済みnpm版に固定する。Test 0.4.1はnpm公開が再開するまで、CIが成功したGitHubのマージコミット `d62812b77c6fb1d897705706fe82a4bf27349b7b` に一時固定する。クリーンインストールとビルド、変更範囲のヘッドレス結合、配信リビジョンとライセンス情報のソースを確認する。
+- Plus EditorはLoader、Project Folder、Git、Workbenchを公開済みnpm版に固定する。Test 0.4.1はnpm公開が再開するまで、CIが成功したGitHubのマージコミット `d62812b77c6fb1d897705706fe82a4bf27349b7b` に一時固定する。クリーンインストールとビルド、変更範囲のヘッドレス結合、配信リビジョンとライセンス情報のソースを確認する。
 - GitHub固定を新しいキャッシュから再確認し、npm ci、型検査、境界/ライセンス台帳9件、Pagesビルドと成果物チェックが成功。src 9ファイル、JS/宣言、notice内のGitHubリビジョンとMPL-2.0も照合した。
 - テストVMの失敗→修正成功→保存後再オープン、作品フォルダ保存、単一HTMLのオフライン実行のヘッドレス3件が成功。macOSの再オープン検証は通常のrenderer分離を使う。製品ビルドは `ec969b339eed4656dd6360094a3101404c18be4e`、その後は検証の起動引数と文書だけを変更し、製品の前提を維持して結果を再利用した。
 
@@ -43,4 +43,4 @@ Test 0.4.1のnpm公開後は、公式npmの配布物とGitソースの対応を�
 
 ## ロールバック
 
-上流APIは追加で、既存consumerを維持します。配信切替後に戻すときは、Editorのアダプターと依存固定を導入前の組へまとめて戻します。SB3・フォルダ・キャッシュの形式変更はありません。
+上流APIは追加で、既存consumerを維持します。配信切替後に戻すときは、Plus Editorのアダプターと依存固定を導入前の組へまとめて戻します。SB3・フォルダ・キャッシュの形式変更はありません。

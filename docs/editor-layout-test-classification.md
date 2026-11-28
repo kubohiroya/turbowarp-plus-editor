@@ -18,19 +18,19 @@
 | 8 | [515–566](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L515-L566) | the first menu row orders the Plus logo, project title, File, Edit, and search | workbench / GUI | 一部分離 | Workbench 内部の情報メニューは移管済み。先頭行は GUI と実検索の接続として保持 |
 | 9 | [567–659](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L567-L659) | extension controls sit at the end of the menu bar and the stage can still shrink | workbench / Plus Editor controls-dock | 接続保持 | 拡張 controls API と GUI メニューバー・stage sizing |
 | 10 | [660–729](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L660-L729) | the enabled debugger opens from its own menu bar button, outside the extension controls | workbench / GUI addons | 接続保持 | debugger addon と専用メニューボタン |
-| 11 | [730–872](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L730-L872) | the Plus project menu relocates display settings, runtime actions, and settings dialogs | workbench / GUI | 一部分離 | 日英の項目順とhost port操作はWorkbench。実GUIの設定・言語/テーマ、VM切替・dialog・別タブはEditor |
+| 11 | [730–872](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L730-L872) | the Plus project menu relocates display settings, runtime actions, and settings dialogs | workbench / GUI | 一部分離 | 日英の項目順とhost port操作はWorkbench。実GUIの設定・言語/テーマ、VM切替・dialog・別タブはPlus Editor |
 | 12 | [873–924](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L873-L924) | the Plus project menu and previous stage layout remain available | workbench / windows | 接続保持 | 作品メニューと以前の stage layout の併存 |
 | 13 | [925–957](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L925-L957) | a separate stage window releases keyboard input on blur and restores the editor canvas | windows / workbench / VM | 接続保持 | 別窓の blur から VM 入力解放と元 canvas へ |
 | 14 | [958–1235](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L958-L1235) | startup chooses the layout and the stage menu hides the stage without stopping the project | Plus Editor / workbench / windows | 一部分離 | Workbench が実行画面メニューの状態を検証。実 GUI の起動フラグ、Blockly、VM の実行継続は Plus Editor に保持 |
 | 15 | [1236–1424](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1236-L1424) | the menu bar disables both stage buttons while a stage is open | workbench / windows | 接続保持 | stage を開いた間の既存 GUI ボタンと同一 renderer |
-| 16 | [1425–1474](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1425-L1474) | the stage drawer starts pinned and remembers the pin menu choice | workbench / windows | 一部分離 | pin actionの表示・反転はWorkbench。実canvasの開閉とリロードでの復元はEditorに保持 |
+| 16 | [1425–1474](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1425-L1474) | the stage drawer starts pinned and remembers the pin menu choice | workbench / windows | 一部分離 | pin actionの表示・反転はWorkbench。実canvasの開閉とリロードでの復元はPlus Editorに保持 |
 | 17 | [1475–1624](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1475-L1624) | the stage drawer moves, resizes and folds into its attached editor edge | workbench / windows | 一部分離 | geometry の一連の操作をworkbench単独hostへ。実canvas・palette・表示menu・移動/resize/再表示の接続を保持 |
 | 18 | [1625–1743](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1625-L1743) | the stage drawer restores its geometry and visibility with the project layout | workbench / project-model / windows | 接続保持 | IndexedDB・SB3・project layout と stage geometry の往復 |
 | 19 | [1744–1902](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1744-L1902) | the default editor pins the sprite list and supports the drawer and detached window layout | workbench / sprite-panes / windows | 一部分離 | Workbench へツールの順序・pin表示。実 GUI の描画、popup、VM 対象、他パネルの結線は保持 |
 | 20 | [1903–1953](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1903-L1953) | a background code view retains its layout, pan and zoom | code-views / workbench | 接続保持 | 背景 view 切替後の layout・pan・zoom |
 | 21 | [1954–2001](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L1954-L2001) | a background sprite code window fits scripts when the foreground shows none | code-views / workbench | 接続保持 | 異なる target と空の前面 workspace から背景 script の fit |
 | 22 | [2002–2017](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L2002-L2017) | the editor leaves the bottom edge free of Backpack controls | Plus Editor / GUI | 接続保持 | 未使用 Backpack 接続口が画面下部を占有しない |
-| 23 | [2018–2043](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L2018-L2043) | the project information menu stays above the block palette | workbench / code-views | 一部分離 | メニュー単体の開閉と重なりはWorkbench、実Blockly paletteとの重なりはEditorに保持。 |
+| 23 | [2018–2043](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L2018-L2043) | the project information menu stays above the block palette | workbench / code-views | 一部分離 | メニュー単体の開閉と重なりはWorkbench、実Blockly paletteとの重なりはPlus Editorに保持。 |
 | 24 | [2044–2192](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L2044-L2192) | the editor layout menu opens the live block palette and the Dockview panel in separate windows | workbench / windows / code-views | 接続保持 | 既存 palette と Dockview を別窓へつなぐ |
 | 25 | [2193–2295](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L2193-L2295) | the default Dockview splits one sprite editor and restores each view section | workbench / sprite-panes | 接続保持 | 同一 sprite の編集 section を分割し復元する |
 | 26 | [2296–2395](https://github.com/kubohiroya/turbowarp-plus-editor/blob/8fc1e701088c007ba0180f4961f7d8911e82ca1e/test/editor-layout.browser.ts#L2296-L2395) | sprite and backdrop menus open and select numbered Dockview tabs | workbench / GUI | 接続保持 | sprite/backdrop メニューと target・番号付き tab の選択 |
@@ -100,39 +100,39 @@ Plus Editor は元の操作と前提を保持し、使わなくなった grip he
 
 29番の種類アイコン・リストプレビュー・参照数の表示と並べ替え、編集ボタンのhover・list dialogの背景・キャンセル・項目の移動/削除/追加とフォーカスを、sprite-panes の `test/editor-variable-details.browser.ts` の2件へ移す。元の操作と期待値を保持し、単独hostが渡す `onWrite` についてキャンセル時0回、保存時1回と数値/文字列の配列も確認する。公開 `SpriteAssetPane`・`sprite-asset-pane.css` を使い、既存のasset pane browser hostだけを共通化する。既存2件の本文とHTMLは内容不変。移管テストのGPL-3.0-or-laterとテスト用ライセンス、抽出hostのMPL-2.0を保持する。
 
-Editorは112行から78行へ縮小し、実VMのリスト読み取り/変更blockからの参照数、編集配列の保存、cloneだけの変更とoriginalの内容不変、stageのglobal list更新とmonitorのon/offを保持する。他38件と共通fixtureは内容不変。製品・依存固定・GUI・起動フラグ・CIコマンドは変更しない。
+Plus Editorは112行から78行へ縮小し、実VMのリスト読み取り/変更blockからの参照数、編集配列の保存、cloneだけの変更とoriginalの内容不変、stageのglobal list更新とmonitorのon/offを保持する。他38件と共通fixtureは内容不変。製品・依存固定・GUI・起動フラグ・CIコマンドは変更しない。
 
 開始時のリモートmainは `07ce8cb8c6f2e57d8f218b3fe507ad6ddbdcb38f`。完成済みビルドのsite revision `486e790221da09e5f78849066fd059234e833e57` との差分は文書2ファイルだけで、製品とテストの入力は一致している。そのためビルドを再利用し、実際のsite revisionを `E2E_EXPECT_SITE_REVISION` に指定して元ケースと縮小後のケースをそれぞれheadless実行した。両方1 pass / fail・skip 0。GUI `60b87e2`・VM `88a2c06`・Packager `d690225` と完成済みbuild-infoも照合済み。main自体から新しくビルドした結果とは区別する。
 
-移管先ではビルド、新2件と既存2件のbrowserテスト（4 pass / fail・skip 0）、追加test/helperの型検査を実行した。Editorの型検査・責務境界2件も成功。sprite-panes製品ソース16ファイルはEditor固定0.11.3と一致し、npm archive 47ファイルにtest/helper/テスト用ライセンス/node_modulesが含まれないことを確認した。
+移管先ではビルド、新2件と既存2件のbrowserテスト（4 pass / fail・skip 0）、追加test/helperの型検査を実行した。Plus Editorの型検査・責務境界2件も成功。sprite-panes製品ソース16ファイルはPlus Editor固定0.11.3と一致し、npm archive 47ファイルにtest/helper/テスト用ライセンス/node_modulesが含まれないことを確認した。
 
-依存順とDoDは sprite-panes の公開・既存browser CIで新2件をskipなしに成功・Squash Merge → Editorの縮小を公開・CI成功・Squash Merge → 作業環境整理・#741への記録。元browserファイルは通常CI対象外のため、この34行削減による通常CI時間短縮は見込まない。#741全体の時間比較は未実施。切り戻しはEditorの元112行とケース名を先に復元し、必要なら上流の追加テスト・host抽出・テスト用ライセンス・文書をrevertする。
+依存順とDoDは sprite-panes の公開・既存browser CIで新2件をskipなしに成功・Squash Merge → Plus Editorの縮小を公開・CI成功・Squash Merge → 作業環境整理・#741への記録。元browserファイルは通常CI対象外のため、この34行削減による通常CI時間短縮は見込まない。#741全体の時間比較は未実施。切り戻しはPlus Editorの元112行とケース名を先に復元し、必要なら上流の追加テスト・host抽出・テスト用ライセンス・文書をrevertする。
 
 ## クローン切替のページング詳細の切り出し
 
 31番の0/5/6体での表示切替、8体までの追加での選択保持、前/次の移動と端の無効化、矢印の丸形・枠・SVG寸法・幅と間隔、削除後のID保持と番号更新・選択消滅時の復帰をsprite-panesの `test/editor-clone-pagination.browser.ts` 2件へ切り出す。停止と再生成も単独hostで確認する。公開 `SpriteCloneInspector`・`SpriteClonePagination`・`sprite-editor-toolbar.css` を使い、hostはtargetのデータとlifecycle通知だけを渡す。元のpagination期待値とgeometryを保持し、型検査のためbounding boxの存在確認を補う。GPL-3.0-or-laterと既存のテスト用ライセンスを保持し、既存browser4件とunit4件の本文は内容不変。
 
-元ケースはmonitorの旧アクセシブル名「元のスプライトの「体力」をステージに表示」を探して失敗した。現行DOMの「元のスプライトの「体力」を実行画面（ステージ）に表示」に更新すると、詳細削減前の136行全体が成功した。製品は修正しない。Editorは136行から115行へ縮小し、実VMのcloneを選んだ際の属性/値の編集、全cloneへの定義追加、monitor、実行中だけの変更、別cloneの消滅後の値保持、選択cloneの消滅時の元への復帰、停止を保持する。他38件と共通fixtureは内容不変。
+元ケースはmonitorの旧アクセシブル名「元のスプライトの「体力」をステージに表示」を探して失敗した。現行DOMの「元のスプライトの「体力」を実行画面（ステージ）に表示」に更新すると、詳細削減前の136行全体が成功した。製品は修正しない。Plus Editorは136行から115行へ縮小し、実VMのcloneを選んだ際の属性/値の編集、全cloneへの定義追加、monitor、実行中だけの変更、別cloneの消滅後の値保持、選択cloneの消滅時の元への復帰、停止を保持する。他38件と共通fixtureは内容不変。
 
 開始時のリモートmainは `56d8a419ea98b6f3926c0c3d82fde9653625fc0b`。完成済み固定ビルドのsite revision `486e790221da09e5f78849066fd059234e833e57` との差分は文書と他ケースのテスト整理だけで、製品入力・対象元ケース・共通fixtureは一致している。そのためビルドを再利用し、実際のsite revisionを期待値に指定した。GUI `60b87e2`・VM `88a2c06`・Packager `d690225` とbuild-infoを照合し、名称修正後の元ケースと縮小後をheadlessで各1 pass / fail・skip 0と確認した。main自体から新しくビルドした結果とは区別する。
 
-移管先はビルド、追加2件+既存4件のbrowser6件、関連unit4件、対象test/helperの型検査が成功した。Editor型検査・責務境界2件も成功。sprite-panes製品ソース16ファイルは固定0.11.3と一致し、npm archive47ファイルにtest/helper/テスト用ライセンス/node_modulesが含まれないことを確認した。
+移管先はビルド、追加2件+既存4件のbrowser6件、関連unit4件、対象test/helperの型検査が成功した。Plus Editor型検査・責務境界2件も成功。sprite-panes製品ソース16ファイルは固定0.11.3と一致し、npm archive47ファイルにtest/helper/テスト用ライセンス/node_modulesが含まれないことを確認した。
 
-依存順とDoDはsprite-panesの公開・既存browser CIで新2件をskipなしに実行/成功・Squash Merge → Editorの縮小を公開・CI成功・Squash Merge → 作業環境整理・#741への記録。製品・依存固定・GUI・起動フラグ・CI設定は変更しない。元browserファイルは通常CI対象外なので、この21行削減による通常CI時間短縮は見込まない。#741全体の時間比較は未実施。切り戻しはEditorの元の確認範囲とケース名を先に復元し、monitorの現行アクセシブル名は保持する。必要なら上流の追加テスト・hostの2経路・文書をrevertする。
+依存順とDoDはsprite-panesの公開・既存browser CIで新2件をskipなしに実行/成功・Squash Merge → Plus Editorの縮小を公開・CI成功・Squash Merge → 作業環境整理・#741への記録。製品・依存固定・GUI・起動フラグ・CI設定は変更しない。元browserファイルは通常CI対象外なので、この21行削減による通常CI時間短縮は見込まない。#741全体の時間比較は未実施。切り戻しはPlus Editorの元の確認範囲とケース名を先に復元し、monitorの現行アクセシブル名は保持する。必要なら上流の追加テスト・hostの2経路・文書をrevertする。
 
 ## ステージ引き出しのgeometryの切り出し
 
 17番の操作部からdragしないこと、9か所の周辺位置、resize可能な辺、40pxのresizeと反対側の角の保持、viewport変更後の位置、右/下/上の折り畳んだ取っ手の寸法・向きを、workbenchの `test/editor-stage-drawer-geometry.browser.ts` 1件へ移す。元のgeometry操作・期待値は、hostのcloseボタン・bounding boxの存在確認・型注釈に適応した上で内容不変と照合した。GPL-3.0-or-laterと既存のテスト用ライセンスを保持する。
 
-単独hostは公開 `createStandardLayout` が返す `EdgeDrawer`、`stage-surface` の `StageResizeHandle` と `editor.css` を使う。GUI rendererの代わりにnative canvasを渡し、寸法とopen/position stateを公開portで接続する。既存esbuildで公開entryをメモリ内にbundleする。製品のdrag/resize/折り畳み処理・CSSは複製しない。既存browser command/CIがGUI checkout・VM・Editorビルド・環境変数なしで実行する。
+単独hostは公開 `createStandardLayout` が返す `EdgeDrawer`、`stage-surface` の `StageResizeHandle` と `editor.css` を使う。GUI rendererの代わりにnative canvasを渡し、寸法とopen/position stateを公開portで接続する。既存esbuildで公開entryをメモリ内にbundleする。製品のdrag/resize/折り畳み処理・CSSは複製しない。既存browser command/CIがGUI checkout・VM・Plus Editorビルド・環境変数なしで実行する。
 
-Editorは149行から66行へ縮小し、実run-viewの表示menu、実canvasとpaletteの併存、dragと40px resizeから実canvasへの接続、閉じる/取っ手からの再表示を保持する。元ケースと縮小後はいずれもheadlessで1 pass / fail・skip 0。他38件と共通fixtureは内容不変。
+Plus Editorは149行から66行へ縮小し、実run-viewの表示menu、実canvasとpaletteの併存、dragと40px resizeから実canvasへの接続、閉じる/取っ手からの再表示を保持する。元ケースと縮小後はいずれもheadlessで1 pass / fail・skip 0。他38件と共通fixtureは内容不変。
 
 開始時のリモートmainは `d17cb8e0aeb8ca38c7faf6a65cb1e89f1e3e9482`。完成済み固定ビルドのsite revision `486e790221da09e5f78849066fd059234e833e57` との差分は文書と他ケースのテスト整理だけで、製品入力・対象元ケース・共通fixtureは一致している。そのため実site revisionを期待値に指定してビルドを再利用した。GUI `60b87e2`・VM `88a2c06`・Packager `d690225` とbuild-infoを照合し、main自体の新規ビルドとは区別する。
 
-workbenchのビルド、新1件+関連既存5件のbrowser6件、対象型検査、Editor型検査・責務境界2件が成功。workbench製品ソース85ファイルは固定0.39.0と一致し、npm archive230ファイルにtest/テスト用ライセンス/node_modulesが含まれないことを確認した。
+workbenchのビルド、新1件+関連既存5件のbrowser6件、対象型検査、Plus Editor型検査・責務境界2件が成功。workbench製品ソース85ファイルは固定0.39.0と一致し、npm archive230ファイルにtest/テスト用ライセンス/node_modulesが含まれないことを確認した。
 
-依存順とDoDはworkbenchの公開・既存browser CIで新1件をskipなしに実行/成功・Squash Merge → Editorの縮小を公開・CI成功・Squash Merge → 作業環境整理・#741への記録。製品・依存固定・GUI・起動フラグ・CI設定は変更しない。元browserファイルは通常CI対象外なので、この83行削減による通常CI時間短縮は見込まない。#741全体の時間比較は未実施。切り戻しはEditorの元149行とケース名の復元を先に行い、必要なら上流の追加テストと文書をrevertする。
+依存順とDoDはworkbenchの公開・既存browser CIで新1件をskipなしに実行/成功・Squash Merge → Plus Editorの縮小を公開・CI成功・Squash Merge → 作業環境整理・#741への記録。製品・依存固定・GUI・起動フラグ・CI設定は変更しない。元browserファイルは通常CI対象外なので、この83行削減による通常CI時間短縮は見込まない。#741全体の時間比較は未実施。切り戻しはPlus Editorの元149行とケース名の復元を先に行い、必要なら上流の追加テストと文書をrevertする。
 
 
 ## 変数作成ダイアログの詳細の切り出し（#823）
@@ -148,24 +148,24 @@ Plus Editor は現行のモニター名・ステージ説明を使い、対象�
 
 ## Stage drawer の pin メニュー（#823・分類16）
 
-Workbench の stage display menu テストで、pinの両状態の表示名、enabled/current属性、アイコンの斜線、クリック時の反転を検証する。上流の既存CIでこの2件を実行・成功させてからEditorの重複を削減する。
+Workbench の stage display menu テストで、pinの両状態の表示名、enabled/current属性、アイコンの斜線、クリック時の反転を検証する。上流の既存CIでこの2件を実行・成功させてからPlus Editorの重複を削減する。
 
-Editorには実canvasが既定のpinで表示され、auto-hideでは外側クリックで閉じ、リロード後も状態が復元され、再pin時は外側クリックで閉じないことを残す。製品コード・固定依存・CI設定は変更しない。元ケースは通常のEditor CI対象外のため時短を計上しない。切り戻しはEditor側の元のpinメニュー検証を先に復元する。
+Plus Editorには実canvasが既定のpinで表示され、auto-hideでは外側クリックで閉じ、リロード後も状態が復元され、再pin時は外側クリックで閉じないことを残す。製品コード・固定依存・CI設定は変更しない。元ケースは通常のPlus Editor CI対象外のため時短を計上しない。切り戻しはPlus Editor側の元のpinメニュー検証を先に復元する。
 
 
 ## 作品情報メニュー（#823・分類8/23）
 
-ロゴの透明な状態、リンク・区切り・アイコン・ピン操作なしと、ホストの別レイヤーに重ねた時のヒット判定をWorkbenchの単独ブラウザー2件で検証する。旧Editorの「ソースコード」期待値は現行固定ビルドの名称と不一致だったため、上流側では現在の名称と実リンク先を確認する。Editorには実メニューバーの五要素の順序・位置・検索接続、ロゴからの表示、別のケースで実Blockly paletteとの重なりを保持する。分類8の幾何は引き続き分離可否を追う。通常CI時間の短縮は計上しない。切り戻しはEditorの元のメニュー確認を現在の文言に合わせて復元する。
+ロゴの透明な状態、リンク・区切り・アイコン・ピン操作なしと、ホストの別レイヤーに重ねた時のヒット判定をWorkbenchの単独ブラウザー2件で検証する。旧Plus Editorの「ソースコード」期待値は現行固定ビルドの名称と不一致だったため、上流側では現在の名称と実リンク先を確認する。Plus Editorには実メニューバーの五要素の順序・位置・検索接続、ロゴからの表示、別のケースで実Blockly paletteとの重なりを保持する。分類8の幾何は引き続き分離可否を追う。通常CI時間の短縮は計上しない。切り戻しはPlus Editorの元のメニュー確認を現在の文言に合わせて復元する。
 
 
 ## 作品情報メニューの設定ポート（#823・分類11）
 
-同じWorkbenchコンポーネントを使う日英単体テストで項目順と条件付きの接続項目、表示・実行サブメニューの排他、Enterによるホスト項目操作と設定コールバックを検証する。上流CIの実行確認・マージ後のみ下流を公開する。Editorは実GUIの設定メニューとテーマ・日本語切替、VMの実run設定、各dialog/別タブの到達を保持する。項目順を二度確認せず、現行の未接続構成でも言語変更と実接続を検証できるようにする。切り戻しは元の項目確認を現行ラベルと機能有効化状態に合わせて復元する。
+同じWorkbenchコンポーネントを使う日英単体テストで項目順と条件付きの接続項目、表示・実行サブメニューの排他、Enterによるホスト項目操作と設定コールバックを検証する。上流CIの実行確認・マージ後のみ下流を公開する。Plus Editorは実GUIの設定メニューとテーマ・日本語切替、VMの実run設定、各dialog/別タブの到達を保持する。項目順を二度確認せず、現行の未接続構成でも言語変更と実接続を検証できるようにする。切り戻しは元の項目確認を現行ラベルと機能有効化状態に合わせて復元する。
 
 
 ## 変数表示の組み合わせ（#823・分類28の残り）
 
-sprite-panes の実 SpriteAssetPane とCSSで、所有範囲の説明、変数/リスト、cloudフラグと名前中の記号の区別、色を検証する。Editorには実VMからの対象ごとの変数ID集合、どちらの対象に値を保存するか、作成とmonitorの結線を残す。上流CIで新規テストの実行・成功を確認しマージ後にEditorを公開する。切り戻しは元の表示確認をEditorで先に復元する。通常Editor CI対象外のため、この縮小からの時短は計上しない。
+sprite-panes の実 SpriteAssetPane とCSSで、所有範囲の説明、変数/リスト、cloudフラグと名前中の記号の区別、色を検証する。Plus Editorには実VMからの対象ごとの変数ID集合、どちらの対象に値を保存するか、作成とmonitorの結線を残す。上流CIで新規テストの実行・成功を確認しマージ後にPlus Editorを公開する。切り戻しは元の表示確認をPlus Editorで先に復元する。通常Plus Editor CI対象外のため、この縮小からの時短は計上しない。
 
 ## スクリプト個別ビュー（#823・分類35）
 
@@ -175,7 +175,7 @@ sprite-panes の実 SpriteAssetPane とCSSで、所有範囲の説明、変数/�
 
 「Add a system font」は scratch-gui の通常のシステムフォント画面と実paint editorが所有し、fontsパッケージのWebフォントとは異なる。上流ではPlusホストを使わず、native paintのメニューからフォントを追加し、別assetのドロップダウンで選択できることをヘッドレスで確認する。[scratch-gui #186](https://github.com/kubohiroya/scratch-gui/pull/186) の [上流CI](https://github.com/kubohiroya/scratch-gui/actions/runs/45714621589) で新ケースの実行・成功（skip 0）を確認し、developへマージ済み。
 
-EditorではPlusボタンから costume/backdrop の各フォント画面が開き、編集対象や未保存状態が変わらないこと、および日本語classic起動で既存paint画面に接続できることを保持する。切り戻しはEditorの追加・選択シナリオを先に復元する。元ファイルは通常のEditor CI対象外のため時短は計上しない。
+Plus EditorではPlusボタンから costume/backdrop の各フォント画面が開き、編集対象や未保存状態が変わらないこと、および日本語classic起動で既存paint画面に接続できることを保持する。切り戻しはPlus Editorの追加・選択シナリオを先に復元する。元ファイルは通常のPlus Editor CI対象外のため時短は計上しない。
 
 ## 起動時の実行画面メニュー（#823・分類14）
 

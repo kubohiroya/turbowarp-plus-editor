@@ -11,7 +11,7 @@ Z/Nへの切り替えを同じ入力・同じ描画完了条件で比較した�
 
 ## 比較条件
 
-- 比較前: Plus Editor `27c46f920bfdb3ddd22971170d17e28018125745`、Code Views 0.26.5、Workbench 0.40.1。候補: 同じEditor・Workbenchに未公開のCode Views 0.26.7を一時導入。
+- 比較前: Plus Editor `27c46f920bfdb3ddd22971170d17e28018125745`、Code Views 0.26.5、Workbench 0.40.1。候補: 同じPlus Editor・Workbenchに未公開のCode Views 0.26.7を一時導入。
 - GUI `60b87e2f2503206847f509285aa4de3cee3670c7`、VM `88a2c06e9deb3dd652c52c20daf4f728b387d41d`、Packager `d690225b9f326c98be617a51c7c65f76758048ee`。
 - 公開Kamishibai 3.2、853938 bytes、SHA-256 `9c94368b68297e68c3b37a0e2b15a81c07461dd78a2d0c876b0805ef07ea1d11`。12の外部拡張ソースを固定し、translateはVM内蔵。
 - MacBookPro18,2 / Apple M1 Max / 64 GiB / Node v26.7.0 / Chromium 156.0.8078.4 / 1360×900 / headless / ソフトウェアGPU。
@@ -43,13 +43,13 @@ DOM APIとtimelineの時間は重なるため、合計しない。
 ## 操作と幾何の確認
 
 - 実作品の1046種類の輪郭で左右・複数の高さの8368通りを比較し、新旧の端点の最大差は0だった。
-- 実Editorで平行移動・ズームの追加 `getPointAtLength` はいずれも0回。59スクリプト、ミニマップ2320パス、表示中の関係144件を確認し、全ターゲットのブロック・コメントのJSONは一致した。
+- 実Plus Editorで平行移動・ズームの追加 `getPointAtLength` はいずれも0回。59スクリプト、ミニマップ2320パス、表示中の関係144件を確認し、全ターゲットのブロック・コメントのJSONは一致した。
 - 所有先の関連ブラウザーテスト46件、配置・関係の単体テスト19件が成功。ドラッグ、輪郭の変更、折りたたみ、Z/N、テーマ、ズーム、矢印の接続と編集画面を含む。
-- 実Editorの対象8ケースでZ/N切り替え、メッセージの線種、編集、自由配置の座標、接続、再配置のUndo/Redo、ズーム、分割パネル、ミニマップを確認。依存固定とNOTICEの対象8テストも成功。
+- 実Plus Editorの対象8ケースでZ/N切り替え、メッセージの線種、編集、自由配置の座標、接続、再配置のUndo/Redo、ズーム、分割パネル、ミニマップを確認。依存固定とNOTICEの対象8テストも成功。
 
 ## 最新mainへの統合
 
-性能比較の前提を保った後、Editorの最新main `6a08e38815c07af14331217dd06fd3137f12c762` を取り込み、Code Views 0.26.7の候補を統合した。Workbenchはmainの正式版0.40.2を使い、既存のoverridesによる単一版の固定を維持する。統合結果は隣接JSONの `latestIntegration` を参照する。正式npm 0.26.7（gitHead `49855c62c96a8f77ef95493ad76f1c07463c2cc3`）の配布物200ファイルと測定済み候補の内容がすべて一致した。圧縮アーカイブのハッシュは異なるため、Editorは正式registryのintegrityで固定した。Scratch GUIのソース差分はない。
+性能比較の前提を保った後、Plus Editorの最新main `6a08e38815c07af14331217dd06fd3137f12c762` を取り込み、Code Views 0.26.7の候補を統合した。Workbenchはmainの正式版0.40.2を使い、既存のoverridesによる単一版の固定を維持する。統合結果は隣接JSONの `latestIntegration` を参照する。正式npm 0.26.7（gitHead `49855c62c96a8f77ef95493ad76f1c07463c2cc3`）の配布物200ファイルと測定済み候補の内容がすべて一致した。圧縮アーカイブのハッシュは異なるため、Plus Editorは正式registryのintegrityで固定した。Scratch GUIのソース差分はない。
 
 ## 再現と切り戻し
 
@@ -59,6 +59,6 @@ node test/perf/run.mjs --build /absolute/path/to/pinned/gui/build --only 5 --ite
 
 ベースの固定依存と候補tarballを区別してビルドする。測定全サンプル、版・入力・測定ソースのハッシュ、プロファイル要約は隣接JSONに保存している。重い測定を通常CIへ追加しない。
 
-切り戻しはEditorのCode Views固定を導入直前の0.26.6へ戻して再ビルドし、必要なら所有先の最適化をrevertする。作品・座標・レイアウト設定・Git履歴は保持する。
+切り戻しはPlus EditorのCode Views固定を導入直前の0.26.6へ戻して再ビルドし、必要なら所有先の最適化をrevertする。作品・座標・レイアウト設定・Git履歴は保持する。
 
 単一作品・単一ホストでのローカル候補の結果であり、他OS・Desktopや画面付き・OS入力の検証結果へ一般化しない。

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 270" role="img" aria-labelledby="title">
-  <title id="title">Editorで保存した作品フォルダをVS CodeやClaude Code・Codexで編集し、Editorに戻って変更の読み込み、動作確認、Git差分レビューとコミットを行う流れ</title>
+  <title id="title">Plus Editorで保存した作品フォルダをVS CodeやClaude Code・Codexで編集し、Plus Editorに戻って変更の読み込み、動作確認、Git差分レビューとコミットを行う流れ</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10" fill="none" stroke="#6a5ac4" stroke-width="2"/>

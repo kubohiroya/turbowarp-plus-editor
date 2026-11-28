@@ -7,7 +7,7 @@
 | 所有者 | 実装するもの | 渡すもの・境界 |
 | --- | --- | --- |
 | `turbowarp-plus-editor-guide` | 機能レジストリの解決、教材設定の検証、課題の状態、編集許可、GUI対象照合、Joyride、操作待ち、Scratchブロック | ホストが渡す参照と公開portを使う。GUI内部をimportしない |
-| Editor本体 | 公開版の依存固定、起動時の入力、各機能への結線、統合確認 | VM、document、共有React、Blockly、読み書き・操作のportを渡す |
+| Plus Editor本体 | 公開版の依存固定、起動時の入力、各機能への結線、統合確認 | VM、document、共有React、Blockly、読み書き・操作のportを渡す |
 | 各機能パッケージ | 自分の機能の無効化、UI・検索等へのフィルター、操作前の許可確認 | 接続しない／提供しないときに従来のTurboWarp動作を保つ |
 | workbench / code-views / sprite-panes | タブ、検索、ミニマップ、パレット、素材等へ同じ範囲制限を適用 | 非表示データへ別経路から移れないようにする |
 | project-folder / sb3-toolchain | 設定の保持と参照変換、保存往復、章間の作品継続 | 既存形式との互換性と旧版への切り戻しを確認 |
@@ -18,9 +18,9 @@
 
 ## Scratch GUIとの接続方針
 
-2026年11月27日の[確認基点](README.ja.md#根拠となるソース)では、GUIの`getHostIntegration()?.createWorkspaceAttachment`からEditorのworkspace attachmentを生成し、`site/plus-integration.ts`の`attachToWorkspace`へVM、document、Blockly取得口等を渡している。Guideの表示・待機はこの既存経路への結線を先に検討する。ホストが不要な場合のGUI側の戻り先は何も描画しない関数である。
+2026年11月27日の[確認基点](README.ja.md#根拠となるソース)では、GUIの`getHostIntegration()?.createWorkspaceAttachment`からPlus Editorのworkspace attachmentを生成し、`site/plus-integration.ts`の`attachToWorkspace`へVM、document、Blockly取得口等を渡している。Guideの表示・待機はこの既存経路への結線を先に検討する。ホストが不要な場合のGUI側の戻り先は何も描画しない関数である。
 
-この接続口が、ステージのドラッグやネイティブの変数書込みを変更前に拒否する契約まで提供しているとは扱わない。今回確認した`stage.jsx`と`variable-utils.js`にはGuideの編集許可確認はない。既存portで表示・変更前の判定を渡せればGUI差分はゼロにし、不足する操作は最小の汎用portと必要性を先に設計する。Guideの判定本体をEditor側のattachmentやGUIへ追加しない。
+この接続口が、ステージのドラッグやネイティブの変数書込みを変更前に拒否する契約まで提供しているとは扱わない。今回確認した`stage.jsx`と`variable-utils.js`にはGuideの編集許可確認はない。既存portで表示・変更前の判定を渡せればGUI差分はゼロにし、不足する操作は最小の汎用portと必要性を先に設計する。Guideの判定本体をPlus Editor側のattachmentやGUIへ追加しない。
 
 完全な編集制限が、既存接続口だけで実現できると現時点では断定しない。BlocklyのUIフラグだけでVMへの変更を止められるとも断定しない。GUIに接続が必要でも、許可規則、状態、対象照合、説明文の実装は独立パッケージに置く。本家コードを移植して分離したことにしない。
 
@@ -30,7 +30,7 @@
 | --- | --- | --- | --- | --- |
 | T01 | 全追加動作の棚卸しと無効化の接続口を決める | なし | `docs/guide/capability-contract` | 各機能に所有者、依存、無効化・検証方法がある |
 | T02 | 起動時の能力解決とプリセット | T01 | `feat/guide/startup-presets` | 版・マスク・依存・ホスト非対応の検証ができる |
-| T03 | 機能パッケージの無効化対応とEditor結線 | T02 | `feat/guide/capability-gates` | stockとfullの比較、保存済み配置からの再出現防止 |
+| T03 | 機能パッケージの無効化対応とPlus Editor結線 | T02 | `feat/guide/capability-gates` | stockとfullの比較、保存済み配置からの再出現防止 |
 | T04 | Guide表示・待機と製品統合 | 既存724。教材用起動構成との統合はT02 | `feat/guide/project-driven-tutorials` | 実Joyrideで案内、実操作で完了、停止で解除 |
 | T05 | 設定保存と対象の安定参照 | T01 | `feat/guide/project-settings` | フォルダ・SB3往復と曖昧参照の拒否 |
 | T06 | 入力欄だけを許可する編集制限 | T03、T05 | `feat/guide/field-edit-policy` | マウス以外も含め、許可以外を変更できない |
@@ -38,7 +38,7 @@
 | T08 | 第1〜2章と保存・次URLの最小教材 | T07、T16 | `feat/tutorial/game-land-pilot` | 実作品で2章の体験を通し、必要な機能だけ増える |
 | T09 | スクリプト構造の編集許可 | T06、T07 | `feat/guide/script-edit-policy` | 接続・削除・Undo・貼り付けでも範囲を守る |
 | T10 | 第3〜7章、作品の継続、卒業導線 | T08、T09 | `feat/tutorial/game-land-course` | 保存した自作内容が次章と自由制作へ残る |
-| T11 | 概念・前提・到達記録と長期コース定義 | T08 | `feat/tutorial/learning-paths` | 学習内容・表示編集範囲・Editor能力を独立に記録し、基礎・データ構造・工学の試作へ進める |
+| T11 | 概念・前提・到達記録と長期コース定義 | T08 | `feat/tutorial/learning-paths` | 学習内容・表示編集範囲・Plus Editor能力を独立に記録し、基礎・データ構造・工学の試作へ進める |
 | T12 | 後期教材の固定入力・期待結果による試行 | T07、T11 | `feat/tutorial/learning-test-harness` | 探索・整列・境界値等を同じ入力で再現し、結果と観測値を照合する |
 | T13 | 教材進行と練習作品のセッション分離 | T10、T11 | `feat/guide/separate-practice-session` | 工学課題で練習作品を再読込しても教材進行役と案内を維持する |
 | T14 | 紙芝居DSL・ドメイン知識・DDDの橋渡し教材 | T11、T13 | `feat/tutorial/kamishibai-domain-course` | 既存Docsへ接続し、練習台本の改変・モデルの説明・検証ができる |
@@ -82,9 +82,9 @@
 
 ## 切り戻し
 
-通常URLの従来動作は維持し、学習モードの起動入口を止めれば通常編集へ戻れるようにする。故障した教材を、保護が外れた状態で自動再開しない。教材を閉じる、保存済み作品を別名保存する、通常Editorで開く、を本人が選べるようにする。
+通常URLの従来動作は維持し、学習モードの起動入口を止めれば通常編集へ戻れるようにする。故障した教材を、保護が外れた状態で自動再開しない。教材を閉じる、保存済み作品を別名保存する、通常Plus Editorで開く、を本人が選べるようにする。
 
-パッケージとEditorの対応版をまとめて直前の検証済み組合せへ戻す。作品、拡張設定、進行記録は削除しない。設定を理解しない旧版へ戻す場合も、データの保持を確認する。公開済み教材の同じ版を別内容で上書きしない。
+パッケージとPlus Editorの対応版をまとめて直前の検証済み組合せへ戻す。作品、拡張設定、進行記録は削除しない。設定を理解しない旧版へ戻す場合も、データの保持を確認する。公開済み教材の同じ版を別内容で上書きしない。
 
 ## 効果とコストの判断
 
@@ -110,7 +110,7 @@ Issue 724はGuideの案内・操作待ち・紙芝居連携を扱う。能力制
 #### A 能力制御
 
 - 題名案: `feat(guide): 起動時の能力解決と教材プリセットを追加する`
-- 対象: T01〜T03。レジストリと解決規則はGuide、無効化の実装は各所有パッケージ、起動入力と結線はEditor。
+- 対象: T01〜T03。レジストリと解決規則はGuide、無効化の実装は各所有パッケージ、起動入力と結線はPlus Editor。
 - ブランチ候補: `feat/guide/startup-presets`。実装PRは所有パッケージと操作境界ごとに分ける。
 - 依存: T01の棚卸しと契約確定を先行し、T02、T03の順に進める。Issue 724の基本的な表示・待機は、全追加機能の無効化監査の完了を待つ条件にしない。
 - DoD: ID・bit・依存・ホスト対応を検証し、ゼロ、full、全プリセット、未知bit、競合指定を診断できる。無効な機能が保存済み配置やショートカットから再出現しない。通常URLの既定構成を保持する。

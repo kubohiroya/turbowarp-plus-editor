@@ -69,7 +69,7 @@ PRやfork、失敗CI、古いmain、API確認不能、未完了/失敗した最�
 
 TurboWarp の Playwright 列挙は標準49件、固定入力プロファイル込みで52件です。この数はテストの登録数で、実行・成功数ではありません。実SB3の保存・再読込の2経路を含みます。実機のmacOSファイル選択などは別プロファイルで、当該操作を明示的に依頼された場合だけ実行します。所有先、実行実績、環境条件は [E2E 台帳](test-e2e-ownership.md) を参照してください。
 
-案内画面の遷移2件は、案内HTML/CSS/JSを実配信から取得し、遷移先のEditor HTMLだけをfixtureへ差し替えてURLを確認します。Editorの機能自体は他の統合シナリオで実アプリを使って検証します。
+案内画面の遷移2件は、案内HTML/CSS/JSを実配信から取得し、遷移先のPlus Editor HTMLだけをfixtureへ差し替えてURLを確認します。Plus Editorの機能自体は他の統合シナリオで実アプリを使って検証します。
 
 ### Pages デプロイがタイムアウトしたとき
 
@@ -101,7 +101,7 @@ curl -fsS -H 'Cache-Control: no-cache' \
 
 ## npm公開
 
-npmパッケージはブランド資産・編集ボタン用のAPI・固定ソースの記録を提供します。GUIの巨大なビルド一式をnpmへ同梱せず、実行するEditorはGitHub Pagesで配信します。
+npmパッケージはブランド資産・編集ボタン用のAPI・固定ソースの記録を提供します。GUIの巨大なビルド一式をnpmへ同梱せず、実行するPlus EditorはGitHub Pagesで配信します。
 
 `v<package version>` タグを main に含まれるコミットへ付けると、安定版はタグ対象の同一 SHA を `verify-stable` で一度フル検証し、公開ジョブで単体・基盤チェックを繰り返しません。プレリリースは公開ジョブで単体・基盤を実行し、同一 SHA の通常統合 CI 成功を照合してから pack します。同一の検証済みアーカイブをGitHub Releaseとnpmへ公開し、既存版が異なるバイト列の場合は停止します。
 
@@ -109,8 +109,8 @@ npm Trusted Publisherは `kubohiroya/turbowarp-plus-editor` / `release.yml` / en
 
 ## 移行・切戻し
 
-新URLは `https://kubohiroya.github.io/turbowarp-plus-editor/`、Editorはその下の `editor.html` です。README、Docs、Samples、カタログからブランドアイコン付きの編集ボタンで参照します。作品URLを指定する場合は `project_url` と `lang` を引き継ぎます。
+新URLは `https://kubohiroya.github.io/turbowarp-plus-editor/`、Plus Editorはその下の `editor.html` です。README、Docs、Samples、カタログからブランドアイコン付きの編集ボタンで参照します。作品URLを指定する場合は `project_url` と `lang` を引き継ぎます。
 
-data-editorのPagesは提供を廃止します。workflowを消すだけでは旧ファイルが残るため、新サイトの公開確認後に旧PagesのUnpublishと設定無効化を実施します。旧URLへEditorやリダイレクトを残しません。
+data-editorのPagesは提供を廃止します。workflowを消すだけでは旧ファイルが残るため、新サイトの公開確認後に旧PagesのUnpublishと設定無効化を実施します。旧URLへPlus Editorやリダイレクトを残しません。
 
 切戻しは本リポジトリの固定ソースと対応するGUI依存を直前の検証済み版へ戻し、通常CI経由で再配信します。上流ライブラリによるGUIの取得/配信を復活させず、公開済みnpm版を差し替えず、SB3の保存形式も変更しません。

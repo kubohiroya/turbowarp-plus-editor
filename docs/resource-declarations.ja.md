@@ -4,7 +4,7 @@
 
 各拡張の `package.json` にある `turbowarpExtension.resourceDeclaration` が情報源です。既存manifestパッケージの契約で検証し、familyの生成する `extensions-v1.json` に運びます。ダッシュボードもこの生成済みカタログを使い、リポジトリHEADの宣言を公開済みnpm版へ混ぜません。
 
-Editorは既存の `plusCatalog` を `createCatalogLibrary` と `createProjectSecurityReview` に渡します。表示、型、検証、対象版の照合は独立パッケージが担当します。Plus Editor・Scratch GUIに表示本体やパッケージ名からの推測表を追加しません。固定GUI `b2e75a129546db48e6563f72c80a3d3d46d86fb5` の既存接続口で対応できます。
+Plus Editorは既存の `plusCatalog` を `createCatalogLibrary` と `createProjectSecurityReview` に渡します。表示、型、検証、対象版の照合は独立パッケージが担当します。Plus Editor・Scratch GUIに表示本体やパッケージ名からの推測表を追加しません。固定GUI `b2e75a129546db48e6563f72c80a3d3d46d86fb5` の既存接続口で対応できます。
 
 - 追加画面と作品を開く確認画面は、共通の `ExtensionRow` で通常はアイコンのみを表示し、クリック・Enter・Spaceでラベルと説明を展開します。
 - 利用条件、用途、連携先、通信の方向・内容を展開して読めます。
@@ -33,11 +33,11 @@ node node_modules/@playwright/test/cli.js test \
 1. 共通契約の0.6.0を新しい版として公開する。
 2. 利用側の依存ロックを実際の公開tarballに対して生成する。ローカル検証中は専用workspaceで新契約を接続し、架空のintegrityやローカルパスを製品lockfileに入れない。
 3. 各拡張の宣言を含む新しい版を公開する。同じ版のpackage.jsonやJSを差し替えない。版を更新してビルドしたJSのURL・ハッシュと一緒にカタログを再生成する。
-4. security-dialogの表示実装を新しい版として公開し、Editorの依存・lock・`site/source.json` をその公開版へ固定する。
+4. security-dialogの表示実装を新しい版として公開し、Plus Editorの依存・lock・`site/source.json` をその公開版へ固定する。
 5. 公開後も同じ3画面とキャンセルを対象版の成果物で確認する。
 
-本番反映では上記の順序を守り、npmのtarball・integrity・provenanceと公開元コミットを照合してからEditorの固定を更新します。旧版の宣言は新しい版から推測せず、対象版の宣言が取得できない場合は未申告です。
+本番反映では上記の順序を守り、npmのtarball・integrity・provenanceと公開元コミットを照合してからPlus Editorの固定を更新します。旧版の宣言は新しい版から推測せず、対象版の宣言が取得できない場合は未申告です。
 
-切り戻しはEditorを従来のsecurity-dialog 0.11.0へ戻し、必要ならダッシュボードの表示変更を戻します。追加したoptionalな宣言は旧consumerの作品実行設定を変えません。新しい権限設定や作品データの移行はありません。
+切り戻しはPlus Editorを従来のsecurity-dialog 0.11.0へ戻し、必要ならダッシュボードの表示変更を戻します。追加したoptionalな宣言は旧consumerの作品実行設定を変えません。新しい権限設定や作品データの移行はありません。
 
 リソース欄は通常アイコンのみで、クリックやEnter/Spaceでラベルと説明を展開・縮約します。E2Eでは初期状態・クリック後・キー操作の開閉も確認します。
