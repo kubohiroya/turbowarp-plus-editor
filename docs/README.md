@@ -32,17 +32,17 @@
 
 | 文書 | 内容 | 宣言された基準 |
 | --- | --- | --- |
-| [upstream-feature-ownership.md](upstream-feature-ownership.md) | 機能実装を上流パッケージへ移した記録。所有者の表、MPL-2.0 での提供承認（2026-11-19）、公開版の固定 | Editor `fd11930f` 調査・GUI `97b876ac` |
-| [remaining-feature-boundaries.md](remaining-feature-boundaries.md) | 残存していた画面・状態・照合・更新処理の責務移管。管理先は Issue #875 | Editor `6d2c7319` |
+| [upstream-feature-ownership.md](upstream-feature-ownership.md) | 機能実装を上流パッケージへ移した記録。所有者の表、MPL-2.0 での提供承認（2026-11-19）、公開版の固定 | Plus Editor `fd11930f` 調査・GUI `97b876ac` |
+| [remaining-feature-boundaries.md](remaining-feature-boundaries.md) | 残存していた画面・状態・照合・更新処理の責務移管。管理先は Issue #875 | Plus Editor `6d2c7319` |
 | [issue-823-loader-final-audit.md](issue-823-loader-final-audit.md) | #823 Loader 全体 12 spec・60 ケースの最終照合 | 2026-11-26・main `70d4aefb` |
 | [issue-823-final-integration.md](issue-823-final-integration.md) | #823 の最終結線候補と、公開前に実行した証拠 | main `70d4aefb`（公開後の追記あり） |
 | [test-e2e-ownership.md](test-e2e-ownership.md) | #823 §4 E2E の棚卸し。件数は各時点の履歴で、現行 60 件へ加算しない | 2026-11-26・main `70d4aef` |
-| [test-browser-project-git-ownership.md](test-browser-project-git-ownership.md) | 作品フォルダー・Git のブラウザーテストの分類 | Editor `6aaafd77`・`9285d2e2` |
+| [test-browser-project-git-ownership.md](test-browser-project-git-ownership.md) | 作品フォルダー・Git のブラウザーテストの分類 | Plus Editor `6aaafd77`・`9285d2e2` |
 | [test-browser-document-ownership.md](test-browser-document-ownership.md) | 文書・YAML・復元のブラウザーテストの分類 | #823 の分類時点 |
 | [editor-layout-test-classification.md](editor-layout-test-classification.md) | `editor-layout.browser.ts` 39 件のケース分類。CI の exact-tree 再利用が参照する台帳 | main `8fc1e701`（3,955 行・39 件） |
-| [editor-unit-test-classification.md](editor-unit-test-classification.md) | 単体・GUI 結合テストを所有先で分類 | Editor `5b6c900`・GUI `60b87e2f` |
-| [test-prototype-inventory.md](test-prototype-inventory.md) | 試作・補助テストの棚卸し | Editor `5b6c900` |
-| [ci-exact-tree-reuse.md](ci-exact-tree-reuse.md) | main での exact-tree 再利用の測定。示した秒数は基準値で、実測の短縮量ではない | Editor #828 の 2 実行 |
+| [editor-unit-test-classification.md](editor-unit-test-classification.md) | 単体・GUI 結合テストを所有先で分類 | Plus Editor `5b6c900`・GUI `60b87e2f` |
+| [test-prototype-inventory.md](test-prototype-inventory.md) | 試作・補助テストの棚卸し | Plus Editor `5b6c900` |
+| [ci-exact-tree-reuse.md](ci-exact-tree-reuse.md) | main での exact-tree 再利用の測定。示した秒数は基準値で、実測の短縮量ではない | Plus Editor #828 の 2 実行 |
 
 ## 下位ディレクトリ
 
@@ -53,4 +53,4 @@
 | [gui-integration/](gui-integration/README.md) | GUI 追加ファイルの全面移設とビルド契約。移設先・件数・検証は各移設時点の記録 | 記録を含む |
 | [tutorial-mode/](tutorial-mode/README.ja.md) | 段階解放と紙芝居教材の設計。`*.proposal.json` は提案、`*.schema.json` は契約 | 検討中（アルファ） |
 | [landing/](landing/index.html) | トップページの雛形と日英の文言 | 正本 |
-| [performance/](performance/kamishibai-3.2.md) | 紙芝居の応答時間の測定。各文書が実行時刻と Editor のリビジョンを宣言 | 記録 |
+| [performance/](performance/kamishibai-3.2.md) | 紙芝居の応答時間の測定。各文書が実行時刻と Plus Editor のリビジョンを宣言 | 記録 |

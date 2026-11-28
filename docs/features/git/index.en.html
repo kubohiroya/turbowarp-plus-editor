@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manage projects with project folders and Git — Feature guide — TurboWarp-Plus-Editor</title>
+<title>Manage projects with project folders and Git — Feature guide — TurboWarp Plus Editor</title>
 <meta name="description" content="How to open and save sb3-toolchain project folders in TurboWarp Plus Editor, check changes with local Git, sync with GitHub, and review pull requests script by script.">
 <link rel="stylesheet" href="../guide.css">
 <link rel="alternate" hreflang="ja" href="index.html">
 </head>
 <body>
-<header><a href="../../">TurboWarp-Plus-Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
+<header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../index.en.html">Feature guide</a> › 11. Manage projects with project folders and Git · <a href="index.html" hreflang="ja" lang="ja">日本語</a></p>
 <p class="eyebrow">Feature guide 11/12 · Updated November 14, 2026</p>
@@ -68,7 +68,7 @@
 <p>Choose "File" → "Open Folder…" to open a new tab. Press "Choose a folder" in that tab, select the project folder, and allow reading and writing. The original tab stays open. The project data and the local images and sounds are loaded. To open a folder saved in the browser, choose "File" → "Open Folder Saved in This Browser…". This item appears in every browser.</p>
 <p>In Safari and Firefox, "Open Folder…" is shown but cannot be chosen, and the reason is given: "This browser cannot open folders on your device. Use Chrome or Edge, or open a folder saved in this browser."</p>
 <p>The project files (<code>project.source.json</code>, <code>sb3-source.json</code>, and <code>embedded-extensions.json</code>) must be at the root of the folder you choose. A folder without them is not a project folder: a "Cannot Open Folder" dialog says "This folder is not a project folder." and nothing is opened. The project you had open stays as it is. The same applies when you open a folder saved in the browser.</p>
-<p>Some folders that earlier versions saved in the browser keep the project in <code>project/</code>. When you open such a folder with "Open Folder Saved in This Browser…", the Editor first moves the project to the root of the folder and then opens it. In a Git repository, the move shows up as renamed files in the next commit. If a file or folder with the same name already exists at the root, nothing is moved and "This folder is not a project folder." is shown.</p>
+<p>Some folders that earlier versions saved in the browser keep the project in <code>project/</code>. When you open such a folder with "Open Folder Saved in This Browser…", Plus Editor first moves the project to the root of the folder and then opens it. In a Git repository, the move shows up as renamed files in the next commit. If a file or folder with the same name already exists at the root, nothing is moved and "This folder is not a project folder." is shown.</p>
 <p>If the chosen folder has <code>.git</code>, that repository is bound to Git and used by "Git history" in the left drawer and by Local Git. A folder without <code>.git</code> opens without Git (see <a href="#local-git">Check changes and history with local Git</a>).</p>
 <figure>
 <a href="../images/en/current-open-folder.png"><img src="../images/en/current-open-folder.png" width="1440" height="960" alt="The editor's File menu with the pointer on Open Folder…, followed by Open Folder Saved in This Browser… and Open Remote Git Repository…." loading="lazy"></a>
@@ -126,7 +126,7 @@
 <figcaption>Edit text directly in the tab. Switch between "Normal view" and "Diff view", and use the bottom-right minimap to navigate. "Save file" is enabled only when the file has unsaved changes; a successful save shows "Saved.".</figcaption>
 </figure>
 <h3>Edit a file tab in VSCode</h3>
-<p>Open the Editor through the local companion, then choose "Edit in VSCode" to open a working copy of the current content. Save in VSCode, choose "Finish and import edits" to return the content to the tab, then "Save file" to write the original file. "Finish without importing" keeps the tab's content from before external editing. Normal view, diff view, the minimap, and all tab controls are disabled during external editing.</p>
+<p>Open Plus Editor through the local companion, then choose "Edit in VSCode" to open a working copy of the current content. Save in VSCode, choose "Finish and import edits" to return the content to the tab, then "Save file" to write the original file. "Finish without importing" keeps the tab's content from before external editing. Normal view, diff view, the minimap, and all tab controls are disabled during external editing.</p>
 <p>The same workflow works with OPFS stored under the local companion's URL. Its storage is separate from the public site's OPFS. "Edit in VSCode" is disabled when the local companion is unavailable. For embedded YAML documents, see the <a href="../documents/index.en.html#vscode">document guide</a>.</p>
 <figure>
 <a href="../images/en/current-project-file-external.png"><img src="../images/en/current-project-file-external.png" width="1440" height="960" alt="The Editing in VSCode overlay offers Finish and import edits or Finish without importing, with the file tab and controls disabled behind it." loading="lazy"></a>
@@ -155,7 +155,7 @@
 <p>In "Create PR", you can check "Records (commits)" and "Local branches", and select a commit to see its changes. You also switch and create branches here. If your GitHub connection allows creating PRs, you can choose a base branch and create a PR. In "Merge", select a PR from "Pull requests" and check its diff and merge status.</p>
 <p>The "Git history" button at the top left lists the commits in the selected repository. Selecting a commit opens "Create PR" in "Local Git" and lists that commit's changes. Select the stage, a sprite, or a file to see the diff.</p>
 <p>From a commit's "⋯" menu, you can choose "Open This Version", "Create branch here…", or "Copy commit ID". If a project folder is open, "Open This Version" runs the selected version in a separate player. The project you are editing stays as it is, and closing the player takes you back.</p>
-<p>Project restore is enabled by default. Choose "Restore This Version…" from the "⋯" menu. After checking the project files involved and the additions, changes, and deletions, click "Restore and Record" to make a local commit on the current branch. Click "Reload Project" to open the restored version. To turn restore off for rollback, add <code>twPlusGitRestoreVersion=0</code> to the launch URL and restart the Editor.</p>
+<p>Project restore is enabled by default. Choose "Restore This Version…" from the "⋯" menu. After checking the project files involved and the additions, changes, and deletions, click "Restore and Record" to make a local commit on the current branch. Click "Reload Project" to open the restored version. To turn restore off for rollback, add <code>twPlusGitRestoreVersion=0</code> to the launch URL and restart Plus Editor.</p>
 <figure>
 <a href="../images/en/current-git-unsaved.png"><img src="../images/en/current-git-unsaved.png" width="1440" height="960" alt="In the project folder on the left, README.md is followed by an asterisk. README.md is selected in Save files in Local Git, and the diff between HEAD and the unsaved edits is shown on the right." loading="lazy"></a>
 <figcaption>The unsaved README.md is selected to check its diff against HEAD. Clicking "Save unsaved files" removes the <code>*</code> and moves README.md to the "Commit saved changes" list.</figcaption>
@@ -177,7 +177,7 @@
 <h2>11.4 Compare project changes as blocks</h2>
 
 <p>In "Commit saved changes", select "Code" for a stage or sprite to show the diff of the project data (<code>project.source.json</code>) script by script. Switch to "Text" to see the line-by-line diff of the JSON.</p>
-<ul><li>Only scripts that changed become comparison items, and the before and after blocks are shown side by side. Additions, deletions, changed input values, and so on are annotated, and changed inputs and fields are outlined in orange.</li><li>Click "Highlight in Editor" to see where the change is in the script in the editor.</li><li>Scripts that were split or joined are grouped into one item, using the blocks the two versions have in common.</li><li>Changes outside scripts, such as variables, lists, costumes and backdrops, sounds, and monitors, are shown separately.</li></ul>
+<ul><li>Only scripts that changed become comparison items, and the before and after blocks are shown side by side. Additions, deletions, changed input values, and so on are annotated, and changed inputs and fields are outlined in orange.</li><li>Click "Highlight in Plus Editor" to see where the change is in the script in the editor.</li><li>Scripts that were split or joined are grouped into one item, using the blocks the two versions have in common.</li><li>Changes outside scripts, such as variables, lists, costumes and backdrops, sounds, and monitors, are shown separately.</li></ul>
 <p>Yellow horizontal and vertical bands and markers on the scroll bars show where the changes are. Hovering at a band's horizontal position or height darkens the matching band.</p>
 <figure>
 <a href="../images/en/current-git-blocks.png"><img src="../images/en/current-git-blocks.png" width="1440" height="960" alt="On the right of Commit saved changes, the before and after blocks are side by side, and the changed input is outlined." loading="lazy"></a>

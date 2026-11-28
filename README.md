@@ -1,4 +1,4 @@
-# TurboWarp-Plus-Editor
+# TurboWarp Plus Editor
 
 English | [日本語](README.ja.md)
 
@@ -17,10 +17,10 @@ Open multiple panels to edit different sprites or work on the same sprite in sev
 - [Editing and inspecting projects](#what-it-is-for)
 - [Extensions, data, and assets](#extensions-data-and-assets)
 - [Opening projects](#opening-projects)
-- [“Edit in TurboWarp-Plus-Editor” button](#edit-button)
+- [“Edit in TurboWarp Plus Editor” button](#edit-button)
 - [The npm package and its commands](#the-npm-package-and-its-commands)
 - [URL switches](#url-switches)
-- [How the Editor is built](#how-the-editor-is-built)
+- [How Plus Editor is built](#how-the-editor-is-built)
 - [Development](#development)
 - [Documentation](#documentation)
 - [License and author](#license-and-author)
@@ -85,9 +85,9 @@ Right-click a block in Free layout and choose **Edit this script in a separate v
 
 ### Connect block editing with your other tools
 
-Unpack a project into a project folder to work with its data, assets, and extensions as files. Edit with VS Code or an AI app, then return to the Editor to run the project and review the changes.
+Unpack a project into a project folder to work with its data, assets, and extensions as files. Edit with VS Code or an AI app, then return to Plus Editor to run the project and review the changes.
 
-[![Save a project folder in the Editor, edit its files with VS Code or Claude Code and Codex, then return to the Editor to load changes, test the project, review Git diffs, and commit](docs/features/images/en/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html#agent)
+[![Save a project folder in Plus Editor, edit its files with VS Code or Claude Code and Codex, then return to Plus Editor to load changes, test the project, review Git diffs, and commit](docs/features/images/en/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html#agent)
 
 *Example workflow diagram. A shared project folder carries changes between the tools.*
 
@@ -95,19 +95,19 @@ Unpack a project into a project folder to work with its data, assets, and extens
 
 In the left drawer's Project folder view, choose “Choose a Folder and Save…” or “Name and Save in This Browser…” to unpack the open SB3. Subsequent saves write to that same folder. Open the folder again with File → Open Folder…. [Save in a project folder](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#project-folder)
 
-[![The actual Editor showing the project folder and project.source.json](docs/features/images/en/project-folder-detail.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#folder-files)
+[![The actual Plus Editor showing the project folder and project.source.json](docs/features/images/en/project-folder-detail.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#folder-files)
 
 *Edit files directly. Use the “Normal view / Diff view” capsule toggle and the bottom-right minimap to inspect the content. Saving is enabled when the file has unsaved changes.*
 
 #### Edit text with VS Code
 
-Open the Editor through the local companion and choose “Edit in VSCode” in a file tab to open a working copy. Save in VSCode, choose “Finish and import edits”, then “Save file” to update the original file. The tab's content and controls are disabled during external editing. OPFS also works in the local companion URL's storage. [File tabs and external editing](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#folder-files)
+Open Plus Editor through the local companion and choose “Edit in VSCode” in a file tab to open a working copy. Save in VSCode, choose “Finish and import edits”, then “Save file” to update the original file. The tab's content and controls are disabled during external editing. OPFS also works in the local companion URL's storage. [File tabs and external editing](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#folder-files)
 
 #### Work with generative AI apps
 
-Give Claude Code, Codex, or another AI app that reads and writes local files access to your project folder. Ask it to change a script, for example to change the cat’s movement speed, then test the result and review the block diff in the Editor. [Work with generative AI apps](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html#agent)
+Give Claude Code, Codex, or another AI app that reads and writes local files access to your project folder. Ask it to change a script, for example to change the cat’s movement speed, then test the result and review the block diff in Plus Editor. [Work with generative AI apps](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html#agent)
 
-Save in the Editor and stop the project before editing externally. Script changes apply automatically when there are no unsaved edits. Changes to assets or variables require a full project reload; when you have unsaved edits, compare the versions and choose what to keep. [How external changes are loaded](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#external-changes)
+Save in Plus Editor and stop the project before editing externally. Script changes apply automatically when there are no unsaved edits. Changes to assets or variables require a full project reload; when you have unsaved edits, compare the versions and choose what to keep. [How external changes are loaded](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#external-changes)
 
 #### Compare and record changes with Git
 
@@ -157,16 +157,16 @@ The [compatibility list](docs/features/sb3-compatibility.en.md) describes how pr
 
 ## Opening projects
 
-Open a local SB3 or a project folder from the Editor's **File** menu. To open a project by URL, point `project_url` at an HTTPS SB3 that allows browser fetching, URL-encoded:
+Open a local SB3 or a project folder from Plus Editor's **File** menu. To open a project by URL, point `project_url` at an HTTPS SB3 that allows browser fetching, URL-encoded:
 
 ```text
 https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fexample.com%2Fstory.sb3
 ```
 
-`lang` takes `en` or `ja`. The landing page's edit button forwards `project_url` and any other Editor parameters it was given.
+`lang` takes `en` or `ja`. The landing page's edit button forwards `project_url` and any other Plus Editor parameters it was given.
 
 <a id="edit-button"></a>
-## “Edit in TurboWarp-Plus-Editor” button
+## “Edit in TurboWarp Plus Editor” button
 
 Put a button on your own page that opens a project here. Load the stylesheet once in `<head>`, then place the link:
 
@@ -178,11 +178,11 @@ Put a button on your own page that opens a project here. Load the stylesheet onc
    href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&amp;project_url=https%3A%2F%2Fexample.com%2Fstory.sb3">
   <img src="https://kubohiroya.github.io/turbowarp-plus-editor/assets/icon.svg"
        width="36" height="36" alt="" aria-hidden="true">
-  <span>Edit in TurboWarp-Plus-Editor</span>
+  <span>Edit in TurboWarp Plus Editor</span>
 </a>
 ```
 
-- Omit `project_url` to start a new project. For Japanese, use `lang=ja` and `TurboWarp-Plus-Editorで編集`.
+- Omit `project_url` to start a new project. For Japanese, use `lang=ja` and `TurboWarp Plus Editorで編集`.
 - For a small button, add `twpe-edit-button--small`, show **Edit** (`編集`) with a 24px image, and set `title` and `aria-label` to the full label.
 - The button follows the OS color scheme. Set `<html data-theme="light">` or `dark` to fix it.
 - GitHub READMEs cannot load external CSS; there, use a plain link around the icon image and the label.
@@ -204,7 +204,7 @@ const url = createEditorURL({
 const html = renderEditButton({size: 'small', language: 'en', projectURL: 'https://example.com/story.sb3'});
 ```
 
-The package ships the brand SVG (`./assets/icon.svg`), the button CSS (`./assets/edit-button.css`), the URL and HTML helpers with TypeScript declarations, the extension loader bootstrap (`./extension-loader`) and the pinned distribution metadata (`./source.json`). The URL helpers reject non-HTTP(S) project URLs and unsupported languages. The Editor itself is built for Pages and is not in the package.
+The package ships the brand SVG (`./assets/icon.svg`), the button CSS (`./assets/edit-button.css`), the URL and HTML helpers with TypeScript declarations, the extension loader bootstrap (`./extension-loader`) and the pinned distribution metadata (`./source.json`). The URL helpers reject non-HTTP(S) project URLs and unsupported languages. Plus Editor itself is built for Pages and is not in the package.
 
 It also installs two commands:
 
@@ -214,7 +214,7 @@ It also installs two commands:
   npx --package=@kubohiroya/turbowarp-plus-editor turbowarp-plus-editor-sb3-format --input in.sb3 --output out.sb3 --extensions embedded-file
   ```
 
-- **`turbowarp-plus-editor-yaml`** serves a built Editor locally together with the companion process that lets you edit embedded YAML documents in VS Code. VS Code gets dedicated working files and an isolated settings area, and the first schema-bearing document installs `redhat.vscode-yaml` there without touching your own settings or extensions.
+- **`turbowarp-plus-editor-yaml`** serves a built Plus Editor locally together with the companion process that lets you edit embedded YAML documents in VS Code. VS Code gets dedicated working files and an isolated settings area, and the first schema-bearing document installs `redhat.vscode-yaml` there without touching your own settings or extensions.
 
   ```sh
   npx --package=@kubohiroya/turbowarp-plus-editor turbowarp-plus-editor-yaml --site-dir /absolute/path/to/editor/build --data-dir /absolute/path/to/work-files
@@ -222,7 +222,7 @@ It also installs two commands:
 
 ## URL switches
 
-Everything below is on by default. Add the parameter to the Editor URL and reload to change it.
+Everything below is on by default. Add the parameter to Plus Editor URL and reload to change it.
 
 | Parameter | Effect |
 | --- | --- |
@@ -236,9 +236,9 @@ Everything below is on by default. Add the parameter to the Editor URL and reloa
 | `twPlusLocalGit=0` | Hide the Local Git panel |
 | `twPlusExtensionLoader=0` | Turn off the Plus extension loader and its approval UI |
 
-## How the Editor is built
+## How Plus Editor is built
 
-This repository holds no editor fork of its own. It builds the Editor from pinned upstream sources and from family packages published on npm, and the `scratch-gui` fork only carries the sockets they plug into.
+This repository holds no editor fork of its own. It builds Plus Editor from pinned upstream sources and from family packages published on npm, and the `scratch-gui` fork only carries the sockets they plug into.
 
 **Pinned sources** ([`site/source.json`](site/source.json)). The build checks out and verifies these by full commit SHA, and stops unless the checkout, the installed packages and the pins agree:
 
@@ -248,11 +248,11 @@ This repository holds no editor fork of its own. It builds the Editor from pinne
 | [`kubohiroya/scratch-vm`](https://github.com/kubohiroya/scratch-vm) | The VM, pinned together with the upstream revision it is based on |
 | [`TurboWarp/packager`](https://github.com/TurboWarp/packager) | The standard Packager behind **Export** |
 
-**Family packages from npm.** Everything Plus adds comes from `@kubohiroya/*` packages installed at exact versions from npm; no package is vendored as an archive. Those also recorded in `site/source.json` (the data editor, extension loader, document editor and script transfer) are checked against their published version, integrity and source commit.
+**Family packages from npm.** Everything Plus Editor adds comes from `@kubohiroya/*` packages installed at exact versions from npm; no package is vendored as an archive. Those also recorded in `site/source.json` (the data editor, extension loader, document editor and script transfer) are checked against their published version, integrity and source commit.
 
 | Area | Packages |
 | --- | --- |
-| Editor workbench | `turbowarp-plus-editor-workbench` (layout, sprite tabs, stage and its controls, menus, project dialogs, the backpack), `-windows` (in-page windows, menus, dialog actions, external surfaces and transfers), `-code-views` (code in tabs and windows, the detached palette, script layout, block field editing), `-sprite-panes` (assets, variables, messages, functions and the call graph, properties), `-fonts` (web fonts), `-host` (the host contract the family is written against), `-project-model` (UI-free project reads and edits, project-wide search and replace) |
+| Plus Editor workbench | `turbowarp-plus-editor-workbench` (layout, sprite tabs, stage and its controls, menus, project dialogs, the backpack), `-windows` (in-page windows, menus, dialog actions, external surfaces and transfers), `-code-views` (code in tabs and windows, the detached palette, script layout, block field editing), `-sprite-panes` (assets, variables, messages, functions and the call graph, properties), `-fonts` (web fonts), `-host` (the host contract the family is written against), `-project-model` (UI-free project reads and edits, project-wide search and replace) |
 | Project folders and Git | `turbowarp-plus-editor-project-folder`, `turbowarp-plus-project-folder-starter` (move a project into a GitHub repository), `-git` (Local Git panel, publishing and repository creation), `-auth` (Git proxy sessions), and `sb3-toolchain` |
 | Extensions | `turbowarp-extension-loader` (verified loading), `turbowarp-extension-security-dialog` (review before running), `turbowarp-extension-data-editor` (form editing of extension data), `turbowarp-sb3-save-format` (storage-format vocabulary) |
 | Documents | `turbowarp-document-editor`, `turbowarp-document-data`, `turbowarp-document-source`, `turbowarp-structured-data`, `turbowarp-named-data`, `turbowarp-yaml-json` |
@@ -260,9 +260,9 @@ This repository holds no editor fork of its own. It builds the Editor from pinne
 
 **What lives here.** This repository holds no implementation packages of its own: new features go into family packages, and this repository only pins their versions and wires their entry points into the GUI (see [`AGENTS.md`](AGENTS.md)). That wiring lives in [`site/`](site/).
 
-**Family boundaries.** [`turbowarp-plus-packages`](https://github.com/kubohiroya/turbowarp-plus-packages) owns the extension catalog, the extension names and icons, and the design canon; its [dashboard](https://kubohiroya.github.io/turbowarp-plus-packages/) shows every package's versions and dependencies. This repository consumes the catalog through [`site/plus-catalog.ts`](site/plus-catalog.ts). No package upstream of the Editor fetches, builds or deploys it.
+**Family boundaries.** [`turbowarp-plus-packages`](https://github.com/kubohiroya/turbowarp-plus-packages) owns the extension catalog, the extension names and icons, and the design canon; its [dashboard](https://kubohiroya.github.io/turbowarp-plus-packages/) shows every package's versions and dependencies. This repository consumes the catalog through [`site/plus-catalog.ts`](site/plus-catalog.ts). No package upstream of Plus Editor fetches, builds or deploys it.
 
-The published `build-info.json` records the versions that were used together, and `notices/family.json` indexes the license and source of every bundled family package. [The socket design](docs/plus-integration-sockets.md) records what remains in the GUI fork (Japanese), and the [developer guide](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/index.en.html) explains why Plus uses sockets rather than addons and how to build a new feature into the Editor.
+The published `build-info.json` records the versions that were used together, and `notices/family.json` indexes the license and source of every bundled family package. [The socket design](docs/plus-integration-sockets.md) records what remains in the GUI fork (Japanese), and the [developer guide](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/index.en.html) explains why Plus uses sockets rather than addons and how to build a new feature into Plus Editor.
 
 ## Development
 
@@ -284,7 +284,7 @@ TW_PLUS_PACKAGER_ROOT=/absolute/path/to/pinned/packager npm run build:pages
 
 For the browser-side Local Git option, also set `TW_PLUS_GIT_BFF_ORIGIN` and `TW_PLUS_GIT_PROXY_ORIGIN` to exact HTTPS origins at build time.
 
-**Tests.** `npm test` and the other `test:*` scripts are unit and integration tests. The Playwright E2E (`npm run test:e2e` with `E2E_GUI_ROOT` set) and the `*.browser.ts` suites run against a built Editor and are run locally during development, not in CI.
+**Tests.** `npm test` and the other `test:*` scripts are unit and integration tests. The Playwright E2E (`npm run test:e2e` with `E2E_GUI_ROOT` set) and the `*.browser.ts` suites run against a built Plus Editor and are run locally during development, not in CI.
 
 **CI and release.** CI runs the typecheck, unit and integration tests, package checks and the site build. With the repository variable `TW_PLUS_CI_SCOPED=1`, a PR runs only the checks its diff needs and `main` reuses checks already passed for the same tree; unreadable diffs fall back to full verification. Pages deploys the artifact of a green `main` run for that exact SHA. npm releases are published through a Trusted Publisher over OIDC from tags that match the package version.
 
@@ -292,10 +292,10 @@ For the browser-side Local Git option, also set `TW_PLUS_GIT_BFF_ORIGIN` and `TW
 
 The Local Git panel never receives a GitHub token. It gets a short-lived Bearer for a proxy that relays only the four Git Smart HTTP routes under `/v1/git/<owner>/<repo>.git/` and checks the caller's origin, the Bearer, the repository recorded at sign-in and the operation on every request; a push also needs a `Git-Push-Id` reserved beforehand.
 
-- **Browser (Cloudflare).** The Editor starts sign-in at the BFF's `/v1/git-auth/start`, opens the GitHub App authorization, and polls `/v1/git-auth/session` with a ticket held only in memory. Tokens stay encrypted in a Durable Object. A sign-in lasts up to eight hours; the proxy Bearer is renewed every five minutes.
+- **Browser (Cloudflare).** Plus Editor starts sign-in at the BFF's `/v1/git-auth/start`, opens the GitHub App authorization, and polls `/v1/git-auth/session` with a ticket held only in memory. Tokens stay encrypted in a Durable Object. A sign-in lasts up to eight hours; the proxy Bearer is renewed every five minutes.
 - **Desktop.** The main process authenticates and relays Git through a loopback proxy on `127.0.0.1` that accepts only the `tw-editor://.` origin. Tokens stay in the main process, encrypted with the OS keychain when saved. GitHub App device flow, a fine-grained PAT or a Git credential helper can be offered depending on the host. ([Connection methods](docs/features/git/index.en.html#connection-methods))
 
-The GitHub App asks only for Metadata read and Contents read and write, on the repositories where it is installed. Its client ID is not a secret and device flow uses no client secret, so the remaining risk is phishing: enter only codes the Editor itself shows, and revoke access under **Settings → Applications → Authorized GitHub Apps** on GitHub.
+The GitHub App asks only for Metadata read and Contents read and write, on the repositories where it is installed. Its client ID is not a secret and device flow uses no client secret, so the remaining risk is phishing: enter only codes Plus Editor itself shows, and revoke access under **Settings → Applications → Authorized GitHub Apps** on GitHub.
 
 To check repository creation and pull-request registration headlessly, build with `TW_PLUS_GIT_BFF_ORIGIN=https://github-create.example.invalid` and `TW_PLUS_GIT_PROXY_ORIGIN=https://github-git.example.invalid`, set `E2E_PROJECT_SAVE_BUILD` to the build output and `E2E_GIT_HTTP_FIXTURE` to the Git package's `test/smart-http-fixture.js`, and run the following. GitHub is simulated, and the Git traffic goes through a local Git CGI.
 
@@ -307,7 +307,7 @@ To try unpublished dependencies, set the local webpack's `TW_PLUS_PROJECT_SAVE_P
 
 ### Embedded documents
 
-Document editing is owned by the packages, not by this repository: `turbowarp-document-editor` provides the dialogs, previews and external-editor bridge; `turbowarp-document-data` the persistence, references and provider registration; `turbowarp-document-source` the hats and shared YAML blocks; `turbowarp-yaml-json`, `turbowarp-named-data` and `turbowarp-structured-data` the parsing, schemas and projections. Each extension that owns documents supplies their validation, schemas and conversions. The Editor embeds no App and shows a document's file icon only when a registered provider owns it.
+Document editing is owned by the packages, not by this repository: `turbowarp-document-editor` provides the dialogs, previews and external-editor bridge; `turbowarp-document-data` the persistence, references and provider registration; `turbowarp-document-source` the hats and shared YAML blocks; `turbowarp-yaml-json`, `turbowarp-named-data` and `turbowarp-structured-data` the parsing, schemas and projections. Each extension that owns documents supplies their validation, schemas and conversions. Plus Editor embeds no App and shows a document's file icon only when a registered provider owns it.
 
 To add the YAML tools to an existing build (`build:pages` does this already) and serve it with the companion:
 
@@ -316,13 +316,13 @@ npm run build:yaml-tools -- /absolute/path/to/editor/build
 npm run editor:yaml -- --site-dir /absolute/path/to/editor/build --data-dir /absolute/path/to/work-files
 ```
 
-`npm run test:yaml` covers the build and the CLI. The round-trip checks (`test:yaml:roundtrip`, `test:yaml:multi-document`) drive a real Chrome against a built Editor using `TWPE_YAML_SITE`, `TWPE_YAML_FIXTURE`, `TWPE_YAML_EVIDENCE` and `TWPE_CHROME_EXECUTABLE`; build their fixtures with the scripts in [`scripts/yaml-editor/`](scripts/yaml-editor/). Native VS Code checks use the test-only driver in [`test/vscode-edit-driver/`](test/vscode-edit-driver/) (`npm run build:test-driver`).
+`npm run test:yaml` covers the build and the CLI. The round-trip checks (`test:yaml:roundtrip`, `test:yaml:multi-document`) drive a real Chrome against a built Plus Editor using `TWPE_YAML_SITE`, `TWPE_YAML_FIXTURE`, `TWPE_YAML_EVIDENCE` and `TWPE_CHROME_EXECUTABLE`; build their fixtures with the scripts in [`scripts/yaml-editor/`](scripts/yaml-editor/). Native VS Code checks use the test-only driver in [`test/vscode-edit-driver/`](test/vscode-edit-driver/) (`npm run build:test-driver`).
 
 ## Documentation
 
 ### Feature guide (published)
 
-The illustrated [feature guide](https://kubohiroya.github.io/turbowarp-plus-editor/features/index.en.html) covers the following twelve topics. To try the Editor first, start with the [ball demo](https://kubohiroya.github.io/turbowarp-plus-editor/features/ball-demo/index.en.html).
+The illustrated [feature guide](https://kubohiroya.github.io/turbowarp-plus-editor/features/index.en.html) covers the following twelve topics. To try Plus Editor first, start with the [ball demo](https://kubohiroya.github.io/turbowarp-plus-editor/features/ball-demo/index.en.html).
 
 1. [Open projects and prepare extensions](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/index.en.html)
 2. [Screen layout and menus](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/index.en.html)
@@ -355,6 +355,6 @@ GPL-3.0-or-later, except the edit-button snippet, which is MPL-2.0.
 
 - **MPL-2.0:** `src/index.ts` (`createEditorURL`, `renderEditButton` and their constants; `dist/src/index.*` in the npm package) and `assets/edit-button.css`. Each carries `SPDX-License-Identifier: MPL-2.0`; the text is in [`LICENSE.MPL-2.0`](LICENSE.MPL-2.0). Other sites can use them without taking on GPL-3.0 obligations.
 - **GPL-3.0-or-later:** everything else, including the icon, the extension loader bootstrap and the commands; the text is in [`LICENSE`](LICENSE).
-- The Editor served on Pages is a GPL-3.0 work. Its `notices/` directory records the license and source of every bundled family package. See also [`NOTICE`](NOTICE).
+- Plus Editor served on Pages is a GPL-3.0 work. Its `notices/` directory records the license and source of every bundled family package. See also [`NOTICE`](NOTICE).
 
-TurboWarp-Plus-Editor is open-source software in the [TurboWarp Plus Project](https://kubohiroya.github.io/turbowarp-plus-packages/) family by [Hiroya Kubo](https://github.com/kubohiroya), Chiba University of Commerce, Japan.
+TurboWarp Plus Editor is open-source software in the [TurboWarp Plus](https://kubohiroya.github.io/turbowarp-plus-packages/) family by [Hiroya Kubo](https://github.com/kubohiroya), Chiba University of Commerce, Japan.

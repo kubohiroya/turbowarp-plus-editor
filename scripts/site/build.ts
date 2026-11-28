@@ -26,7 +26,7 @@ export async function buildPages(pins = undefined) {
     const siteRevision = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
     assert.ok(sha(siteRevision), 'Site source must have a full revision');
     const prefix = process.env.ROOT || '/turbowarp-plus-editor/';
-    assert.equal(prefix, '/turbowarp-plus-editor/', 'Use the canonical TurboWarp-Plus-Editor prefix');
+    assert.equal(prefix, '/turbowarp-plus-editor/', 'Use the canonical TurboWarp Plus Editor prefix');
     const output = path.join(gui, 'build');
     await fs.rm(output, {recursive: true, force: true});
     const result = spawnSync(process.execPath, ['--openssl-legacy-provider',
@@ -69,7 +69,7 @@ export async function buildPages(pins = undefined) {
         {origin: 'scratch-gui', directory: gui},
         {origin: 'turbowarp-plus-editor', directory: root, includeDev: true}]);
     await fs.writeFile(path.join(output, 'build-info.json'), `${JSON.stringify(info, null, 2)}\n`);
-    console.log(`TurboWarp-Plus-Editor built: GUI ${revision}; core ${coreRevision}; security ${securityVersion}; site ${siteRevision}`);
+    console.log(`TurboWarp Plus Editor built: GUI ${revision}; core ${coreRevision}; security ${securityVersion}; site ${siteRevision}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await buildPages();

@@ -9,8 +9,8 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&a
 // The guide sources stay fragments so they can also be published as Artifacts; the site adds the
 // document shell and the links back to the top page and across languages.
 const developerGuides = [
-    {file: 'index.html', lang: 'ja', top: '← TurboWarp-Plus-Editor', other: {file: 'index.en.html', lang: 'en', label: 'English'}},
-    {file: 'index.en.html', lang: 'en', top: '← TurboWarp-Plus-Editor', other: {file: 'index.html', lang: 'ja', label: '日本語'}}
+    {file: 'index.html', lang: 'ja', top: '← TurboWarp Plus Editor', other: {file: 'index.en.html', lang: 'en', label: 'English'}},
+    {file: 'index.en.html', lang: 'en', top: '← TurboWarp Plus Editor', other: {file: 'index.html', lang: 'ja', label: '日本語'}}
 ];
 async function writeDeveloperGuides(target) {
     await fs.mkdir(target, {recursive: true});

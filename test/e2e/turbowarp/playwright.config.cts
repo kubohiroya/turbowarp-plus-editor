@@ -13,7 +13,7 @@ if (process.env.E2E_BASE_URL && !['127.0.0.1', 'localhost', '[::1]'].includes(pa
      !/^[a-f0-9]{40}$/.test(process.env.E2E_EXPECT_CORE_REVISION || '') ||
      !/^[a-f0-9]{40}$/.test(process.env.E2E_EXPECT_SITE_REVISION || '') ||
      !/^\d+\.\d+\.\d+/.test(process.env.E2E_EXPECT_SECURITY_VERSION || ''))) {
-    throw new Error('Published TurboWarp-Plus-Editor checks require full GUI/core/site revisions and a security version.');
+    throw new Error('Published TurboWarp Plus Editor checks require full GUI/core/site revisions and a security version.');
 }
 if (!['http:', 'https:'].includes(parsed.protocol) || !baseURL.endsWith('/') || parsed.search || parsed.hash) {
     throw new Error('E2E_BASE_URL must be an HTTP(S) application root ending with /.');

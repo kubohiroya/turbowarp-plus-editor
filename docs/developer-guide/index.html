@@ -1,4 +1,4 @@
-<title>開発者ガイド — TurboWarp-Plus-Editor</title>
+<title>開発者ガイド — TurboWarp Plus Editor</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,20 +217,20 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 </style>
 
 <header class="masthead">
-  <div class="kicker">TURBOWARP-PLUS-EDITOR · DEVELOPER GUIDE</div>
-  <h1>TurboWarp-Plus-Editor 開発者ガイド</h1>
+  <div class="kicker">TURBOWARP PLUS EDITOR · DEVELOPER GUIDE</div>
+  <h1>TurboWarp Plus Editor 開発者ガイド</h1>
   <p class="subtitle">エディターに機能を足す三つの方式</p>
-  <p>Scratch のアドオン、TurboWarp のアドオン、TurboWarp-Plus-Editor の差し込み口を比べ、Plus が追加機能を組み込む仕組みの仕様と、新しい追加機能の作り方をまとめた4つの文書です。</p>
+  <p>Scratch のアドオン、TurboWarp のアドオン、TurboWarp Plus Editor の差し込み口を比べ、Plus Editor が追加機能を組み込む仕組みの仕様と、新しい追加機能の作り方をまとめた4つの文書です。</p>
   <ul class="reading" aria-label="読み方">
     <li><b>全体像をつかむ</b><span><a href="#article">01 記事</a>（短い読み物）から <a href="#comparison">02 比較と結論</a> へ</span></li>
     <li><b>仕組みを調べる</b><span><a href="#spec">03 仕様書</a>：口の一覧、約束、起動時フラグ、拡張に公開する API</span></li>
     <li><b>追加機能を作る</b><span><a href="#howto">04 作り方</a>から読み、必要に応じて 03 を引く</span></li>
   </ul>
-  <p>この文書では、Plus がエディター本体に組み込んで標準 TurboWarp に足している機能を<strong>追加機能</strong>、作品が読み込んで使う Scratch・TurboWarp の拡張機能を<strong>拡張</strong>と呼び分けます。</p>
+  <p>この文書では、Plus Editor がエディター本体に組み込んで標準 TurboWarp に足している機能を<strong>追加機能</strong>、作品が読み込んで使う Scratch・TurboWarp の拡張機能を<strong>拡張</strong>と呼び分けます。</p>
   <div class="legend" aria-label="色の凡例">
     <span><i class="k-sa"></i>Scratch Addons（Scratch 向け）</span>
     <span><i class="k-tw"></i>TurboWarp 同梱アドオン</span>
-    <span><i class="k-plus"></i>TurboWarp-Plus-Editor</span>
+    <span><i class="k-plus"></i>TurboWarp Plus Editor</span>
   </div>
 </header>
 
@@ -252,12 +252,12 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
       <ol>
         <li><a href="#comparison-1">1. Scratch Addons：ページに注入されるブラウザー拡張</a></li>
         <li><a href="#comparison-2">2. TurboWarp のアドオン：同梱され、同じ API で動く</a></li>
-        <li><a href="#comparison-3">3. TurboWarp-Plus-Editor：ビルド時に口へ結び付ける</a></li>
+        <li><a href="#comparison-3">3. TurboWarp Plus Editor：ビルド時に口へ結び付ける</a></li>
         <li><a href="#comparison-4">4. 効き始める時期</a></li>
         <li><a href="#comparison-5">5. 本家が変わったときの壊れ方</a></li>
         <li><a href="#comparison-6">6. 観点ごとの比較</a></li>
-        <li><a href="#comparison-7">7. Plus の追加機能をアドオンの形に寄せられるか</a></li>
-        <li><a href="#comparison-8">8. 結論：Plus の方式が優れている理由</a></li>
+        <li><a href="#comparison-7">7. Plus Editor の追加機能をアドオンの形に寄せられるか</a></li>
+        <li><a href="#comparison-8">8. 結論：Plus Editor の方式が優れている理由</a></li>
       </ol>
     </li>
     <li data-doc="spec"><a href="#spec"><b>03</b>組み込みの仕様書</a>
@@ -283,7 +283,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
             <li><a href="#howto-3-2">3.2 パッケージに実装する</a></li>
             <li><a href="#howto-3-3">3.3 版を上げて npm に公開する</a></li>
             <li><a href="#howto-3-4">3.4 （D のときだけ）フォークに口を開ける</a></li>
-            <li><a href="#howto-3-5">3.5 Editor で版と SHA を上げる</a></li>
+            <li><a href="#howto-3-5">3.5 Plus Editor で版と SHA を上げる</a></li>
             <li><a href="#howto-3-6">3.6 site/ でつなぐ</a></li>
             <li><a href="#howto-3-7">3.7 A の場合：拡張から操作欄に登録する</a></li>
             <li><a href="#howto-3-8">3.8 検証する</a></li>
@@ -304,19 +304,19 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 <article class="doc" id="article">
   <header>
     <div class="kind">01 · 短い記事</div>
-    <h2>アドオンは外から触り、Plus は内から呼ばれる</h2>
+    <h2>アドオンは外から触り、Plus Editor は内から呼ばれる</h2>
     <p class="lede">Scratch 系のエディターに機能を足す方法は大きく三つあります。違いの核心は、機能のコードとエディターのどちらが相手を呼ぶかです。</p>
   </header>
 
   <div class="prose">
     <p>Scratch 3 の公式エディターには、利用者が機能を足すための仕組みがありません。そこを埋めたのが、有志のブラウザー拡張 <strong class="sa">Scratch Addons</strong> です。scratch.mit.edu のページにスクリプトを注入し、画面の要素や内部の状態を外から探して機能を付け足します。</p>
     <p><strong class="tw">TurboWarp</strong> は、この Scratch Addons のうちエディター向けのものを取り込み、自分のビルドに同梱しました。書き方も API もほぼ同じですが、ブラウザー拡張ではなくエディターの一部として動きます。</p>
-    <p><strong class="plus">TurboWarp-Plus-Editor</strong> はこの向きを逆にしました。フォークした scratch-gui に「ここで何か渡されていれば使う」という名前付きの口を置き、ビルド時に Plus 側の実装をそこへ結び付けます。何も渡されなければ、フォークは本家の TurboWarp と同じに動きます。</p>
+    <p><strong class="plus">TurboWarp Plus Editor</strong> はこの向きを逆にしました。フォークした scratch-gui に「ここで何か渡されていれば使う」という名前付きの口を置き、ビルド時に Plus Editor 側の実装をそこへ結び付けます。何も渡されなければ、フォークは本家の TurboWarp と同じに動きます。</p>
   </div>
 
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 330" role="img" aria-label="三つの方式で呼び出しの向きが違うことを示す図。Scratch Addons と TurboWarp のアドオンは機能側からエディターへ矢印が向き、Plus はエディター側から機能側へ矢印が向く。">
+      <svg viewBox="0 0 760 330" role="img" aria-label="三つの方式で呼び出しの向きが違うことを示す図。Scratch Addons と TurboWarp のアドオンは機能側からエディターへ矢印が向き、Plus Editor はエディター側から機能側へ矢印が向く。">
         <defs>
           <marker id="a1-sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah sa"/></marker>
           <marker id="a1-tw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah tw"/></marker>
@@ -348,7 +348,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="374" y="160" text-anchor="middle" class="t-tw t-b">起動後に、同じ API で外から探す</text>
         <!-- row 3 -->
         <rect x="30" y="234" width="200" height="72" rx="8" class="box plus"/>
-        <text x="130" y="262" text-anchor="middle" class="t-b">Plus の実装</text>
+        <text x="130" y="262" text-anchor="middle" class="t-b">Plus Editor の実装</text>
         <text x="130" y="282" text-anchor="middle" class="t-s">npm パッケージと site/</text>
         <rect x="520" y="234" width="220" height="72" rx="8" class="box"/>
         <text x="630" y="262" text-anchor="middle" class="t-b">scratch-gui フォーク</text>
@@ -358,7 +358,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="374" y="291" text-anchor="middle" class="t-s">ビルド時に結合。空なら本家どおり</text>
       </svg>
     </div>
-    <figcaption><b>図1</b>アドオンは機能の側からエディターへ手を伸ばします。Plus ではエディターの側が、口ごとに Plus の実装を呼びます。</figcaption>
+    <figcaption><b>図1</b>アドオンは機能の側からエディターへ手を伸ばします。Plus Editor ではエディターの側が、口ごとに Plus Editor の実装を呼びます。</figcaption>
   </figure>
 
   <div class="cards">
@@ -373,15 +373,15 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
       <dl><dt>入れ方</dt><dd>最初から同梱</dd><dt>切り替え</dt><dd>/addons の設定画面</dd><dt>触り方</dt><dd>上と同じ API で外から</dd></dl>
     </section>
     <section class="card plus">
-      <h5>TurboWarp-Plus-Editor</h5>
+      <h5>TurboWarp Plus Editor</h5>
       <p>フォークの名前付きの口に、ビルド時に実装を渡します。実装の本体はバージョン付きの npm パッケージにあります。</p>
       <dl><dt>入れ方</dt><dd>ビルドに組み込む</dd><dt>切り替え</dt><dd>起動時の URL フラグ</dd><dt>触り方</dt><dd>GUI から呼ばれる</dd></dl>
     </section>
   </div>
 
   <div class="prose">
-    <p>アドオンの方式は、エディター本体に手を入れずに済みます。そのかわり、画面の構造が変わると黙って効かなくなります。Plus の方式はフォークに呼び出しの行が残りますが、契約が型とテストで固定され、作品の読み込みより前に効かせる処理やレイアウト全体の置き換えまで扱えます。</p>
-    <p>Plus の主な機能はレイアウト、拡張の審査、保存の流れです。これらは「外から付け足す」モデルに収まらないので、Plus がアドオン互換を目指す意味は大きくありません。外して戻せる小さな機能については、アドオンと同じく後から付けて外せる形で書くことにしています。</p>
+    <p>アドオンの方式は、エディター本体に手を入れずに済みます。そのかわり、画面の構造が変わると黙って効かなくなります。Plus Editor の方式はフォークに呼び出しの行が残りますが、契約が型とテストで固定され、作品の読み込みより前に効かせる処理やレイアウト全体の置き換えまで扱えます。</p>
+    <p>Plus Editor の主な機能はレイアウト、拡張の審査、保存の流れです。これらは「外から付け足す」モデルに収まらないので、Plus Editor がアドオン互換を目指す意味は大きくありません。外して戻せる小さな機能については、アドオンと同じく後から付けて外せる形で書くことにしています。</p>
   </div>
   <p class="next">詳しい比較は <a href="#comparison">02 比較と結論</a>、口の一覧は <a href="#spec">03 仕様書</a> にあります。</p>
   <nav class="pager" aria-label="前後の記事">
@@ -393,8 +393,8 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 <article class="doc" id="comparison">
   <header>
     <div class="kind">02 · 比較と結論</div>
-    <h2>三つの方式の比較と、Plus が差し込み口を選ぶ理由</h2>
-    <p class="lede">仕組み、効き始める時期、壊れ方、切り替え方の順に比べ、最後に Plus の方式の優位性を理由とともに結論づけます。</p>
+    <h2>三つの方式の比較と、Plus Editor が差し込み口を選ぶ理由</h2>
+    <p class="lede">仕組み、効き始める時期、壊れ方、切り替え方の順に比べ、最後に Plus Editor の方式の優位性を理由とともに結論づけます。</p>
   </header>
 
   <h3 id="comparison-1">1. Scratch Addons：ページに注入されるブラウザー拡張</h3>
@@ -506,14 +506,14 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
     <figcaption><b>図3</b>TurboWarp では、取り込みはビルド時、接続は実行時です。接続のしかたは Scratch Addons と同じく外から探す形です。</figcaption>
   </figure>
 
-  <h3 id="comparison-3">3. TurboWarp-Plus-Editor：ビルド時に口へ結び付ける</h3>
+  <h3 id="comparison-3">3. TurboWarp Plus Editor：ビルド時に口へ結び付ける</h3>
   <div class="prose">
-    <p>Plus はフォークした scratch-gui に、本家に無いファイルを1つも置きません。本家にもある <code>src/addons/hooks.js</code> に <code>getHostIntegration()</code> を置き、hooks.js 以外の 28 のファイルが <code>getHostIntegration()?.EditorLayout</code> のように名前を指定して問い合わせます。</p>
+    <p>Plus Editor はフォークした scratch-gui に、本家に無いファイルを1つも置きません。本家にもある <code>src/addons/hooks.js</code> に <code>getHostIntegration()</code> を置き、hooks.js 以外の 28 のファイルが <code>getHostIntegration()?.EditorLayout</code> のように名前を指定して問い合わせます。</p>
     <p>配信用のビルドでは、webpack の <code>ProvidePlugin</code> が <code>__TW_GUI_HOST__</code> を本リポジトリの <code>site/gui-integration/index.ts</code> に結び付けます。そこから <code>site/plus-integration.ts</code> の統合オブジェクトと、npm で版を持つ <code>@kubohiroya/turbowarp-*</code> パッケージへつながります。GUI を単体でビルドすると <code>__TW_GUI_HOST__</code> は存在せず、getter は <code>null</code> を返し、本家どおりに動きます。</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 320" role="img" aria-label="Plus の仕組み。npm パッケージを site の plus-integration.ts が束ね、gui-integration の index.ts がホスト橋渡しとして公開する。webpack の ProvidePlugin がそれを __TW_GUI_HOST__ に結び付け、フォークの hooks.js の getHostIntegration が返し、28 の呼び出し箇所が名前で問い合わせる。">
+      <svg viewBox="0 0 760 320" role="img" aria-label="Plus Editor の仕組み。npm パッケージを site の plus-integration.ts が束ね、gui-integration の index.ts がホスト橋渡しとして公開する。webpack の ProvidePlugin がそれを __TW_GUI_HOST__ に結び付け、フォークの hooks.js の getHostIntegration が返し、28 の呼び出し箇所が名前で問い合わせる。">
         <defs>
           <marker id="c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
           <marker id="c3p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah plus"/></marker>
@@ -553,16 +553,16 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="434" y="258" text-anchor="middle" class="t-s">名前で問い合わせる</text>
       </svg>
     </div>
-    <figcaption><b>図4</b>Plus ではフォークの呼び出し箇所が口の名前を指定し、ビルド時に供給された値を受け取ります。値が無いときは本家と同じ動きに落ちます。</figcaption>
+    <figcaption><b>図4</b>Plus Editor ではフォークの呼び出し箇所が口の名前を指定し、ビルド時に供給された値を受け取ります。値が無いときは本家と同じ動きに落ちます。</figcaption>
   </figure>
 
   <h3 id="comparison-4">4. 効き始める時期</h3>
   <div class="prose">
-    <p>三つの方式は、機能がいつ効き始めるかが違います。アドオンはページや GUI が動き出してから非同期に付くので、作品の読み込みより前に必ず効いていなければならない処理には向きません。Plus は、拡張の審査のように読み込みの前に決まっていなければならない処理を、口として同期的に渡せます。</p>
+    <p>三つの方式は、機能がいつ効き始めるかが違います。アドオンはページや GUI が動き出してから非同期に付くので、作品の読み込みより前に必ず効いていなければならない処理には向きません。Plus Editor は、拡張の審査のように読み込みの前に決まっていなければならない処理を、口として同期的に渡せます。</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 250" role="img" aria-label="効き始める時期の比較。Scratch Addons はページの読み込みから非同期に付く。TurboWarp のアドオンは GUI の描画後に非同期に付く。Plus はビルド時に結合し、作品を読み込む前に拡張の審査が効いている。アドオンの二つは編集中に利用者が切り替えられる。">
+      <svg viewBox="0 0 760 250" role="img" aria-label="効き始める時期の比較。Scratch Addons はページの読み込みから非同期に付く。TurboWarp のアドオンは GUI の描画後に非同期に付く。Plus Editor はビルド時に結合し、作品を読み込む前に拡張の審査が効いている。アドオンの二つは編集中に利用者が切り替えられる。">
         <text x="196" y="24" text-anchor="middle" class="t-s">ビルド</text>
         <text x="314" y="24" text-anchor="middle" class="t-s">ページ読み込み</text>
         <text x="432" y="24" text-anchor="middle" class="t-s">GUI 描画</text>
@@ -576,7 +576,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="20" y="72" class="t-b t-sa">Scratch Addons</text>
         <text x="20" y="138" class="t-b t-tw">TurboWarp</text>
         <text x="20" y="154" class="t-b t-tw">アドオン</text>
-        <text x="20" y="204" class="t-b t-plus">Plus</text>
+        <text x="20" y="204" class="t-b t-plus">Plus Editor</text>
 
         <rect x="259" y="58" width="481" height="18" rx="4" class="bar sa" opacity=".85"/>
         <text x="266" y="96" class="t-s">注入され、要素が現れるのを待って付く</text>
@@ -596,16 +596,16 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <text x="506" y="228" class="t-s t-warn t-b">審査は読み込みの前に効く</text>
       </svg>
     </div>
-    <figcaption><b>図5</b>アドオンは後から付き、利用者が切り替えられます。Plus は最初から結び付いていて、作品の読み込みより前に効かせる処理も持てます。</figcaption>
+    <figcaption><b>図5</b>アドオンは後から付き、利用者が切り替えられます。Plus Editor は最初から結び付いていて、作品の読み込みより前に効かせる処理も持てます。</figcaption>
   </figure>
 
   <h3 id="comparison-5">5. 本家が変わったときの壊れ方</h3>
   <div class="prose">
-    <p>アドオンは CSS モジュールのクラス名を前方一致で探します（<code>scratchClass</code>、<code>[class*='menu-bar_file-group']</code> など）。本家が画面の構造を変えると、探し当てられずに何も起きません。Plus の口はフォークのソースに書かれた呼び出しなので、本家の変更とぶつかればマージの衝突や型検査、統合テストで止まります。</p>
+    <p>アドオンは CSS モジュールのクラス名を前方一致で探します（<code>scratchClass</code>、<code>[class*='menu-bar_file-group']</code> など）。本家が画面の構造を変えると、探し当てられずに何も起きません。Plus Editor の口はフォークのソースに書かれた呼び出しなので、本家の変更とぶつかればマージの衝突や型検査、統合テストで止まります。</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 220" role="img" aria-label="壊れ方の比較。アドオンでは本家がメニューバーの構造を変えるとセレクターが一致せず、ボタンが出ないだけでエラーにならない。Plus では本家の変更がマージで呼び出し行と衝突し、CI と型検査と統合テストで止まる。">
+      <svg viewBox="0 0 760 220" role="img" aria-label="壊れ方の比較。アドオンでは本家がメニューバーの構造を変えるとセレクターが一致せず、ボタンが出ないだけでエラーにならない。Plus Editor では本家の変更がマージで呼び出し行と衝突し、CI と型検査と統合テストで止まる。">
         <defs>
           <marker id="c5w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah warn"/></marker>
           <marker id="c5p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah plus"/></marker>
@@ -623,7 +623,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="232" y1="60" x2="267" y2="60" class="ln warn" marker-end="url(#c5w)"/>
         <line x1="482" y1="60" x2="517" y2="60" class="ln warn" marker-end="url(#c5w)"/>
 
-        <text x="20" y="128" class="t-b">Plus</text>
+        <text x="20" y="128" class="t-b">Plus Editor</text>
         <rect x="20" y="142" width="210" height="52" rx="8" class="box"/>
         <text x="125" y="165" text-anchor="middle">本家が menu-bar.jsx</text>
         <text x="125" y="183" text-anchor="middle">を変える</text>
@@ -637,13 +637,13 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="482" y1="168" x2="517" y2="168" class="ln plus" marker-end="url(#c5p)"/>
       </svg>
     </div>
-    <figcaption><b>図6</b>アドオンは黙って効かなくなります。Plus はフォークを更新する時点で気付けます。</figcaption>
+    <figcaption><b>図6</b>アドオンは黙って効かなくなります。Plus Editor はフォークを更新する時点で気付けます。</figcaption>
   </figure>
 
   <h3 id="comparison-6">6. 観点ごとの比較</h3>
   <div class="table-wrap">
     <table class="wide">
-      <thead><tr><th>観点</th><th class="sa">Scratch Addons</th><th class="tw">TurboWarp のアドオン</th><th class="plus">TurboWarp-Plus-Editor</th></tr></thead>
+      <thead><tr><th>観点</th><th class="sa">Scratch Addons</th><th class="tw">TurboWarp のアドオン</th><th class="plus">TurboWarp Plus Editor</th></tr></thead>
       <tbody>
         <tr><th>配布の形</th><td>ブラウザー拡張</td><td>エディターのビルドに同梱</td><td>npm パッケージをビルドに組み込む</td></tr>
         <tr><th>機能の単位</th><td>マニフェスト＋userscript／userstyle</td><td>同じ（<code>_manifest_entry.js</code> に変換）</td><td>パッケージの関数・コンポーネントと、統合オブジェクトの項目</td></tr>
@@ -659,13 +659,13 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
     </table>
   </div>
 
-  <h3 id="comparison-7">7. Plus の追加機能をアドオンの形に寄せられるか</h3>
+  <h3 id="comparison-7">7. Plus Editor の追加機能をアドオンの形に寄せられるか</h3>
   <div class="prose">
-    <p>Plus の追加機能を「付け足すか、置き換えるか」と「利用者が切ってよいか、常に効いている必要があるか」の二つの軸で並べると、アドオンの形に寄せられるのは左上の区画だけです。</p>
+    <p>Plus Editor の追加機能を「付け足すか、置き換えるか」と「利用者が切ってよいか、常に効いている必要があるか」の二つの軸で並べると、アドオンの形に寄せられるのは左上の区画だけです。</p>
   </div>
   <figure>
     <div class="canvas">
-      <svg viewBox="0 0 760 380" role="img" aria-label="Plus の追加機能の分類。横軸は付け足すか置き換えるか、縦軸は利用者が切ってよいか常に効いている必要があるか。左上には右クリックのアイコン、ミニマップ、削除プレビュー、転送メニュー、作品検索、操作欄があり、アドオンの形に寄せられる。右上には横長パレット、別ウィンドウのコード、スプライト一覧の強化があり、見た目だけ寄せられる。下半分には拡張の審査、作品状態の reducer、Dockview レイアウト、ステージパネル、保存の流れがあり、寄せない。">
+      <svg viewBox="0 0 760 380" role="img" aria-label="Plus Editor の追加機能の分類。横軸は付け足すか置き換えるか、縦軸は利用者が切ってよいか常に効いている必要があるか。左上には右クリックのアイコン、ミニマップ、削除プレビュー、転送メニュー、作品検索、操作欄があり、アドオンの形に寄せられる。右上には横長パレット、別ウィンドウのコード、スプライト一覧の強化があり、見た目だけ寄せられる。下半分には拡張の審査、作品状態の reducer、Dockview レイアウト、ステージパネル、保存の流れがあり、寄せない。">
         <rect x="80" y="30" width="330" height="160" class="zone plus"/>
         <rect x="410" y="30" width="330" height="160" class="zone warn" opacity=".7"/>
         <rect x="80" y="190" width="660" height="150" class="zone tw" opacity=".6"/>
@@ -705,20 +705,20 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         </g>
       </svg>
     </div>
-    <figcaption><b>図7</b>アドオンの形に寄せられる A は付け足しの小さな機能だけです。Plus の中心にある C は、アドオンのモデルの外側にあります。</figcaption>
+    <figcaption><b>図7</b>アドオンの形に寄せられる A は付け足しの小さな機能だけです。Plus Editor の中心にある C は、アドオンのモデルの外側にあります。</figcaption>
   </figure>
 
-  <h3 id="comparison-8">8. 結論：Plus の方式が優れている理由</h3>
+  <h3 id="comparison-8">8. 結論：Plus Editor の方式が優れている理由</h3>
   <div class="prose">
-    <p>TurboWarp-Plus-Editor が TurboWarp に機能を足すには、アドオンの方式よりも、フォークに名前付きの口を置いてビルド時に実装を結び付ける今の方式が適しています。理由は次の6つです。</p>
+    <p>TurboWarp Plus Editor が TurboWarp に機能を足すには、アドオンの方式よりも、フォークに名前付きの口を置いてビルド時に実装を結び付ける今の方式が適しています。理由は次の6つです。</p>
   </div>
   <ol class="reasons">
     <li><b>作品より先に効かせられる</b><span>拡張の審査や信頼する拡張の一覧は、作品の読み込みより前に決まっていなければなりません。起動後に非同期で付くアドオンでは、この順序を保証できません。口は描画の時点で同期的に参照されます。</span></li>
     <li><b>構造ごと置き換えられる</b><span>Dockview のレイアウト、ステージパネル、スプライト一覧、保存の流れは、既存の画面に付け足すものではありません。アドオンで実現すると、本家の DOM を隠して作り直すことになります。口なら React コンポーネントや reducer の断片をそのまま渡せます。</span></li>
-    <li><b>契約が見え、テストできる</b><span>アドオンの接続点はハッシュ付きのクラス名や画面の文言です。Plus の口は名前と引数が決まっていて、<code>test/plus-integration.test.ts</code> や <code>test:gui-integration</code> で固定できます。本家が変わったときも、黙って壊れずにテストで止まります。</span></li>
+    <li><b>契約が見え、テストできる</b><span>アドオンの接続点はハッシュ付きのクラス名や画面の文言です。Plus Editor の口は名前と引数が決まっていて、<code>test/plus-integration.test.ts</code> や <code>test:gui-integration</code> で固定できます。本家が変わったときも、黙って壊れずにテストで止まります。</span></li>
     <li><b>本家との差分を小さく保てる</b><span>口はすべて任意で、何も渡さなければ本家と同じに動きます。フォークに残るのは呼び出しの行だけで、本家に無いファイルは 0 件です。本家の更新を取り込むときの衝突が、呼び出しの行に限られます。</span></li>
     <li><b>実装を版付きの部品として再利用できる</b><span>実装の本体は <code>@kubohiroya/turbowarp-*</code> の npm パッケージにあり、それぞれが版・テスト・リリースを持ちます。同じパッケージを Packager が作る単一 HTML のプレイヤーでも使えます。アドオンはそのエディターの中でしか動きません。</span></li>
-    <li><b>実行時の拡張ともつながる</b><span>口の一部は <code>Scratch.gui.stageControls</code> や <code>Scratch.gui.blockEditors</code> として拡張に公開され、カメラなどの拡張が Editor の操作欄に自分の操作を登録できます。アドオンの API は拡張から使う前提になっていません。</span></li>
+    <li><b>実行時の拡張ともつながる</b><span>口の一部は <code>Scratch.gui.stageControls</code> や <code>Scratch.gui.blockEditors</code> として拡張に公開され、カメラなどの拡張が Plus Editor の操作欄に自分の操作を登録できます。アドオンの API は拡張から使う前提になっていません。</span></li>
   </ol>
   <div class="callout warn">
     <div class="label">引き受けているコスト</div>
@@ -738,13 +738,13 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 <article class="doc" id="spec">
   <header>
     <div class="kind">03 · 仕様書</div>
-    <h2>TurboWarp-Plus-Editor が追加機能を組み込む仕組み</h2>
-    <p class="lede">Plus の追加機能がフォークの scratch-gui に届くまでの経路、口の一覧、守るべき約束、起動時フラグ、実行時の拡張に公開する API を定めます。</p>
+    <h2>TurboWarp Plus Editor が追加機能を組み込む仕組み</h2>
+    <p class="lede">Plus Editor の追加機能がフォークの scratch-gui に届くまでの経路、口の一覧、守るべき約束、起動時フラグ、実行時の拡張に公開する API を定めます。</p>
   </header>
 
   <h3 id="spec-1">1. 3つのリポジトリと依存の向き</h3>
   <div class="prose">
-    <p>Plus の追加機能は3つのリポジトリにまたがります。依存は一方向で、上流は下流を知りません。</p>
+    <p>Plus Editor の追加機能は3つのリポジトリにまたがります。依存は一方向で、上流は下流を知りません。</p>
   </div>
   <figure>
     <div class="canvas">
@@ -788,11 +788,11 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
         <line x1="380" y1="202" x2="380" y2="241" class="ln" marker-end="url(#s1)"/>
       </svg>
     </div>
-    <figcaption><b>図8</b>実装は family の各パッケージ（それぞれ自分のリポジトリを持つ <code>turbowarp-plus-editor-*</code> など）に、接続と配信は Editor に、口を呼ぶ行だけがフォークにあります。パッケージ側は GPL のコードを import しないので、向きは「GPL 側がパッケージの口を呼ぶ」に固定します。family の一覧と、構成・移行計画などの文書は turbowarp-plus-packages にあります。</figcaption>
+    <figcaption><b>図8</b>実装は family の各パッケージ（それぞれ自分のリポジトリを持つ <code>turbowarp-plus-editor-*</code> など）に、接続と配信は Plus Editor に、口を呼ぶ行だけがフォークにあります。パッケージ側は GPL のコードを import しないので、向きは「GPL 側がパッケージの口を呼ぶ」に固定します。family の一覧と、構成・移行計画などの文書は turbowarp-plus-packages にあります。</figcaption>
   </figure>
 
   <div class="prose">
-    <p>2026年11月19日時点で、パレット・作品ツール・拡張レビュー・保存変換の実装も既存の独立パッケージへ移管済みです。Editor の <code>site/</code> は、起動設定・依存固定と、GUI の値やコールバックを渡す接続を持ちます。</p>
+    <p>2026年11月19日時点で、パレット・作品ツール・拡張レビュー・保存変換の実装も既存の独立パッケージへ移管済みです。Plus Editor の <code>site/</code> は、起動設定・依存固定と、GUI の値やコールバックを渡す接続を持ちます。</p>
   </div>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>機能の所有者</th><th>実装・状態・文言・対象の検証</th></tr></thead>
@@ -1011,7 +1011,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <line x1="640" y1="50" x2="640" y2="77" class="ln warn" marker-end="url(#s4)"/>
       </svg>
     </div>
-    <figcaption><b>図11</b>どちらの経路から登録しても同じサービスに入り、Editor のメニューバーに並びます。Editor 自身は個々の拡張を知りません。</figcaption>
+    <figcaption><b>図11</b>どちらの経路から登録しても同じサービスに入り、Plus Editor のメニューバーに並びます。Plus Editor 自身は個々の拡張を知りません。</figcaption>
   </figure>
   <div class="prose">
     <p><code>addButton</code> で足したボタンは <code>visible: false</code> で始まります。表示するには <code>update({visible: true})</code> を呼びます。<code>update</code> で変えられるのは <code>label</code>、<code>text</code>、<code>visible</code>、<code>expanded</code> の4つです。展開したときに見せる要素は、サービスの <code>placePanel(element)</code> でホストに渡します。要素の持ち主は登録した側で、ホストは取り付けるだけです。</p>
@@ -1069,7 +1069,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
   </div>
 
   <h3 id="spec-9">9. 検証</h3>
-  <p>変更した機能は所有パッケージで、Editor の接続は影響する境界に絞って検証します。以下は検証の選択肢で、文書変更や公開操作だけを理由に全件を繰り返す手順ではありません。現在の CI は単体・接続・ビルドを担当し、ブラウザー E2E は開発時にローカルのヘッドレス環境で実行します。</p>
+  <p>変更した機能は所有パッケージで、Plus Editor の接続は影響する境界に絞って検証します。以下は検証の選択肢で、文書変更や公開操作だけを理由に全件を繰り返す手順ではありません。現在の CI は単体・接続・ビルドを担当し、ブラウザー E2E は開発時にローカルのヘッドレス環境で実行します。</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>コマンド</th><th>確かめること</th></tr></thead>
@@ -1098,7 +1098,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
   <header>
     <div class="kind">04 · 作り方</div>
     <h2>新しい追加機能を作る手順</h2>
-    <p class="lede">作りたい追加機能をどこに置くかを決め、パッケージに実装し、Editor でつなぎ、検証して配信するまでの手順です。</p>
+    <p class="lede">作りたい追加機能をどこに置くかを決め、パッケージに実装し、Plus Editor でつなぎ、検証して配信するまでの手順です。</p>
   </header>
 
   <h3 id="howto-1">1. 置き場所を決める</h3>
@@ -1162,7 +1162,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
 
   <h3 id="howto-2">2. 作業の順序</h3>
   <div class="prose">
-    <p>実装はパッケージのリポジトリで先に公開し、Editor はその npm 公開版に上げてからつなぎます。新しい口が要るときは、フォークの変更を並行して進め、Editor で SHA を固定します。</p>
+    <p>実装はパッケージのリポジトリで先に公開し、Plus Editor はその npm 公開版に上げてからつなぎます。新しい口が要るときは、フォークの変更を並行して進め、Plus Editor で SHA を固定します。</p>
   </div>
   <figure>
     <div class="canvas">
@@ -1173,7 +1173,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <text x="20" y="48" class="t-b t-s">packages</text>
         <text x="20" y="128" class="t-b t-s">フォーク</text>
         <text x="20" y="144" class="t-s">（D のみ）</text>
-        <text x="20" y="218" class="t-b t-s">plus-editor</text>
+        <text x="20" y="218" class="t-b t-s">Plus Editor</text>
         <line x1="96" y1="88" x2="740" y2="88" class="ln thin dash"/>
         <line x1="96" y1="170" x2="740" y2="170" class="ln thin dash"/>
 
@@ -1206,14 +1206,14 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <text x="508" y="160" class="t-s">source.json の SHA</text>
       </svg>
     </div>
-    <figcaption><b>図14</b>上流から下流へ一方向に進みます。Editor の変更は、公開された版を使うところから始まります。</figcaption>
+    <figcaption><b>図14</b>上流から下流へ一方向に進みます。Plus Editor の変更は、公開された版を使うところから始まります。</figcaption>
   </figure>
 
   <h3 id="howto-3">3. 手順</h3>
   <ol class="steps">
     <li>
       <h5 id="howto-3-1">置き場所と口を決める</h5>
-      <p>図13で A〜D のどれに当たるかを決め、使う口を<a href="#spec">仕様書の口の一覧</a>から選びます。実装がどのパッケージ（どのリポジトリ）に入るかもこの時点で、設計や issue を書く段階で決めます。新しい機能の実装本体は turbowarp-plus family の別パッケージ（MPL-2.0、<code>turbowarp-plus-editor-*</code>）に置き、Editor には版の固定と、パッケージの口を GUI に渡す結線だけを置きます。以前の <code>packages/editor-*</code> はすべて family のパッケージへ移しました（たとえば画面内のウィンドウやダイアログの操作は <code>-windows</code>、作品の読み取りと編集は <code>-project-model</code>、Git の画面と公開は <code>-git</code>、コードの画面とブロックパレットは <code>-code-views</code>、Web フォントは <code>-fonts</code>、レイアウト・メニュー・ファイルのダイアログ・ステージの操作・バックパックは <code>-workbench</code>）。Editor に <code>packages/</code> を作り直しません。</p>
+      <p>図13で A〜D のどれに当たるかを決め、使う口を<a href="#spec">仕様書の口の一覧</a>から選びます。実装がどのパッケージ（どのリポジトリ）に入るかもこの時点で、設計や issue を書く段階で決めます。新しい機能の実装本体は turbowarp-plus family の別パッケージ（MPL-2.0、<code>turbowarp-plus-editor-*</code>）に置き、Plus Editor には版の固定と、パッケージの口を GUI に渡す結線だけを置きます。以前の <code>packages/editor-*</code> はすべて family のパッケージへ移しました（たとえば画面内のウィンドウやダイアログの操作は <code>-windows</code>、作品の読み取りと編集は <code>-project-model</code>、Git の画面と公開は <code>-git</code>、コードの画面とブロックパレットは <code>-code-views</code>、Web フォントは <code>-fonts</code>、レイアウト・メニュー・ファイルのダイアログ・ステージの操作・バックパックは <code>-workbench</code>）。Plus Editor に <code>packages/</code> を作り直しません。</p>
     </li>
     <li>
       <h5 id="howto-3-2">パッケージに実装する</h5>
@@ -1233,7 +1233,7 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
     </li>
     <li>
       <h5 id="howto-3-3">版を上げて npm に公開する</h5>
-      <p>各パッケージは自分のリポジトリから npm に公開します。公開の契機はリポジトリごとに異なります。多くは、<code>package.json</code> の版を上げて main に入れると、その版が npm にまだ無ければ GitHub Actions が trusted publishing（OIDC）で公開します。<code>turbowarp-plus-editor-git</code> は <code>v&lt;版&gt;</code> のタグを push したときに公開します。新しいパッケージの最初の版は手で公開し、そのあと npm で Trusted Publisher を設定します（trusted publishing は既存のパッケージにしか設定できないため）。tgz を Editor に同梱する方法は使いません。</p>
+      <p>各パッケージは自分のリポジトリから npm に公開します。公開の契機はリポジトリごとに異なります。多くは、<code>package.json</code> の版を上げて main に入れると、その版が npm にまだ無ければ GitHub Actions が trusted publishing（OIDC）で公開します。<code>turbowarp-plus-editor-git</code> は <code>v&lt;版&gt;</code> のタグを push したときに公開します。新しいパッケージの最初の版は手で公開し、そのあと npm で Trusted Publisher を設定します（trusted publishing は既存のパッケージにしか設定できないため）。tgz を Plus Editor に同梱する方法は使いません。</p>
     </li>
     <li>
       <h5 id="howto-3-4">（D のときだけ）フォークに口を開ける</h5>
@@ -1242,10 +1242,10 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
 const SpriteBadges = getHostIntegration()?.SpriteBadges || null;
 // ...
 {SpriteBadges ? &lt;SpriteBadges vm={vm} /&gt; : null}</code></pre>
-      <p>新しいファイルやテストはフォークに足しません。口の意味は Editor 側のテストで押さえます。統合オブジェクトの項目として読ませる場合は、<code>site/gui-integration/lib/tw-plus-integration-points.ts</code> に既定値を返す <code>host…</code> 補助関数を足します。</p>
+      <p>新しいファイルやテストはフォークに足しません。口の意味は Plus Editor 側のテストで押さえます。統合オブジェクトの項目として読ませる場合は、<code>site/gui-integration/lib/tw-plus-integration-points.ts</code> に既定値を返す <code>host…</code> 補助関数を足します。</p>
     </li>
     <li>
-      <h5 id="howto-3-5">Editor で版と SHA を上げる</h5>
+      <h5 id="howto-3-5">Plus Editor で版と SHA を上げる</h5>
       <p><code>package.json</code> と <code>package-lock.json</code> を npm 公開版に上げます。D のときは <code>site/source.json</code> のフォークの SHA を、口を開けたコミットの40桁 SHA に替えます。</p>
     </li>
     <li>
@@ -1258,7 +1258,7 @@ export const SpriteBadges = startup.spriteBadges ? SpriteBadgesView : undefined;
     </li>
     <li>
       <h5 id="howto-3-7">A の場合：拡張から操作欄に登録する</h5>
-      <p>実行時の拡張は、Editor の内部を知らずに操作欄を使えます。<code>Scratch.gui.stageControls</code> が無いビルドでは何もしないようにします。</p>
+      <p>実行時の拡張は、Plus Editor の内部を知らずに操作欄を使えます。<code>Scratch.gui.stageControls</code> が無いビルドでは何もしないようにします。</p>
 <pre><code>const controls = Scratch.gui?.stageControls;
 if (controls) {
     const button = controls.addButton({
@@ -1291,21 +1291,21 @@ if (controls) {
 
   <h3 id="howto-5">5. 出す前の確認</h3>
   <ul class="checklist">
-    <li>実装の本体はパッケージにあり、Editor の変更は版の更新と数行の接続に収まっている</li>
+    <li>実装の本体はパッケージにあり、Plus Editor の変更は版の更新と数行の接続に収まっている</li>
     <li>付けたものはすべて <code>dispose()</code> で外れる。VM が替わっても二重に付かない</li>
     <li>値を渡さないとき、フォークは本家の TurboWarp と同じに動く</li>
     <li>GUI 内部の値は引数で受け取り、フォークのモジュールを import していない</li>
     <li>表示する文字列は <code>ja</code> と <code>en</code> の翻訳を持つ（ひらがな表示が要るものは <code>ja-hira</code> も）</li>
     <li>起動時フラグは URL からだけ読み、作品のデータから読んでいない</li>
-    <li>単体テストはパッケージに、口のテストは Editor の <code>test/</code> にある</li>
+    <li>単体テストはパッケージに、口のテストは Plus Editor の <code>test/</code> にある</li>
     <li>ビルドし直した成果物で画面を確かめた</li>
   </ul>
   <h4>してはいけないこと</h4>
   <ul class="checklist no">
     <li>フォークに新しいファイル、独自のテスト、本家のクラス名を狙う CSS を足す</li>
     <li>本家の DOM をクラス名で探して書き換える（それはアドオンの方式で、口があるなら口を使う）</li>
-    <li>パッケージから GPL のコード（フォークや Editor の <code>site/</code>）を import する</li>
-    <li>パッケージを tgz で Editor に同梱する</li>
+    <li>パッケージから GPL のコード（フォークや Plus Editor の <code>site/</code>）を import する</li>
+    <li>パッケージを tgz で Plus Editor に同梱する</li>
   </ul>
   <h3 id="howto-6">6. このリポジトリの保守者向けの注意</h3>
   <div class="callout warn">

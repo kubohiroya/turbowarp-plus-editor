@@ -1,7 +1,7 @@
 {
   "name": "@kubohiroya/turbowarp-plus-editor",
   "version": "0.4.7",
-  "description": "Distribution, brand assets and the project edit button for TurboWarp-Plus-Editor",
+  "description": "Distribution, brand assets and the project edit button for TurboWarp Plus Editor",
   "type": "module",
   "license": "(GPL-3.0-or-later AND MPL-2.0)",
   "author": {

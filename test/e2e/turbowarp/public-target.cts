@@ -3,7 +3,7 @@ const path = require('node:path');
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const main = () => {
     if (process.env.GITHUB_REPOSITORY !== 'kubohiroya/turbowarp-plus-editor' || !sha(process.env.EXPECTED_REVISION)) {
-        throw new Error('Use the TurboWarp-Plus-Editor repository and an explicit full site revision.');
+        throw new Error('Use the TurboWarp Plus Editor repository and an explicit full site revision.');
     }
     // The npm pins, including the core's revision from its installed build-info, come from the lockfile.
     const pins = require('../../../scripts/site/locked-pins.cts').readPinsSync();

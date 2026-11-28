@@ -38,8 +38,8 @@ Editorと別のVMバンドルでdispatchを二重保持しないため、追加�
 
 | 環境 | 動作 |
 |---|---|
-| Editor（オンライン） | Embedded/Remote、許可UI、実VMアクセス、保存・再読込 |
-| Editor（オフライン） | Embedded、検証済みcache hit、cache miss拒否 |
+| Plus Editor（オンライン） | Embedded/Remote、許可UI、実VMアクセス、保存・再読込 |
+| Plus Editor（オフライン） | Embedded、検証済みcache hit、cache miss拒否 |
 | 単一HTML | カタログにない拡張はHTMLを開くたびに再承認、カタログの拡張は確認なしで実行、file URLとオフラインで動作 |
 | TurboWarp Desktop | 生成HTMLは動作する。標準EditorはLoader無しで自己申告JSを実行せず、未知Manifest/ZIP entriesを保存時に破棄する |
 | 標準TurboWarp / 非対応ホスト | 事前bootstrap無しに本機構の特権を得られない。未知情報の保持は保証しない |

@@ -2,20 +2,20 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scratch数値入力の仕様メモ — TurboWarp-Plus-Editor</title>
+<title>Scratch数値入力の仕様メモ — TurboWarp Plus Editor</title>
 <meta name="description" content="TurboWarp Plusの数値引数欄で実装済みの全角文字の変換と、追加の数値検証・警告の提案を区別した仕様メモ。">
 <link rel="stylesheet" href="../guide.css">
 </head>
 <body>
-<header><a href="../../">TurboWarp-Plus-Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
+<header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="eyebrow"><a href="../">← 機能ガイド</a> · 2026年11月19日更新</p>
 <h1>Scratch数値入力の仕様メモ</h1>
-<p class="lead">対象：TurboWarp-Plus-Editor の数値引数欄。2026年11月19日、code-views 0.22.1 と Editor の接続を確認。入力時の半角変換は実装済みで、追加の警告・実行前検査は提案です。</p>
+<p class="lead">対象：TurboWarp Plus Editor の数値引数欄。2026年11月19日、code-views 0.22.1 と Plus Editor の接続を確認。入力時の半角変換は実装済みで、追加の警告・実行前検査は提案です。</p>
 <h2 id="background">1. 背景と実装状況</h2>
 
 <ul>
-<li>数値の引数欄では、キーボードの文字制限だけでは日本語 IME の確定入力を制限できず、全角数字が残る場合がありました。現在は code-views の installBlockNumberInput を、Editor のブロック登録時に組み込んでいます。</li>
+<li>数値の引数欄では、キーボードの文字制限だけでは日本語 IME の確定入力を制限できず、全角数字が残る場合がありました。現在は code-views の installBlockNumberInput を、Plus Editor のブロック登録時に組み込んでいます。</li>
 <li>対象は、Scratch Blocks の restrictor_（1文字ずつの入力制限）を持つ入力欄です。数値・整数・角度・リストの位置などの欄が含まれます。文字列の引数欄には適用しません。</li>
 <li>この文書は入力時の変換を説明します。Scratch 実行時のすべての数値変換や、標準 Scratch の公式仕様を定義するものではありません。</li>
 </ul>
@@ -23,7 +23,7 @@
 <h2 id="terms">2. 数値と整数の用語（検討用）</h2>
 
 <ul>
-<li>ScratchNumericInput と ScratchIntegerInput は、このメモで提案を整理するための独自名です。次の正規表現による値全体の検証は、現在の Editor には導入していません。既存の各欄の入力制限と検証に従います。</li>
+<li>ScratchNumericInput と ScratchIntegerInput は、このメモで提案を整理するための独自名です。次の正規表現による値全体の検証は、現在の Plus Editor には導入していません。既存の各欄の入力制限と検証に従います。</li>
 <li>ScratchNumericInput：座標・角度・秒数・拡大率などの一般の数値引数を想定します。</li>
 <li>ScratchIntegerInput：リストの位置・繰り返し回数など、整数を前提とする引数を想定します。</li>
 <li>これらは JSON Schema や ECMAScript の正式な型名ではありません。空白・Infinity・16進数などの実行時の扱いを変更する契約でもありません。</li>
@@ -68,11 +68,11 @@
 <h2 id="references">7. 実装の参照先</h2>
 
 <ul>
-<li>確認対象は package-lock.json と一致する code-views 0.22.1 の公開アーカイブです。src/block-number-input.ts が変換・IME・入力制限の処理を持ち、Editor の site/plus-integration.ts が registerBlockShapes から接続します。</li>
-<li>切り戻す場合は、Editor の接続と code-views の固定を検証済みの組み合わせへ戻して再ビルドします。入力時の処理を戻しても、すでに確定・保存した値は自動で元には戻りません。保存前の作品を保持してください。</li>
+<li>確認対象は package-lock.json と一致する code-views 0.22.1 の公開アーカイブです。src/block-number-input.ts が変換・IME・入力制限の処理を持ち、Plus Editor の site/plus-integration.ts が registerBlockShapes から接続します。</li>
+<li>切り戻す場合は、Plus Editor の接続と code-views の固定を検証済みの組み合わせへ戻して再ビルドします。入力時の処理を戻しても、すでに確定・保存した値は自動で元には戻りません。保存前の作品を保持してください。</li>
 </ul>
 
-<p><a href="https://github.com/kubohiroya/turbowarp-plus-editor-code-views">Code Views</a> · <a href="https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/site/plus-integration.ts">Editor の接続</a></p>
+<p><a href="https://github.com/kubohiroya/turbowarp-plus-editor-code-views">Code Views</a> · <a href="https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/site/plus-integration.ts">Plus Editor の接続</a></p>
 </main>
 </body>
 </html>

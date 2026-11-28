@@ -50,7 +50,7 @@ const checkedIcons = (catalog, icons) => {
  */
 const fetchCatalog = async signal => {
     const response = await fetch(CATALOG_URL, {signal, credentials: 'omit'});
-    if (!response.ok) throw new Error(`The TurboWarp-Plus catalog returned HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`The TurboWarp Plus catalog returned HTTP ${response.status}`);
     return response.json();
 };
 

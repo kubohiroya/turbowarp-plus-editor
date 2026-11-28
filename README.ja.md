@@ -1,4 +1,4 @@
-# TurboWarp-Plus-Editor
+# TurboWarp Plus Editor
 
 [English](README.md) | 日本語
 
@@ -17,7 +17,7 @@
 - [編集と動作確認](#このエディターでできること)
 - [拡張・データ・アセット](#拡張データアセット)
 - [作品を開く](#作品を開く)
-- [「TurboWarp-Plus-Editorで編集」ボタン](#edit-button)
+- [「TurboWarp Plus Editorで編集」ボタン](#edit-button)
 - [npmパッケージとコマンド](#npmパッケージとコマンド)
 - [URLの切り替え](#urlの切り替え)
 - [エディターの組み立て](#エディターの組み立て)
@@ -125,7 +125,7 @@ Gitのリポジトリのフォルダを開くと、Gitが結び付きます。�
 
 ## 拡張・データ・アセット
 
-エディタの機能を、もっと便利にしたくありませんか？独自の機能拡張ブロックで、もっと自由に開発したいですよね？　TurboWarp-Plusファミリーのプロジェクト群が、そんなあなたの希望を叶えます。
+エディタの機能を、もっと便利にしたくありませんか？独自の機能拡張ブロックで、もっと自由に開発したいですよね？　TurboWarp Plusファミリーのプロジェクト群が、そんなあなたの希望を叶えます。
 
 ### 拡張コードの検証と実行許可
 
@@ -168,7 +168,7 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_u
 `lang` は `ja` か `en` です。トップページの編集ボタンは、受け取った `project_url` などのEditorのパラメーターをそのまま引き継ぎます。
 
 <a id="edit-button"></a>
-## 「TurboWarp-Plus-Editorで編集」ボタン
+## 「TurboWarp Plus Editorで編集」ボタン
 
 自分のページに、作品をここで開くボタンを置けます。`<head>` でスタイルシートを一度読み込み、リンクを置きます。
 
@@ -180,11 +180,11 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_u
    href="https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&amp;project_url=https%3A%2F%2Fexample.com%2Fstory.sb3">
   <img src="https://kubohiroya.github.io/turbowarp-plus-editor/assets/icon.svg"
        width="36" height="36" alt="" aria-hidden="true">
-  <span>TurboWarp-Plus-Editorで編集</span>
+  <span>TurboWarp Plus Editorで編集</span>
 </a>
 ```
 
-- `project_url` を省くと新しい作品になります。英語では `lang=en` と `Edit in TurboWarp-Plus-Editor` にします。
+- `project_url` を省くと新しい作品になります。英語では `lang=en` と `Edit in TurboWarp Plus Editor` にします。
 - 小さいボタンは `twpe-edit-button--small` を加え、24pxの画像と**編集**（`Edit`）を表示し、`title` と `aria-label` に完全なラベルを入れます。
 - ボタンはOSの配色に従います。固定するときは `<html data-theme="light">` か `dark` を指定します。
 - GitHubのREADMEでは外部CSSを読めないので、アイコン画像とラベルを普通のリンクで囲みます。
@@ -240,7 +240,7 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
 
 ## エディターの組み立て
 
-このリポジトリは、独自のエディターのフォークを持ちません。固定した上流のソースと、npm に公開されたファミリーのパッケージから Editor をビルドします。`scratch-gui` のフォークは、それらを差し込む口だけを持ちます。
+このリポジトリは、独自のエディターのフォークを持ちません。固定した上流のソースと、npm に公開されたファミリーのパッケージから Plus Editor をビルドします。`scratch-gui` のフォークは、それらを差し込む口だけを持ちます。
 
 **固定したソース**（[`site/source.json`](site/source.json)）。ビルドは次のものを完全なコミット SHA でチェックアウトして照合し、チェックアウト・インストール済みのパッケージ・固定値が一致しなければ止まります。
 
@@ -250,7 +250,7 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
 | [`kubohiroya/scratch-vm`](https://github.com/kubohiroya/scratch-vm) | VM。元にした上流のリビジョンとあわせて固定 |
 | [`TurboWarp/packager`](https://github.com/TurboWarp/packager) | **書き出し**で使う標準の Packager |
 
-**npm のファミリーパッケージ。** Plus が加える機能は、npm から厳密な版で入れる `@kubohiroya/*` パッケージから来ます。アーカイブとして同梱するパッケージはありません。`site/source.json` にも記録するもの（データエディター・拡張ローダー・文書エディター・スクリプト転送）は、公開版・integrity・公開元のコミットと照合します。
+**npm のファミリーパッケージ。** Plus Editor が加える機能は、npm から厳密な版で入れる `@kubohiroya/*` パッケージから来ます。アーカイブとして同梱するパッケージはありません。`site/source.json` にも記録するもの（データエディター・拡張ローダー・文書エディター・スクリプト転送）は、公開版・integrity・公開元のコミットと照合します。
 
 | 分野 | パッケージ |
 | --- | --- |
@@ -262,9 +262,9 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
 
 **このリポジトリに置くもの。** このリポジトリは実装のパッケージを持ちません。新しい機能はファミリーのパッケージに置き、ここでは版を固定して、その入口を GUI へ結線するだけです（[`AGENTS.md`](AGENTS.md)）。GUI の差し込み口を埋める接続コードは [`site/`](site/) にあります。
 
-**ファミリー内の分担。** [`turbowarp-plus-packages`](https://github.com/kubohiroya/turbowarp-plus-packages) が拡張カタログ、拡張の表示名とアイコン、設計の基準文書を持ちます。各パッケージの版と依存関係は、その[ダッシュボード](https://kubohiroya.github.io/turbowarp-plus-packages/)で見られます。このリポジトリは [`site/plus-catalog.ts`](site/plus-catalog.ts) でカタログを取得します。Editor より上流のパッケージが Editor を取得・ビルド・配信することはありません。
+**ファミリー内の分担。** [`turbowarp-plus-packages`](https://github.com/kubohiroya/turbowarp-plus-packages) が拡張カタログ、拡張の表示名とアイコン、設計の基準文書を持ちます。各パッケージの版と依存関係は、その[ダッシュボード](https://kubohiroya.github.io/turbowarp-plus-packages/)で見られます。このリポジトリは [`site/plus-catalog.ts`](site/plus-catalog.ts) でカタログを取得します。Plus Editor より上流のパッケージが Plus Editor を取得・ビルド・配信することはありません。
 
-公開される `build-info.json` は実際に組み合わせた版を、`notices/family.json` は同梱したファミリーパッケージのライセンスと取得元を記録します。GUI のフォークに残る変更は[差し込み口の設計](docs/plus-integration-sockets.md)に、なぜアドオンではなく差し込み口を使うのか、新しい機能を Editor に組み込む手順は[開発者ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/)にまとめています。
+公開される `build-info.json` は実際に組み合わせた版を、`notices/family.json` は同梱したファミリーパッケージのライセンスと取得元を記録します。GUI のフォークに残る変更は[差し込み口の設計](docs/plus-integration-sockets.md)に、なぜアドオンではなく差し込み口を使うのか、新しい機能を Plus Editor に組み込む手順は[開発者ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/)にまとめています。
 
 ## 開発
 
@@ -294,10 +294,10 @@ TW_PLUS_PACKAGER_ROOT=/absolute/path/to/pinned/packager npm run build:pages
 
 ローカル Git パネルは、GitHub のトークンを受け取りません。受け取るのは短い期限の Bearer だけです。プロキシは `/v1/git/<owner>/<repo>.git/` の Git Smart HTTP の4つの経路だけを中継し、要求のたびに要求元のオリジン・Bearer・接続時に記録したリポジトリ・操作を確かめます。push では、上流へ送る前に `Git-Push-Id` を予約します。
 
-- **ブラウザー（Cloudflare）。** Editor は BFF の `/v1/git-auth/start` からログインを始め、GitHub App の認可を開き、メモリにだけ持つチケットで `/v1/git-auth/session` を問い合わせます。トークンは Durable Object に暗号化して置きます。ログインは最長8時間、プロキシの Bearer は5分ごとに更新します。
+- **ブラウザー（Cloudflare）。** Plus Editor は BFF の `/v1/git-auth/start` からログインを始め、GitHub App の認可を開き、メモリにだけ持つチケットで `/v1/git-auth/session` を問い合わせます。トークンは Durable Object に暗号化して置きます。ログインは最長8時間、プロキシの Bearer は5分ごとに更新します。
 - **Desktop。** メインプロセスが認証し、`tw-editor://.` のオリジンだけを受け付ける `127.0.0.1` のループバックのプロキシで Git を中継します。トークンはメインプロセスの外に出ず、保存するときは OS のキーチェーンで暗号化します。ホストの設定に応じて、GitHub App のデバイスフロー、fine-grained PAT、Git credential helper を選べます。（[接続方式ごとの条件](docs/features/git/#connection-methods)）
 
-GitHub App が求める権限は、インストールしたリポジトリの Metadata の read と Contents の read/write だけです。client ID は秘密の値ではなく、デバイスフローは client secret を使いません。残るリスクはフィッシングです。コードは Editor の画面に出たものだけを入れてください。許可は GitHub の **Settings → Applications → Authorized GitHub Apps** から取り消せます。
+GitHub App が求める権限は、インストールしたリポジトリの Metadata の read と Contents の read/write だけです。client ID は秘密の値ではなく、デバイスフローは client secret を使いません。残るリスクはフィッシングです。コードは Plus Editor の画面に出たものだけを入れてください。許可は GitHub の **Settings → Applications → Authorized GitHub Apps** から取り消せます。
 
 リポジトリの作成とPRの登録をヘッドレスで確かめるときは、`TW_PLUS_GIT_BFF_ORIGIN=https://github-create.example.invalid` と `TW_PLUS_GIT_PROXY_ORIGIN=https://github-git.example.invalid` でビルドし、`E2E_PROJECT_SAVE_BUILD` にビルドの出力先、`E2E_GIT_HTTP_FIXTURE` に Git パッケージの `test/smart-http-fixture.js` を指定して実行します。GitHub は模擬し、Git の通信はローカルの Git CGI で検証します。
 
@@ -341,7 +341,7 @@ npm run editor:yaml -- --site-dir /absolute/path/to/editor/build --data-dir /abs
 
 ### 設計ドキュメント
 
-- [TurboWarp-Plus-Editorの責務と配信](docs/architecture.md)
+- [TurboWarp Plus Editorの責務と配信](docs/architecture.md)
 - [フォークに残す差し込み口の設計](docs/plus-integration-sockets.md) ・ [GUI追加ファイルの全面移設](docs/gui-integration/README.md)
 - [拡張ローダーの統合](docs/extension-loader-integration.md) ・ [機能拡張一覧でEmbedded／Remoteを設定する](docs/extension-authoring-ui.md) ・ [SB3の保存形式](docs/sb3-save-format.md)
 - [SB3互換性と機能一覧](docs/features/sb3-compatibility.md)
@@ -355,6 +355,6 @@ GPL-3.0-or-later です。ただし編集ボタンのスニペットは MPL-2.0 
 
 - **MPL-2.0:** `src/index.ts`（`createEditorURL`・`renderEditButton` とその定数。npm パッケージでは `dist/src/index.*`）と `assets/edit-button.css`。各ファイルに `SPDX-License-Identifier: MPL-2.0` があり、全文は [`LICENSE.MPL-2.0`](LICENSE.MPL-2.0) にあります。ほかのサイトは GPL-3.0 の義務を負わずに使えます。
 - **GPL-3.0-or-later:** アイコン、拡張ローダーの起動部、コマンドを含むそれ以外のすべて。全文は [`LICENSE`](LICENSE) にあります。
-- Pages で配信する Editor は GPL-3.0 の著作物です。その `notices/` に、同梱したファミリーパッケージのライセンスと取得元を記録しています。[`NOTICE`](NOTICE) も参照してください。
+- Pages で配信する Plus Editor は GPL-3.0 の著作物です。その `notices/` に、同梱したファミリーパッケージのライセンスと取得元を記録しています。[`NOTICE`](NOTICE) も参照してください。
 
-TurboWarp-Plus-Editor は、[久保 裕也](https://github.com/kubohiroya)（千葉商科大学）が進める [TurboWarp Plus Project](https://kubohiroya.github.io/turbowarp-plus-packages/) ファミリーのオープンソースソフトウェアの一つです。
+TurboWarp Plus Editor は、[久保 裕也](https://github.com/kubohiroya)（千葉商科大学）が進める [TurboWarp Plus](https://kubohiroya.github.io/turbowarp-plus-packages/) ファミリーのオープンソースソフトウェアの一つです。

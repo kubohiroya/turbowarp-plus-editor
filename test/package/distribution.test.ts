@@ -67,7 +67,7 @@ test('the npm archive supports JS consumers, TypeScript declarations and the com
         import {createEditorURL, renderEditButton} from '${packageName}';
         import {bootstrapExtensionLoader} from '${packageName}/extension-loader';
         assert.equal(new URL(createEditorURL({language: 'en'})).searchParams.get('lang'), 'en');
-        assert.match(renderEditButton({language: 'en'}), /Edit in TurboWarp-Plus-Editor/);
+        assert.match(renderEditButton({language: 'en'}), /Edit in TurboWarp Plus Editor/);
         await assert.rejects(bootstrapExtensionLoader(), TypeError);
         const loader = await bootstrapExtensionLoader({startupSearch: '?twPlusExtensionLoader=0'});
         assert.equal(loader.enabled, false);
@@ -106,7 +106,7 @@ test('the npm archive supports JS consumers, TypeScript declarations and the com
         child.stderr.on('data', bytes => { output += bytes.toString(); });
         child.stdout.on('data', bytes => {
             output += bytes.toString();
-            const match = output.match(/TurboWarp-Plus-Editor: (http:\/\/[^\s]+)/u);
+            const match = output.match(/TurboWarp Plus Editor: (http:\/\/[^\s]+)/u);
             if (match) resolve(match[1]);
         });
     });

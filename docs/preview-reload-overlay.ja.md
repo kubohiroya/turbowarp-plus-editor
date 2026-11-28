@@ -1,6 +1,6 @@
 # 紙芝居プレビューのリロード状態UI
 
-公開済みKamishibai rc.34は、リロード状態ボタンをviewport基準で配置する。`turbowarp-kamishibai-app` の `src/builder/dsl4-preview-reload.css` が既存オーバーレイの表示を定義する。Editor は `site/source.json` に記録したコミットと SHA-256 で CSS を固定し、ビルド時に同梱する。ステージの余白と重なり順は `turbowarp-plus-editor-workbench` が既存の `data-gui-stage` を通じて渡す。
+公開済みKamishibai rc.34は、リロード状態ボタンをviewport基準で配置する。`turbowarp-kamishibai-app` の `src/builder/dsl4-preview-reload.css` が既存オーバーレイの表示を定義する。Plus Editor は `site/source.json` に記録したコミットと SHA-256 で CSS を固定し、ビルド時に同梱する。ステージの余白と重なり順は `turbowarp-plus-editor-workbench` が既存の `data-gui-stage` を通じて渡す。
 
 - 上辺の3アンカーは、Editorメニューとステージ操作バーの高さを空ける。ステージ全画面では操作バーの高さだけ空ける。右上はボタン1個分と余白を左へ寄せ、作品側の閉じる操作も空ける。
 - Runtimeの希望アンカー、確定アンカー、保存値、リロード方針を変更しない。UIのクリック・キーボード処理はRuntimeが所有する。
@@ -10,4 +10,4 @@
 
 検証は公開rc.34の通常のproject_url読み込みと許可操作を使う。1280×600/800、上辺アンカー、設定開閉、位置の保存、リサイズ、通常表示・全画面・プレーヤーを対象にする。
 
-切り戻しは Editor の組み込みコミットを revert し、GUI の固定先と Editor 内の表示規則を検証済みの組み合わせに戻す。
+切り戻しは Plus Editor の組み込みコミットを revert し、GUI の固定先と Plus Editor 内の表示規則を検証済みの組み合わせに戻す。
