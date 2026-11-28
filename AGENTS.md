@@ -8,7 +8,7 @@
 
 ## 名称の表記
 
-- エディターの正式名称は `TurboWarp Plus Editor`、短縮名は `Plus Editor` とする。スペースや記号を使えない場所では `turbowarp-plus-editor` と書く。`TurboWarp-Plus-Editor` や単独の `Editor` での呼称は、README・ドキュメント・ガイド・アプリ内表記に使わない。`TurboWarp Plus` はファミリーとそのカタログ・ブランドの名前として使う（[責務と配信](docs/architecture.md)）。
+- エディターの正式名称は `TurboWarp Plus Editor`、短縮名は `Plus Editor` とする。スペースや記号を使えない場所では `turbowarp-plus-editor` と書く。`TurboWarp-Plus-Editor` や単独の `Editor` での呼称は、README・ドキュメント・ガイド・アプリ内表記に使わない。ファミリーの正式名称は `TurboWarp Plus`、短縮名は `Plus` とし、スペースや記号を使えない場所では `turbowarp-plus` と書く。`TurboWarp-Plus` や `TurboWarp Plus Project` は使わない。`TurboWarp Plus` と `Plus` はファミリーとそのカタログ・ブランドの名前で、エディターを指さない（[責務と配信](docs/architecture.md)）。
 
 ## パッケージ名
 

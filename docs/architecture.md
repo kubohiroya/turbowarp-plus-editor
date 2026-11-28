@@ -3,9 +3,11 @@
 本リポジトリは、TurboWarp Plus Editorの統合・検証・GitHub Pages配信を所有します。名称は次のとおり統一します。
 
 - 正式名称は **TurboWarp Plus Editor** です。
-- 短縮名は **Plus Editor** です。単独の「Plus Editor」「Plus」でエディターを指しません。
+- 短縮名は **Plus Editor** です。単独の「Editor」「Plus」でエディターを指しません。
 - スペースや記号を使えない場所（パッケージ名・リポジトリ名・URL・ファイル名・識別子など）では **`turbowarp-plus-editor`** と書きます。`TurboWarp-Plus-Editor` のようなハイフン区切りの大文字表記は使いません。
-- **TurboWarp Plus** は、エディターではなくファミリー（TurboWarp Plus Project）と、その拡張カタログ・ブランドを指す名前です。
+- ファミリーの正式名称は **TurboWarp Plus** です。エディターではなく、ファミリーとその拡張カタログ・ブランドを指します。
+- ファミリーの短縮名は **Plus** です（例：Plus形式の拡張、Plusファミリー）。
+- スペースや記号を使えない場所では **`turbowarp-plus`** と書きます（例：`turbowarp-plus-packages`）。`TurboWarp-Plus`・`TurboWarp Plus Project` などの表記は使いません。
 
 ## 依存方向
 
