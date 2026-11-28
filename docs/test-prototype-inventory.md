@@ -61,6 +61,6 @@
 | sprite-panes 0.11.3 | [CI: 7f0e65c](https://github.com/kubohiroya/turbowarp-plus-editor-sprite-panes/actions/runs/45131755031)。Node 89件、ブラウザー18件成功、skipなし |
 | code-views 0.26.5 | [CI: 57084d8](https://github.com/kubohiroya/turbowarp-plus-editor-code-views/actions/runs/45495163888)。Node 178件、ブラウザー87件成功、skipなし |
 
-workbenchのビルド済みEditorを使うブラウザーテストには `TW_PLUS_LAYOUT_EDITOR_URL` 等を設定しないとskipになるものがある。standalone fixtureの成功やCI全体の成功とは別に扱う。
+workbenchのビルド済みPlus Editorを使うブラウザーテストには `TW_PLUS_LAYOUT_EDITOR_URL` 等を設定しないとskipになるものがある。standalone fixtureの成功やCI全体の成功とは別に扱う。
 
 [AGENTS.md](../AGENTS.md) に従い、`TW_PLUS_NATIVE_INPUT=1`、`E2E_NATIVE=1`、`E2E_HEADED=1`、画面付きの Electron、公式VSCode本体、Swift picker その他の実入力は、その操作について今回の明示依頼があるときだけ実行する。とくに `test/stage3/check-desktop.ts` は実入力フラグなしでも画面付き。今回、これらは実行していない。過去の結果を再利用する場合は、版・OS・権限・入力・ウィンドウ接続条件を照合する。ビルドが成功しただけのものを実機検証済みとはしない。

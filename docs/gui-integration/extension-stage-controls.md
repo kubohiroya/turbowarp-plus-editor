@@ -2,7 +2,7 @@
 
 この契約の実装と検証は `turbowarp-plus-editor` が所有します。GUI側は本家に存在するファイル内の呼び出し箇所と、VM・Modal・Redux等の引き渡しだけを持ちます。
 
-このEditorは、サンドボックスなしの機能拡張へ `Scratch.gui.stageControls.addButton` を提供する。通常のTurboWarp全体で保証されるAPIではないため、利用側は有無を確認する。
+このPlus Editorは、サンドボックスなしの機能拡張へ `Scratch.gui.stageControls.addButton` を提供する。通常のTurboWarp全体で保証されるAPIではないため、利用側は有無を確認する。
 
 ```js
 const button = Scratch.gui?.stageControls?.addButton({

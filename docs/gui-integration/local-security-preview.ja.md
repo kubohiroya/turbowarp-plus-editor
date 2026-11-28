@@ -1,6 +1,6 @@
 # 機能拡張セキュリティのローカル確認
 
-このツールは配信ホストの構成でEditorと機能拡張セキュリティをローカル検証します。配信ホストが提供するPlusの一覧・レビュー・フォームは、[配信側の確認手順](https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/docs/local-catalog-preview.md)を参照してください。
+このツールは配信ホストの構成でPlus Editorと機能拡張セキュリティをローカル検証します。配信ホストが提供するPlusの一覧・レビュー・フォームは、[配信側の確認手順](https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/docs/local-catalog-preview.md)を参照してください。
 
 Node.js 26と、このリポジトリおよび固定GUIの依存が必要です。両方で `npm ci` を実行し、GUIを `.host/scratch-gui` に用意してください。別のcheckoutを使う場合は `E2E_GUI_ROOT` に絶対パスを指定します。GUIの通常インストールで生成するmicro:bitアセットも必要です。
 
@@ -28,7 +28,7 @@ TW_PLUS_SECURITY_PREVIEW_ROOT=/absolute/path/to/turbowarp-extension-security-dia
   npm run preview:security -- --port 8612
 ```
 
-この指定はローカル確認ツールだけに適用します。通常のサイトビルド、公開済み依存、lockfileは変更しません。確認用マニフェストの `securityPreview` にパッケージのパス・版・元コミット・作業ツリーの状態を記録します。環境変数を外して再ビルドすれば固定依存に戻せます。別ファイルのiframeワーカーがEditor本体に組み込まれた構成では、`iframeWorkerAsset` にその本体ファイルを記録して内容を検証します。
+この指定はローカル確認ツールだけに適用します。通常のサイトビルド、公開済み依存、lockfileは変更しません。確認用マニフェストの `securityPreview` にパッケージのパス・版・元コミット・作業ツリーの状態を記録します。環境変数を外して再ビルドすれば固定依存に戻せます。別ファイルのiframeワーカーがPlus Editor本体に組み込まれた構成では、`iframeWorkerAsset` にその本体ファイルを記録して内容を検証します。
 
 アイコンは一括設定・各行の選択・固定された保存方法表示で共通です。日英とも同じ6種類を使い、アイコンは `aria-hidden` で読み上げ名から除外します。正式な依存更新は、共通パッケージ公開後にその確定版を指定します。
 

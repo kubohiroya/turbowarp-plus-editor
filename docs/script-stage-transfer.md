@@ -1,6 +1,6 @@
 # スクリプトとステージの転送
 
-実装は独立リポジトリの [`@kubohiroya/turbowarp-script-transfer`](https://github.com/kubohiroya/turbowarp-script-transfer) に置きます。ファイル形式・衝突解決・制限・APIの仕様は同リポジトリのREADMEを正本にします。Editorはnpmの完全一致版を入れ、`site/source.json` に版・integrity・公開元のコミットを記録します。GUIフォークへは実装パッケージの依存を追加しません。
+実装は独立リポジトリの [`@kubohiroya/turbowarp-script-transfer`](https://github.com/kubohiroya/turbowarp-script-transfer) に置きます。ファイル形式・衝突解決・制限・APIの仕様は同リポジトリのREADMEを正本にします。Plus Editorはnpmの完全一致版を入れ、`site/source.json` に版・integrity・公開元のコミットを記録します。GUIフォークへは実装パッケージの依存を追加しません。
 
 ## 起動と操作
 

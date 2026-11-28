@@ -1,8 +1,8 @@
 # TurboWarp Plus Editor 段階解放と紙芝居教材の設計
 
-2026年11月27日更新（初稿は11月19日）。対象はEditorの開発者と紙芝居教材の制作者。
+2026年11月27日更新（初稿は11月19日）。対象はPlus Editorの開発者と紙芝居教材の制作者。
 
-素のTurboWarpに近い編集体験から始め、学習内容とEditorの追加機能を段階的に使えるようにする。学びに関係する範囲だけを見せた紙芝居作品を再生しながら、学習者は指定されたスプライト、スクリプト、入力欄を編集する。物語の進行を担う処理を保護し、編集した仕掛けだけを試して物語を続ける。導入の後は、初歩的なプログラミングからデータ構造とアルゴリズム、ソフトウェア工学へ進む。
+素のTurboWarpに近い編集体験から始め、学習内容とPlus Editorの追加機能を段階的に使えるようにする。学びに関係する範囲だけを見せた紙芝居作品を再生しながら、学習者は指定されたスプライト、スクリプト、入力欄を編集する。物語の進行を担う処理を保護し、編集した仕掛けだけを試して物語を続ける。導入の後は、初歩的なプログラミングからデータ構造とアルゴリズム、ソフトウェア工学へ進む。
 
 本資料は実装仕様と教材制作手順の提案である。設定例、プリセット名、追加APIは、明記した既存APIを除き未実装。製品の利用手順としてそのまま適用できる状態ではない。
 
@@ -26,15 +26,15 @@
 
 ## 成立させる体験
 
-1. 教材URLでEditorを開く。画面は、その章までに必要な機能だけを提供する。
+1. 教材URLでPlus Editorを開く。画面は、その章までに必要な機能だけを提供する。
 2. 紙芝居を開始する。開始操作が必要な環境では、分かりやすい「はじめる」を表示する。
 3. 登場人物が課題を出す。Guideが編集箇所や操作部位を指し示す。
 4. 学習者は許可された部分を編集し、「ためす」を押す。作品全体の実行は止めない。
 5. 変更した処理が実行され、作品内の結果を確認する。必要なら何度でも直して試せる。
 6. 課題達成後、物語が続き、章の最後に保存と次章へのボタンが現れる。
-7. 導入修了後は基礎編へ進める。学習を続けながら道具を増やし、最終的にフルセットのEditorを使う。任意に自由制作へ移る入口も持つ。
+7. 導入修了後は基礎編へ進める。学習を続けながら道具を増やし、最終的にフルセットのPlus Editorを使う。任意に自由制作へ移る入口も持つ。
 
-学習内容、教材内の表示・編集範囲、Editorの能力をそれぞれ管理する。新しい概念を学ぶたびに新しいEditor機能を追加する必要はない。機能を累積して使えることと、その課題で変更してよい範囲は分ける。
+学習内容、教材内の表示・編集範囲、Plus Editorの能力をそれぞれ管理する。新しい概念を学ぶたびに新しいPlus Editor機能を追加する必要はない。機能を累積して使えることと、その課題で変更してよい範囲は分ける。
 
 既存ユーザーが通常URLで開く場合の既定値は維持する。学習モードは専用URLから明示的に選ぶ。学習者には機能マスクの入力を要求しない。経験者は最初からフルセットへ進める。
 
@@ -42,8 +42,8 @@
 
 | 制御 | 決まる時点 | 正本と役割 | 作品から変更できる範囲 |
 | --- | --- | --- | --- |
-| 機能セット | Editor起動時 | ホスト側レジストリ、プリセット、URL。どの追加機能を接続するかを決める | 必要な機能を申告できる。有効化済みセットを拡張することはできない |
-| 学習モードの上限 | Editor起動時 | ホスト側ポリシー。別窓禁止、保存領域、使える制限機能を決める | 上限を解除できない |
+| 機能セット | Plus Editor起動時 | ホスト側レジストリ、プリセット、URL。どの追加機能を接続するかを決める | 必要な機能を申告できる。有効化済みセットを拡張することはできない |
+| 学習モードの上限 | Plus Editor起動時 | ホスト側ポリシー。別窓禁止、保存領域、使える制限機能を決める | 上限を解除できない |
 | 課題の表示・編集許可 | 各課題開始時 | 作品のGuide拡張設定。見せるもの、変えてよいもの、判定条件を決める | 検証済みの名前付き課題を選べる |
 
 実効的な操作許可は「ホストが提供する機能」かつ「学習モードで許可」かつ「現在の課題で許可」とする。機能が使えない場合、作品の設定で勝手に追加せず、起動構成が不足していることを説明する。
@@ -113,7 +113,7 @@
 
 取り消し・やり直しは、許可された編集について使える。前の課題のUndoが現在の保護対象を変更する場合は、その操作を許可しない。初版は課題をまたぐUndo境界を設け、章単位の復旧データは別に残す。
 
-この仕組みは学習時の誤操作を防ぐ。プロジェクトファイルを別のEditorで開けなくする、作者のコードを秘匿する、悪意ある同一ページの拡張を隔離する仕組みではない。
+この仕組みは学習時の誤操作を防ぐ。プロジェクトファイルを別のPlus Editorで開けなくする、作者のコードを秘匿する、悪意ある同一ページの拡張を隔離する仕組みではない。
 
 ## 別画面と保存済み配置
 
@@ -121,7 +121,7 @@
 
 通常用と教材用の画面状態を分ける。教材用はcourse ID・教材版・章を含む保存キーを持たせる。前に通常モードで作った別窓の配置が教材中に復元されないようにする。外部ウィンドウを含む古い配置は、主画面内の初期配置へ正規化する。
 
-次章のURL、作品の保存、終了の入口は残す。`window.open`を一律に無効化するのではなく、Editorの外部表示機能を止める。
+次章のURL、作品の保存、終了の入口は残す。`window.open`を一律に無効化するのではなく、Plus Editorの外部表示機能を止める。
 
 ## 実行を続けたまま編集する
 
@@ -139,7 +139,7 @@
 | --- | --- | --- |
 | 起動フラグ | `config/feature-flags.ts`とWeb用の読込が存在 | レジストリ、プリセット、全追加機能の無効化、依存診断 |
 | 一部の追加機能 | 文書編集や転送等は独自の起動フラグを持たない | 既存の接続口で能力を渡し、機能パッケージ側で接続を省略 |
-| Guide | 旧草案に表示・待機・対象照合とJudge通知のローカル試作記録がある。試作のSHA・検証ログは未確認 | 試作ソースと検証根拠の再特定、製品Editorへの統合、実Joyride表示の検証、編集許可の実装 |
+| Guide | 旧草案に表示・待機・対象照合とJudge通知のローカル試作記録がある。試作のSHA・検証ログは未確認 | 試作ソースと検証根拠の再特定、製品Plus Editorへの統合、実Joyride表示の検証、編集許可の実装 |
 | パレット | ブロックグループの表示設定がある | スクリプト・入力欄等の権限制御。パレット設定だけでは不足 |
 | 作品フォルダ | ソース、素材、拡張JS、画面状態の読込・保存がある | Guide設定の保存契約、参照解決、SB3往復 |
 | 紙芝居 | Custom Action Registryの拡張点がある | 人の操作待ちの時間制限、キャンセル、結果通知との接続 |
@@ -147,11 +147,11 @@
 
 ## 根拠となるソース
 
-2026年11月27日にリモートのEditor `main`を確認し、調査基点を`e8850100d6b17675fc42d1bf1ee2b060d5f52c0c`へ更新した。[固定ソース](https://github.com/kubohiroya/turbowarp-plus-editor/blob/e8850100d6b17675fc42d1bf1ee2b060d5f52c0c/site/source.json)のGUIは`60b87e2f2503206847f509285aa4de3cee3670c7`、VMは`88a2c06e9deb3dd652c52c20daf4f728b387d41d`。今回の確認はソースの静的調査と文書・設定例の検証であり、Guideの製品統合や実作品の動作確認ではない。
+2026年11月27日にリモートのPlus Editor `main`を確認し、調査基点を`e8850100d6b17675fc42d1bf1ee2b060d5f52c0c`へ更新した。[固定ソース](https://github.com/kubohiroya/turbowarp-plus-editor/blob/e8850100d6b17675fc42d1bf1ee2b060d5f52c0c/site/source.json)のGUIは`60b87e2f2503206847f509285aa4de3cee3670c7`、VMは`88a2c06e9deb3dd652c52c20daf4f728b387d41d`。今回の確認はソースの静的調査と文書・設定例の検証であり、Guideの製品統合や実作品の動作確認ではない。
 
 | 確認箇所 | この基点で確認したこと | 実装・検証が残るもの |
 | --- | --- | --- |
-| GUIのworkspace接続 | `components/gui/gui.jsx`がホストの`createWorkspaceAttachment`を呼ぶ。Editorのworkspace attachmentから`attachToWorkspace`へVM、document、Blockly取得口等を渡し、VM交換・破棄時にdisposeする | Guideの結線と固定Reactでの実表示。旧GUI内のattachmentファイルを前提にしない |
+| GUIのworkspace接続 | `components/gui/gui.jsx`がホストの`createWorkspaceAttachment`を呼ぶ。Plus Editorのworkspace attachmentから`attachToWorkspace`へVM、document、Blockly取得口等を渡し、VM交換・破棄時にdisposeする | Guideの結線と固定Reactでの実表示。旧GUI内のattachmentファイルを前提にしない |
 | ステージの編集ドラッグ | `stage.jsx`の`onStartDrag`は、編集用ドラッグなら`target.draggable`がfalseでも開始できる | 変更前の汎用許可portとGuide判定の接続 |
 | ネイティブの値変更 | スライダー、リスト編集、CSV取込みが`variable-utils.js`の`setVariableValue`へ入り、同関数が値を直接更新する | 変更前の許可port、操作UI、各Plusパネルの同等の制限 |
 | 拡張設定の保存 | VMの`serializeExtensionStorage`が使用拡張IDの集合でデータを絞る | Guide使用認識、設定と対象参照のSB3・フォルダ往復 |
@@ -160,7 +160,7 @@
 
 - [起動フラグ](../../config/feature-flags.ts)、[Web起動設定](../../config/web-startup-feature-flags.ts)、[固定ソース](../../site/source.json)
 - [既存ホスト接続](../../site/plus-integration.ts)、[機能の所有者](../upstream-feature-ownership.md)、[接続口](../plus-integration-sockets.md)
-- 最新基点の[GUI factory呼出し](https://github.com/kubohiroya/scratch-gui/blob/60b87e2f2503206847f509285aa4de3cee3670c7/src/components/gui/gui.jsx)、[Editorのworkspace attachment](https://github.com/kubohiroya/turbowarp-plus-editor/blob/e8850100d6b17675fc42d1bf1ee2b060d5f52c0c/site/gui-integration/containers/tw-plus-workspace-attachment.tsx)、[値更新](https://github.com/kubohiroya/scratch-gui/blob/60b87e2f2503206847f509285aa4de3cee3670c7/src/lib/variable-utils.js)、[VMの保存処理](https://github.com/kubohiroya/scratch-vm/blob/88a2c06e9deb3dd652c52c20daf4f728b387d41d/src/serialization/sb3.js)
+- 最新基点の[GUI factory呼出し](https://github.com/kubohiroya/scratch-gui/blob/60b87e2f2503206847f509285aa4de3cee3670c7/src/components/gui/gui.jsx)、[Plus Editorのworkspace attachment](https://github.com/kubohiroya/turbowarp-plus-editor/blob/e8850100d6b17675fc42d1bf1ee2b060d5f52c0c/site/gui-integration/containers/tw-plus-workspace-attachment.tsx)、[値更新](https://github.com/kubohiroya/scratch-gui/blob/60b87e2f2503206847f509285aa4de3cee3670c7/src/lib/variable-utils.js)、[VMの保存処理](https://github.com/kubohiroya/scratch-vm/blob/88a2c06e9deb3dd652c52c20daf4f728b387d41d/src/serialization/sb3.js)
 - [文書編集](../block-editor.md)、[パレット](../features/blocks/index.html)、[Gitと復元](../features/git/index.html)
 - [紙芝居のAction Registry契約](https://github.com/kubohiroya/turbowarp-kamishibai-app/blob/45f41d8bae8a0afa674d00da36a98b3090955694/docs/design/dsl-4-action-registry.md)
 - [既存紙芝居教材の生成・再開始の手順](https://github.com/kubohiroya/turbowarp-kamishibai-samples/blob/ae6a25d8ba38204b0926002576870a2c6b151d1e/stories/tutorial/README.md)
