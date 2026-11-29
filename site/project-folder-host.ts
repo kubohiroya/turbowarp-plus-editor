@@ -2,6 +2,8 @@ import {createProjectFolderIntegration} from '@kubohiroya/turbowarp-plus-editor-
 import type {ProjectRepositoryHostServices} from '@kubohiroya/turbowarp-plus-editor-git/project-repository-host';
 import type {EditorHost} from '@kubohiroya/turbowarp-plus-editor-host';
 import type {GitAuthor} from '@kubohiroya/turbowarp-plus-editor-git';
+import {loadCostume} from 'scratch-vm/src/import/load-costume.js';
+import {loadSound} from 'scratch-vm/src/import/load-sound.js';
 import {hasProjectVersionValidator, validateProjectVersion, packProjectVersion,
     openProjectVersionPreview, openProjectVersionEditor} from './git-project-preview.ts';
 import * as tools from './project-tools/index.ts';
@@ -79,6 +81,7 @@ const integration = createProjectFolderIntegration({
             clearFileHandle: () => store.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_FILE_HANDLE__(null)),
             setTitle: title => store.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_TITLE__(title)),
             getTitle: () => store.getState().scratchGui.projectTitle,
+            assetLoaders: {loadCostume, loadSound},
             desktop: preload && {auth: preload.localGitAuth ?? preload.localGit, accounts: preload.localGitAccounts, creation: preload.localGitCreation,
                 publication: preload.localGitPublication, author: () => preload.localGitAuthor?.(), mergePlanShare: preload.mergePlanShare,
                 projectFolderRename: preload.projectFolderRename},

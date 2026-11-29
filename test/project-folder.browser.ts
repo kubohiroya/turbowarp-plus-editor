@@ -1042,6 +1042,69 @@ test('applies external project-file changes to the real workspace and preserves 
     assert.deepEqual(errors, []);
 });
 
+test('connects folder asset replacement to the Editor renderer and audio engine', {timeout: 45000}, async t => {
+    const build = process.env.E2E_PROJECT_FOLDER_BUILD;
+    assert.ok(build && path.isAbsolute(build), 'Set E2E_PROJECT_FOLDER_BUILD to the built Editor directory');
+    await verifyWebEditor(build);
+    const {folder, project, costume, sound, svg, wav} = await createDiskProject(t, 'tw-project-asset-reload-');
+    const {editor: page, errors} = await openDeviceFolder(t, build, folder, '&twPlusLocalGit=0', true);
+    const status = page.locator('[data-project-folder-status]');
+    const checkForChanges = async () => {
+        await page.getByText('File', {exact: true}).click();
+        await page.getByRole('button', {name: 'Check for External Changes', exact: true}).click();
+    };
+    await expect(status).toHaveText('Project folder opened.');
+    await checkForChanges();
+    await expect(status).toHaveText('No external changes found.');
+    await page.getByRole('tab', {name: 'Cat', exact: true}).click();
+    await page.evaluate(() => {
+        const state = (window as any).folderIO;
+        const target = window.vm.runtime.targets.find(entry => entry.sprite.name === 'Cat');
+        state.originalTarget = target;
+        state.originalSkin = target.sprite.costumes[0].skinId;
+    });
+
+    const nextSvg = Buffer.from(svg.toString().replace('#c62458', '#24c658'));
+    const nextWav = Buffer.from(wav);
+    nextWav.fill(192, 44);
+    const replacement = <T extends {dataFormat: string}>(entry: T, bytes: Buffer) => {
+        const assetId = createHash('md5').update(bytes).digest('hex');
+        return {...entry, assetId, md5ext: `${assetId}.${entry.dataFormat}`};
+    };
+    const nextCostume = replacement(costume, nextSvg);
+    const nextSound = replacement(sound, nextWav);
+    project.targets[1].costumes[0] = nextCostume;
+    project.targets[1].sounds[0] = nextSound;
+    await Promise.all([
+        writeFile(path.join(folder, 'assets', nextCostume.md5ext), nextSvg),
+        writeFile(path.join(folder, 'assets', nextSound.md5ext), nextWav),
+        rm(path.join(folder, 'assets', sound.md5ext))
+    ]);
+    await writeFile(path.join(folder, 'sb3-source.json'), stringify({formatVersion: 1, project: projectFile,
+        embeddedExtensions: 'embedded-extensions.json', assetsDirectory: 'assets',
+        archiveEntries: ['project.json', costume.md5ext, nextCostume.md5ext, nextSound.md5ext]}));
+    const source = stringify(project);
+    await writeFile(path.join(folder, projectFile), source);
+    await checkForChanges();
+
+    await expect.poll(() => page.evaluate(() => {
+        const {originalTarget, originalSkin} = (window as any).folderIO;
+        const vm = window.vm;
+        const current = vm.runtime.targets.find(entry => entry.sprite.name === 'Cat');
+        const [image] = current.sprite.costumes;
+        const [audio] = current.sprite.sounds;
+        return {sameTarget: current === originalTarget, costume: image.assetId, sound: audio.assetId,
+            rendered: image.skinId !== originalSkin && Boolean((vm.runtime as any).renderer._allSkins[image.skinId]),
+            playable: Boolean((current.sprite as any).soundBank.getSoundPlayer(audio.soundId))};
+    })).toEqual({sameTarget: true, costume: nextCostume.assetId, sound: nextSound.assetId, rendered: true, playable: true});
+    assert.deepEqual(await page.evaluate(() => {
+        const {loads, writes} = (window as any).folderIO;
+        return {loads, writes};
+    }), {loads: ['string'], writes: 0});
+    assert.equal(await readFile(path.join(folder, projectFile), 'utf8'), source);
+    assert.deepEqual(errors, []);
+});
+
 test('a clean device-folder update reads only the changed project payload', {timeout: 45000}, async t => {
     const build = process.env.E2E_PROJECT_FOLDER_BUILD;
     assert.ok(build && path.isAbsolute(build), 'Set E2E_PROJECT_FOLDER_BUILD to the built Editor directory');
