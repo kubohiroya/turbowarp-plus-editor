@@ -475,7 +475,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await settings.getByRole('button', {name: 'Connect to GitHub'}).click();
     await expect(settings.getByText('TEST-CODE')).toBeVisible();
     await settings.getByRole('button', {name: 'Check connection'}).click();
-    await expect(settings.locator('[data-git-connection-state]')).toHaveText('Connected');
+    await expect(settings.locator('[data-git-connection-state]')).toHaveText('🟢 Connected');
     await settings.getByRole('button', {name: 'Close', exact: true}).click();
     await expect(settings).toHaveCount(0);
     await expect(button('Update remote refs (fetch)')).toBeEnabled();

@@ -265,7 +265,7 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
         await expect(settings.getByRole('link', {name: 'Open GitHub authorization'})).toBeVisible();
         await settings.getByRole('button', {name: 'Check connection'}).click();
     } else await settings.getByRole('button', {name: 'Restore saved Desktop connection'}).click();
-    await expect(settings.locator('[data-git-connection-state]')).toHaveText('Connected');
+    await expect(settings.locator('[data-git-connection-state]')).toHaveText('🟢 Connected');
     await settings.getByRole('button', {name: 'Close', exact: true}).click();
     await command('Save and Commit…');
     const local = page.getByRole('dialog', {name: 'Save and Commit', exact: true});
