@@ -24,7 +24,7 @@ const labels = {
 };
 
 async function openEditor(page, lang = 'ja') {
-    await page.goto(`editor.html?lang=${lang}`);
+    await page.goto(`editor.html?lang=${lang}&twPlusStandardLayout=1`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
 }
 const loaded = (page, id) => page.evaluate(name => Boolean(globalThis.vm?.extensionManager?.isExtensionLoaded(name)), id);

@@ -23,9 +23,10 @@ async function fetchAttempts() {
     return retryDefaults.retries + 1;
 }
 
-async function open(page, {enabled = true, projectBytes}: {enabled?: boolean; projectBytes?: Buffer} = {}) {
+async function open(page, {enabled = true, projectBytes, plusLayout}: {enabled?: boolean; projectBytes?: Buffer; plusLayout?: boolean} = {}) {
     const query = new URLSearchParams({lang: 'ja'});
     if (!enabled) query.set('twPlusExtensionLoader', '0');
+    if (plusLayout) query.set('twPlusStandardLayout', '1');
     if (projectBytes) query.set('project_url', `data:application/octet-stream;base64,${projectBytes.toString('base64')}`);
     await page.goto(`editor.html?${query}`);
     await page.waitForFunction(() => globalThis.vm && globalThis.vm.runtime);
@@ -305,7 +306,7 @@ test('a transient failure shows the current attempt and remains in Project Diagn
         // A published run has no GUI checkout and would reject the fixture's own certificate.
         const url = 'https://plus-fixture.invalid/flaky.js';
         await provideReviewMetadata(page, url, bytes.toString('utf8'));
-        await open(page);
+        await open(page, {plusLayout: true});
         let served = 0;
         await page.route(url, async route => {
             // The retry has to be in flight long enough to be seen: the attempt that succeeds
@@ -331,7 +332,7 @@ test('a transient failure shows the current attempt and remains in Project Diagn
         fixture.failNext(1, {delayMs: 200, thenSlowMs: 1500});
         const url = `${fixture.url}/flaky`;
         await provideReviewMetadata(page, url, bytes.toString('utf8'));
-        await open(page);
+        await open(page, {plusLayout: true});
         const loading = load(page, await project({type: 'remote-cacheable', url}));
         await answer(page);
         await expectRetryShown(url);

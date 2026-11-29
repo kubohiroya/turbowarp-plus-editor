@@ -185,8 +185,8 @@ export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile, BackdropLis
 export const extensionInFileMenu = startup.extensionFileMenu;
 export const createFileMenuItem = extensionInFileMenu ? createIconFileMenuItem : undefined;
 const externalYamlActions = new WeakMap<object, {locale: string; action: ReturnType<typeof createExternalYamlMenuAction>}>();
-const renderExternalYamlMenu = ({vm, locale, MenuItem, MenuSection, onRequestClose}) => {
-    if (!externalYamlPort || !vm) return null;
+const externalYamlMenuAction = (vm, locale) => {
+    if (!externalYamlPort || !vm) return undefined;
     let entry = externalYamlActions.get(vm);
     if (!entry || entry.locale !== locale) {
         const action = createExternalYamlMenuAction({vm, locale, port: externalYamlPort,
@@ -194,7 +194,11 @@ const renderExternalYamlMenu = ({vm, locale, MenuItem, MenuSection, onRequestClo
         entry = {locale, action};
         externalYamlActions.set(vm, entry);
     }
-    const {action} = entry;
+    return entry.action;
+};
+const renderExternalYamlMenu = ({vm, locale, MenuItem, MenuSection, onRequestClose}) => {
+    const action = externalYamlMenuAction(vm, locale);
+    if (!action) return null;
     return React.createElement(MenuSection, null,
         React.createElement(MenuItem, {command: 'open-external-yaml', onClick: () => {
             onRequestClose();
@@ -272,8 +276,9 @@ export const renderProjectFileWorkflow = startup.standardLayout ? ({
             projectCatalog(vm, locale, gui, createProject),
         exportProject: openExport,
         openRemote: openRemote && (() => openProjectInNewTab(vm, {kind: 'command', command: 'remote'}) || openRemote(locale)),
-        // Releases… keeps the GUI's MenuSection, so a divider sets it apart from the open commands above it.
-        git: React.createElement(GitFileMenu, {...inline, MenuSection, exportProject: openExport}), externalYaml: renderExternalYamlMenu(inline)
+        git: layoutFlags.localGit && workflows &&
+            React.createElement(GitFileMenu, {...inline, exportProject: openExport}),
+        externalYamlAction: externalYamlMenuAction(vm, locale)
     }, workspace: getDocumentWorkspace(vm)});
 } : undefined;
 

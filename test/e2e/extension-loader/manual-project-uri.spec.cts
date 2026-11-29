@@ -15,12 +15,13 @@ const openFileMenu = page => page.getByText('ファイル', {exact: true}).locat
 
 async function openProperties(page) {
     await openFileMenu(page);
+    await page.getByRole('button', {name: '作品の設定', exact: true}).click();
     await propertiesMenuItem(page).click();
     await expect(uriDialog(page)).toBeVisible();
 }
 
 async function openEditor(page, query = '') {
-    await page.goto(`editor.html?lang=ja${query}`);
+    await page.goto(`editor.html?lang=ja&twPlusStandardLayout=1${query}`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
 }
 

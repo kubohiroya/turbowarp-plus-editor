@@ -67,6 +67,7 @@ const form = (page, spec, distribution = spec.distribution) =>
 // The menu labels are the GUI's. The tests run in Japanese unless they name the English label.
 async function openExtensionLibrary(page, fileLabel = 'ファイル', addLabel = '機能拡張の追加') {
     await page.getByText(fileLabel, {exact: true}).click();
+    await page.getByRole('button', {name: fileLabel === 'File' ? 'Project Settings' : '作品の設定', exact: true}).click();
     await page.getByRole('button', {name: fileLabel === 'File' ? 'Extensions…' : '機能拡張…', exact: true}).click();
     await page.getByRole('button', {name: addLabel, exact: true}).click();
 }
