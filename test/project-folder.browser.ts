@@ -1122,6 +1122,7 @@ test('a clean device-folder update reads only the changed project payload', {tim
     git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'Fixture');
     const index = path.join(folder, '.git', 'index');
     const indexBefore = await readFile(index);
+    const refsBefore = git('show-ref', '--head');
 
     const {editor: page, errors} = await openDeviceFolder(t, build, folder, '', true);
     await expect(page.locator('[data-project-folder-status]')).toHaveText('Project folder opened.');
@@ -1199,6 +1200,8 @@ test('a clean device-folder update reads only the changed project payload', {tim
         const {loads, writes} = (window as any).folderIO;
         return {loads, writes};
     }), {loads: ['string'], writes: 0});
+    assert.deepEqual(await readFile(index), indexBefore);
+    assert.equal(git('show-ref', '--head'), refsBefore);
     assert.deepEqual(errors, []);
 });
 
