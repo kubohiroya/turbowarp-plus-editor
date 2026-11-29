@@ -148,7 +148,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
         await authMethod.selectOption(method);
         if (method === 'git-credential-helper') await settings.getByRole('textbox', {name: 'GitHub account name'}).fill('fixture');
         await settingsButton('Connect to GitHub').click();
-        await expect(status).toHaveText('Connected');
+        await expect(status).toHaveText('🟢 Connected');
     };
     await connect('fine-grained-pat');
     await closeSettings();
@@ -194,7 +194,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
 
     await openSettings();
     await settingsButton('Disconnect').click();
-    await expect(status).toHaveText('Disconnected');
+    await expect(status).toHaveText('🔴 Disconnected');
     await settings.getByRole('checkbox', {name: 'Allow sending to GitHub (push)'}).check();
     await connect('git-credential-helper');
     await closeSettings();
@@ -306,12 +306,12 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await preferencesPage.close();
     await openSettings();
     await settingsButton('Disconnect').click();
-    await expect(status).toHaveText('Disconnected');
+    await expect(status).toHaveText('🔴 Disconnected');
     await settings.getByRole('checkbox', {name: 'Allow sending to GitHub (push)'}).check();
     await settingsButton('Connect to GitHub').click();
     await expect(settings.getByRole('link', {name: 'Open GitHub authorization'})).toBeVisible();
     await settingsButton('Check connection').click();
-    await expect(status).toHaveText('Connected');
+    await expect(status).toHaveText('🟢 Connected');
     await closeSettings();
     assert.deepEqual(cloudAuth[0], {method: 'POST', write: true});
     await runRemote('Update remote refs (fetch)');

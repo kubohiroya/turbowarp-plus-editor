@@ -204,7 +204,7 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await connect.click();
     await expect(panel.getByText('TEST-CODE')).toBeVisible();
     await check.click();
-    await expect(status).toHaveText('Connected');
+    await expect(status).toHaveText('🟢 Connected');
     await expect(panel.getByText('Account · desktop-account')).toBeVisible();
     await expect(panel.getByText('http://127.0.0.1:49152')).toBeVisible();
     assert.equal(requests.length, 0);
@@ -221,7 +221,7 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await close(panel);
     await setNextConnectionMode('cloudflare');
     await showSettings(page);
-    await expect(status).toHaveText('Connected');
+    await expect(status).toHaveText('🟢 Connected');
     await expect(mode).toHaveText('Connection mode · Desktop local');
     assert.equal(requests.length, 0);
     await page.evaluate(() => {(window as any).gitConnectionFixture.failDisconnect = true;});
@@ -230,7 +230,7 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await expect(panel.getByRole('alert')).toContainText('Retry using the selected connection');
     await page.evaluate(() => {(window as any).gitConnectionFixture.failDisconnect = false;});
     await disconnect.click();
-    await expect(status).toHaveText('Disconnected');
+    await expect(status).toHaveText('🔴 Disconnected');
     await expect(mode).toHaveText('Connection mode · Cloudflare');
     assert.equal(requests.length, 0);
     await connect.click();
@@ -241,13 +241,13 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await expect(panel.getByRole('link', {name: 'Open GitHub authorization'})).toHaveAttribute('href',
         'https://github.com/login/oauth/authorize?state=' + oauthState);
     await check.click();
-    await expect(status).toHaveText('Waiting for GitHub');
+    await expect(status).toHaveText('🟡 Waiting for GitHub');
     finishCloudflare = true;
     await check.click();
-    await expect(status).toHaveText('Connected');
+    await expect(status).toHaveText('🟢 Connected');
     await expect(panel.getByText('Account · cloud-account')).toBeVisible();
     await disconnect.click();
-    await expect(status).toHaveText('Disconnected');
+    await expect(status).toHaveText('🔴 Disconnected');
     await close(panel);
     await setNextConnectionMode('desktop');
 
@@ -282,22 +282,22 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await auth.selectOption('git-credential-helper');
     await desktopPanel.getByRole('textbox', {name: 'GitHub account name'}).fill('desktop-account');
     await desktopConnect.click();
-    await expect(desktopStatus).toHaveText('Disconnected');
+    await expect(desktopStatus).toHaveText('🔴 Disconnected');
     await expect(desktopConnect).toBeEnabled();
     await auth.selectOption('fine-grained-pat');
     await desktopPanel.getByRole('checkbox', {name: 'Save the token on this device'}).check();
     await desktopPanel.locator('[data-git-allow-review]').check();
     await desktopConnect.click();
     await expect(desktopPanel.getByRole('alert')).toContainText('Retry using the selected connection');
-    await expect(desktopStatus).toHaveText('Disconnected');
+    await expect(desktopStatus).toHaveText('🔴 Disconnected');
     await expect(desktopPanel.getByRole('button', {name: 'Update remote refs (fetch)'})).toHaveCount(0);
     await desktopConnect.click();
-    await expect(desktopStatus).toHaveText('Connected');
+    await expect(desktopStatus).toHaveText('🟢 Connected');
     await desktop.evaluate(() => {(window as any).gitConnectionFixture.helperAvailable = false;});
     await desktopPanel.getByRole('button', {name: 'Close', exact: true}).click();
     await choose(desktop);
     await showSettings(desktop);
-    await expect(desktopStatus).toHaveText('Disconnected');
+    await expect(desktopStatus).toHaveText('🔴 Disconnected');
     await expect(auth.locator('option')).toHaveCount(1);
     assert.deepEqual(await desktop.evaluate(() => (window as any).gitConnectionFixture.calls), [
         ['helper', remote, 'desktop-account'], ['pat', remote, true], ['disconnect'], ['pat', remote, true],
