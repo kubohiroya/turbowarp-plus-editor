@@ -111,7 +111,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
         }, {capture: true});
         view.showDirectoryPicker = async () => directory;
     }, {proxyOrigin: fixture.origin, writeBearer, readBearer});
-    await page.goto(origin + prefix + 'editor.html?lang=en');
+    await page.goto(origin + prefix + 'editor.html?lang=en&twPlusStandardLayout=1');
     await page.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()), null, {timeout: 45000});
     const cdp = await page.context().newCDPSession(page);
     for (const type of ['dragEnter', 'dragOver', 'drop'] as const) await cdp.send('Input.dispatchDragEvent', {
@@ -120,6 +120,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await page.waitForFunction(() => (window as any).gitDirectoryReady);
     // Opening the actual project folder connects its repository before opening the full Git panel.
     await page.getByText('File', {exact: true}).click();
+    await page.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
     await page.getByRole('button', {name: 'Open Folder…', exact: true}).click();
     await page.getByRole('button', {name: 'Branch: main', exact: true}).click({timeout: 8000});
     await page.getByRole('menuitem', {name: 'Open Local Git', exact: true}).click();
@@ -295,7 +296,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
         return route.fulfill({response});
     });
     const preferencesPage = await page.context().newPage();
-    await preferencesPage.goto(origin + prefix + 'editor.html?lang=en');
+    await preferencesPage.goto(origin + prefix + 'editor.html?lang=en&twPlusStandardLayout=1');
     const history = preferencesPage.getByRole('toolbar', {name: 'Drawer views', exact: true})
         .getByRole('button', {name: 'Git history', exact: true});
     if (await history.getAttribute('aria-pressed') !== 'true') await history.click();

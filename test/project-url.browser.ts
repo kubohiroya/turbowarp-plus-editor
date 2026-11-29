@@ -8,6 +8,7 @@ const ready = page => page.waitForFunction(() => (window as any).vm?.runtime.get
     (window as any).ReduxStore?.getState().scratchGui.projectState.loadingState.startsWith('SHOWING_'));
 async function openURLMenu(page, context) {
     await page.getByText('ファイル', {exact: true}).click();
+    await page.getByRole('button', {name: '別の場所から開く', exact: true}).click();
     const local = page.getByText('SB3ファイルを開く…', {exact: true});
     const remote = page.getByText('SB3ファイルのURLを開く…', {exact: true});
     assert.ok((await remote.boundingBox())!.y > (await local.boundingBox())!.y);
@@ -27,7 +28,7 @@ async function editor(t) {
     const context = await browser.newContext({viewport: {width: 1360, height: 900}, locale: 'ja-JP'});
     context.on('page', page => page.on('dialog', dialog => dialog.accept()));
     const page = await context.newPage();
-    await page.goto(new URL('editor.html?lang=ja', base).href);
+    await page.goto(new URL('editor.html?lang=ja&twPlusStandardLayout=1', base).href);
     await ready(page);
     return {context, page};
 }

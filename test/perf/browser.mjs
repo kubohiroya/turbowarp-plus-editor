@@ -105,7 +105,7 @@ export async function approval(page) {
 }
 export async function shell(context, base) {
     const page = await context.newPage();
-    await page.goto(base + 'editor.html?lang=en');
+    await page.goto(base + 'editor.html?lang=en&twPlusStandardLayout=1');
     await page.waitForFunction(() => globalThis.vm?.editingTarget && globalThis.ScratchBlocks?.getMainWorkspace());
     return page;
 }
@@ -127,6 +127,7 @@ export async function openFile(original, input) {
 export async function openFolder(original, folder) {
     const context = original.context();
     await original.getByText('File', {exact: true}).click();
+    await original.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
     const popup = context.waitForEvent('page');
     await original.getByRole('button', {name: 'Open Folder…', exact: true}).click();
     const page = await popup;

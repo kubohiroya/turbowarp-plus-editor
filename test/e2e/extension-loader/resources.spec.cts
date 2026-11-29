@@ -12,7 +12,7 @@ const url = 'https://resource-fixture.invalid/camera.js';
 const resources = page => page.locator('.twextsec-row').filter({has: page.locator('strong', {hasText: 'Resource camera fixture'})});
 
 async function openEditor(page, locale) {
-    await page.goto(`editor.html?lang=${locale}`);
+    await page.goto(`editor.html?lang=${locale}&twPlusStandardLayout=1`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
 }
 

@@ -14,7 +14,7 @@ const permission = page => page.getByTestId('tw-plus-permission');
 const projectJSON = page => page.evaluate(() => JSON.parse(vm.toJSON()));
 
 async function openEditor(page, enabled = true) {
-    await page.goto(`editor.html?lang=ja${enabled ? '' : '&twPlusExtensionLoader=0&twPlusExtensions=1'}`);
+    await page.goto(`editor.html?lang=ja&twPlusStandardLayout=1${enabled ? '' : '&twPlusExtensionLoader=0&twPlusExtensions=1'}`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
 }
 
@@ -159,6 +159,7 @@ test('catalog writes all four loading forms, restores them, and packages one off
         });
         expect(beforeExport.dirty).toBe(true);
         await page.getByText('ファイル', {exact: true}).click();
+        await page.getByRole('button', {name: '書き出し・公開', exact: true}).click();
         const opening = page.waitForEvent('popup');
         await page.getByRole('button', {name: '書き出し…', exact: true}).click();
         await page.getByText('プロジェクトをパッケージ化する', {exact: true}).click();
@@ -292,6 +293,7 @@ test('the File menu changes a loaded extension form with the same digest and ask
     await assertModes(page, [spec]);
 
     await page.getByText('ファイル', {exact: true}).click();
+    await page.getByRole('button', {name: '作品の設定', exact: true}).click();
     await page.getByRole('button', {name: '機能拡張…', exact: true}).click();
     const dialog = page.getByRole('dialog', {name: '機能拡張', exact: true});
     const storage = dialog.getByRole('combobox', {name: spec.id, exact: true});

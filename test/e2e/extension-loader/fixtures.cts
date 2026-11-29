@@ -33,6 +33,7 @@ const test = base.extend({
 });
 async function showProjectDiagnostics(page) {
     await page.getByText(/^(File|ファイル)$/u).locator('xpath=ancestor::div[1]').click();
+    await page.getByRole('button', {name: /^(Project Settings|作品の設定)$/u}).click();
     const properties = page.getByRole('button', {name: /^(Project Properties|作品のプロパティ)$/u});
     if (await properties.count()) await properties.click();
     await page.getByRole('button', {name: /^(Project Diagnostics…|作品の診断…)$/u}).click();

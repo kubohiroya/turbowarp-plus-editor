@@ -42,13 +42,17 @@ async function makeProject() {
 }
 
 const settings = page => page.getByRole('dialog', {name: '作品データの形式'});
-async function openSettings(page) {
+async function openProjectSettings(page) {
     await page.getByText('ファイル', {exact: true}).locator('xpath=ancestor::div[1]').click();
+    await page.getByRole('button', {name: '作品の設定', exact: true}).click();
+}
+async function openSettings(page) {
+    await openProjectSettings(page);
     await page.getByRole('button', {name: '組み込みデータ…'}).click();
     await expect(settings(page)).toBeVisible();
 }
 async function start(page, disableFormatEditing = false) {
-    await page.goto(`editor.html?lang=ja${disableFormatEditing ? '&twPlusPayloadFormats=0' : ''}`);
+    await page.goto(`editor.html?lang=ja&twPlusStandardLayout=1${disableFormatEditing ? '&twPlusPayloadFormats=0' : ''}`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
 }
 async function waitForOwner(page) {
@@ -172,7 +176,7 @@ for (const format of ['embedded-file', 'embedded-data', 'remote-non-cacheable', 
             if (format === 'remote-cacheable') {
                 page = await reopenRemote(page, saved, true, true, false);
                 await waitForOwner(page);
-                await page.getByText('ファイル', {exact: true}).locator('xpath=ancestor::div[1]').click();
+                await openProjectSettings(page);
                 await expect(page.getByRole('button', {name: '組み込みデータ…'})).toHaveCount(0);
                 await expect(page.getByRole('button', {name: 'バンドル素材を作品に追加…'})).toHaveCount(0);
                 expect(Object.values(requests)).toEqual([3, 3, 3, 3]);
@@ -202,7 +206,7 @@ test('adds bundled images and sound as native project assets that work after reo
     await start(page);
     page = await reopenSB3(page, await input.generateAsync({type: 'nodebuffer'}));
     await waitForOwner(page);
-    await page.getByText('ファイル', {exact: true}).locator('xpath=ancestor::div[1]').click();
+    await openProjectSettings(page);
     await page.getByRole('button', {name: '組み込みデータ…'}).click();
     await page.getByRole('button', {name: 'バンドル素材を作品に追加…'}).click();
     const dialog = page.getByRole('dialog', {name: 'バンドル素材を作品に追加'});

@@ -9,7 +9,7 @@ const saveDialog = page => page.getByRole('dialog', {name: 'プロジェクト�
 const copyDialog = page => page.getByRole('dialog', {name: 'プロジェクトのコピーを保存', exact: true});
 
 async function openEditor(page) {
-    await page.goto('editor.html?lang=ja');
+    await page.goto('editor.html?lang=ja&twPlusStandardLayout=1');
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
 }
 
@@ -35,8 +35,8 @@ test('Save Project without a target assigns the overwrite destination, and Save 
     });
     await openEditor(page);
     await fileMenu(page).click();
-    const ordered = ['新しいプロジェクトを作成…', 'SB3ファイルを開く…', 'プロジェクトを保存', 'プロジェクトのコピーを保存…',
-        '書き出し…', '作品のプロパティ', '組み込みデータ…', '機能拡張…', '復元ポイント'];
+    const ordered = ['新しいプロジェクトを作成…', 'プロジェクト一覧…', 'SB3ファイルを開く…', '別の場所から開く',
+        'プロジェクトを保存', 'プロジェクトのコピーを保存…', '書き出し・公開', '作品の設定', '復元ポイント'];
     const menu = page.getByRole('list').filter({has: menuItem(page, ordered[0])});
     const labels = await menu.getByRole('button').evaluateAll(buttons => buttons.map(button => {
         const label = button.cloneNode(true);
@@ -44,6 +44,16 @@ test('Save Project without a target assigns the overwrite destination, and Save 
         return label.textContent;
     }));
     expect(labels.filter(label => ordered.includes(label))).toEqual(ordered);
+    const settings = menuItem(page, '作品の設定');
+    const properties = menuItem(page, '作品のプロパティ');
+    await expect(properties).toHaveCount(0);
+    await settings.press('Enter');
+    await expect(settings).toHaveAttribute('aria-expanded', 'true');
+    await settings.press('Tab');
+    await expect(properties).toBeFocused();
+    await properties.press('Escape');
+    await expect(settings).toBeFocused();
+    await expect(settings).toHaveAttribute('aria-expanded', 'false');
     // A project without a file asks where to save it, and that file becomes its target.
     await menuItem(page, 'プロジェクトを保存').click();
     await saveDialog(page).getByRole('textbox', {name: '名前'}).fill('次の作品');

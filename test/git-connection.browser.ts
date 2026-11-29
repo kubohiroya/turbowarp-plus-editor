@@ -16,7 +16,7 @@ const remote = 'https://github.com/owner/project.git';
 const oauthState = 's'.repeat(43);
 const ticket = oauthState + '.' + 't'.repeat(43);
 const bearer = oauthState + '.' + 'b'.repeat(43);
-const editor = origin + prefix + 'editor.html?lang=en';
+const editor = origin + prefix + 'editor.html?lang=en&twPlusStandardLayout=1';
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
     '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav', '.wasm': 'application/wasm'};
 
@@ -148,6 +148,7 @@ test('GitHub connection settings isolate the selected provider and keep the work
         if (checkRoute) {
             await expect(menuBar.getByRole('button', {name: 'GitHub Connection Settings…', exact: true})).toHaveCount(0);
         }
+        await menuBar.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
         await menuBar.getByRole('button', {name: 'Open Folder…', exact: true}).click({timeout: 8000});
     };
     const showHistory = async (target: Page) => {

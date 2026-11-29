@@ -168,11 +168,12 @@ async function openDeviceFolder(t: TestContext, build: string, folder: string, q
     const errors: string[] = [];
     context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
     const original = await context.newPage();
-    await original.goto(`${origin}${prefix}editor.html?lang=en${query}`);
+    await original.goto(`${origin}${prefix}editor.html?lang=en&twPlusStandardLayout=1${query}`);
     await original.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()));
     const originalProject = await original.evaluate(() => window.vm.toJSON());
     const openAgain = async () => {
         await original.getByText('File', {exact: true}).click();
+        await original.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
         const popup = context.waitForEvent('page');
         await original.getByRole('button', {name: 'Open Folder…', exact: true}).click();
         const editor = await popup;

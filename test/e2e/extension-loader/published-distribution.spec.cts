@@ -14,7 +14,7 @@ for (const [provider, reference] of references) {
         await context.route(catalogURL, route => route.fulfill({
             json: {schemaVersion: 1, extensions: []}, headers: {'access-control-allow-origin': '*'}
         }));
-        await page.goto('editor.html?lang=ja');
+        await page.goto('editor.html?lang=ja&twPlusStandardLayout=1');
         await page.waitForFunction(() => Boolean(vm.runtime.getTargetForStage()));
         await openExtensionLibrary(page);
         await page.getByRole('button', {name: 'TurboWarp Plus', exact: true}).click();

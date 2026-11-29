@@ -379,13 +379,13 @@ test('the Plus File menu groups project settings and opens the extension library
     const paletteButton = page.getByRole('button', {name: '拡張機能を追加', exact: true});
     const add = page.getByRole('button', {name: '機能拡張の追加', exact: true});
     const openFile = () => page.getByText('ファイル', {exact: true}).click();
-    await start('&twPlusExtensionFileMenu=0');
+    await start('&twPlusStandardLayout=1&twPlusExtensionFileMenu=0');
     await expect(paletteButton).toBeVisible();
     await openFile();
     await expect(add).toHaveCount(0);
     await expect(page.locator('[data-file-menu-icon]')).toHaveCount(0);
 
-    await start('');
+    await start('&twPlusStandardLayout=1');
     await expect(paletteButton).toHaveCount(0);
     const palette = page.locator('[data-horizontal-block-palette]');
     const motion = page.getByRole('button', {name: '動き', exact: true});
@@ -393,8 +393,9 @@ test('the Plus File menu groups project settings and opens the extension library
     const [paletteBounds, motionBounds] = await Promise.all([palette.boundingBox(), motion.boundingBox()]);
     assert.ok(motionBounds.x - paletteBounds.x < 8);
     await openFile();
+    await page.getByRole('button', {name: '作品の設定', exact: true}).click();
     const extensions = page.getByRole('button', {name: '機能拡張…', exact: true});
-    const item = page.getByRole('listitem').filter({has: extensions});
+    const item = extensions.locator('xpath=ancestor::li[1]');
     await expect(item.locator('[data-file-menu-icon="extension"]')).toBeVisible();
     await extensions.press('Enter');
     await add.click();

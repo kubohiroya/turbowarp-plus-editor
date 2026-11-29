@@ -124,18 +124,20 @@ async function openGitPanel(page: Page, directory: string) {
 }
 
 async function openRepository(page: Page, directory: string, editorOrigin = origin) {
-    await page.goto(editorOrigin + prefix + 'editor.html?lang=en');
+    await page.goto(editorOrigin + prefix + 'editor.html?lang=en&twPlusStandardLayout=1');
     await supplyDirectory(page, directory);
     await page.getByText('File', {exact: true}).click();
+    await page.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
     await page.getByRole('button', {name: 'Open Folder…', exact: true}).click();
     return openGitPanel(page, directory);
 }
 
 async function openBrowserRepository(context: BrowserContext, directory: string) {
     const source = await context.newPage();
-    await source.goto(origin + prefix + 'editor.html?lang=en');
+    await source.goto(origin + prefix + 'editor.html?lang=en&twPlusStandardLayout=1');
     const opening = context.waitForEvent('page', {timeout: 8000});
     await source.getByText('File', {exact: true}).click();
+    await source.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
     await source.getByRole('button', {name: 'Open Folder…', exact: true}).click();
     const page = await opening;
     const choose = page.getByRole('button', {name: 'Choose a folder', exact: true});
@@ -209,6 +211,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     let {page, panel} = await openBrowserRepository(context, directory);
     assert.deepEqual(requests, []);
     await page.getByText('File', {exact: true}).click();
+    await page.getByRole('button', {name: 'Export and Publish', exact: true}).click();
     const releaseCommand = page.getByRole('button', {name: 'Releases…', exact: true});
     await expect(releaseCommand).toHaveAttribute('tabindex', '0');
     await releaseCommand.press('Enter');
@@ -513,6 +516,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     assert.equal(git(client, 'rev-parse', 'refs/pull/origin/42/head'), head);
     assert.equal(git(client, 'rev-parse', 'HEAD'), base);
     await page.getByText('File', {exact: true}).click();
+    await page.getByRole('button', {name: 'Export and Publish', exact: true}).click();
     const releaseCommand = page.getByRole('button', {name: 'Releases…', exact: true});
     await expect(releaseCommand).toHaveAttribute('tabindex', '0');
     await releaseCommand.click();
