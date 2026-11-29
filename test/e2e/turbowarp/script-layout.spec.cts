@@ -17,7 +17,7 @@ async function expectLayoutSelection(submenu, label) {
 }
 
 test('message styles and script editing survive Z/N projection without moving free scripts', async ({page}) => {
-    await page.goto('editor.html?lang=en');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1');
     await installMessageScripts(page);
     const surface = page.locator('.tw-script-view-surface');
     const workspace = page.locator('.injectionDiv').filter({has: surface});
@@ -152,7 +152,7 @@ test('the real project loader retains the wait cursor through its host continuat
 });
 
 test('code view order and rearrangement preview preserve script connections and support undo', async ({page}) => {
-    await page.goto('editor.html?lang=ja');
+    await page.goto('editor.html?lang=ja&twPlusStandardLayout=1');
     await page.waitForFunction(() => window.vm?.editingTarget && window.ScratchBlocks?.getMainWorkspace());
     const roots = [
         {id: 'upper-right', x: 420, y: 80},
@@ -275,7 +275,7 @@ test('code view order and rearrangement preview preserve script connections and 
 });
 
 test('the hovered code panel owns its controls in a split editor', async ({page}) => {
-    await page.goto('editor.html?lang=en');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1');
     const layout = page.getByRole('button', {name: 'Editor panel layout', exact: true});
     await layout.click();
     await page.getByRole('menuitem', {name: 'Split right', exact: true}).click();

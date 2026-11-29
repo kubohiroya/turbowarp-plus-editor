@@ -1,10 +1,19 @@
-import type {Page} from '@playwright/test';
+import {expect, type Page} from '@playwright/test';
+
+// The ordinary target pane and the Plus drawer expose different stage selectors.
+export const stageSelector = (page: Page) => page.getByRole('button', {name: /^(Stage|ステージ)$/})
+    .or(page.locator('[class*="stage-selector_stage-selector_"]')).filter({visible: true}).first();
 
 export default async function selectBackdrop(page: Page) {
-    const pin = page.getByRole('button', {name: 'スプライト一覧を固定表示', exact: true});
-    if (!await pin.isVisible()) {
-        await page.getByRole('button', {name: 'スプライト一覧を展開', exact: true}).hover();
+    const stage = stageSelector(page);
+    const expand = page.getByRole('button', {name: /^(Reveal sprite list|スプライト一覧を展開)$/});
+    await expect(stage.or(expand).first()).toBeVisible();
+    if (!await stage.isVisible()) {
+        await expand.hover();
+        const pin = page.getByRole('button', {name: /^(Pin sprite list|スプライト一覧を固定表示)$/});
+        await expect(pin).toBeVisible();
+        if (await pin.getAttribute('aria-pressed') === 'false') await pin.click();
     }
-    if (await pin.getAttribute('aria-pressed') === 'false') await pin.click();
-    await page.getByRole('button', {name: 'ステージ', exact: true}).click();
+    await stage.click();
+    await expect.poll(() => page.evaluate(() => (window as any).vm?.editingTarget?.isStage)).toBe(true);
 }
