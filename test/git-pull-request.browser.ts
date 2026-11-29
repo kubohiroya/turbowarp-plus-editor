@@ -324,7 +324,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     await reviewed.check();
     await clicked.locator('summary').click();
     await clicked.getByRole('checkbox', {name: 'Reviewed'}).check();
-    await panel.getByRole('button', {name: 'Commit saved changes', exact: true}).click();
+    await panel.getByRole('button', {name: 'Commit', exact: true}).click();
     await panel.getByRole('button', {name: 'Merge', exact: true}).click();
     await selected.click();
     await panel.getByRole('tab', {name: 'Files changed', exact: true}).click();

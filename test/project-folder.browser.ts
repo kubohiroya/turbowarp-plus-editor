@@ -259,7 +259,7 @@ for (const restoreEnabled of [true, false]) test(restoreEnabled ?
     await expect(historyView).toHaveAttribute('aria-expanded', 'true');
     await expect(panelCommit).toHaveAttribute('aria-pressed', 'true');
     await expect(addedScript).toBeInViewport();
-    await panel.getByRole('button', {name: 'Commit saved changes', exact: true}).click();
+    await panel.getByRole('button', {name: 'Commit', exact: true}).click();
     await pastCommit.press('Enter');
     await expect(historyView).toHaveAttribute('aria-expanded', 'true');
     await expect(addedScript).toBeInViewport();
@@ -899,7 +899,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     await expect(panel).toBeVisible();
 
     const saveTask = panel.getByRole('button', {name: 'Save files', exact: true});
-    const savedTask = panel.getByRole('button', {name: 'Commit saved changes', exact: true});
+    const savedTask = panel.getByRole('button', {name: 'Commit', exact: true});
     const unsavedPane = panel.getByRole('region', {name: 'Save files', exact: true});
     await expect(saveTask.locator('.twgit-count')).toHaveText('1');
     await saveTask.click();
@@ -921,7 +921,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     if (await savedTask.getAttribute('aria-expanded') !== 'true') await savedTask.click();
     const changed = panel.getByRole('region', {name: 'Changes by project element'});
     await expect(changed).toContainText('Cat');
-    const savedPane = panel.getByRole('region', {name: 'Commit saved changes', exact: true});
+    const savedPane = panel.getByRole('region', {name: 'Commit', exact: true});
     const commitForm = savedPane.getByRole('form', {name: 'Commit selected files'});
     await saveTask.press('Enter');
     await expect(saveTask).toBeFocused();
@@ -950,7 +950,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     await select.check();
     assert.deepEqual(await readFile(path.join(folder, '.git', 'index')), stagedBefore);
     await select.uncheck();
-    const commit = savedPane.getByRole('button', {name: 'Commit', exact: true});
+    const commit = savedPane.getByRole('button', {name: 'Run commit', exact: true});
     await expect(commit).toBeDisabled();
     await select.check();
     await savedPane.getByLabel('Commit message').fill('Record only the project edit');
@@ -1466,7 +1466,7 @@ test('saves a dirty device-file tab from Local Git without staging it', {timeout
     const panel = page.locator('.twgit-panel');
     const save = panel.getByRole('button', {name: 'Save files', exact: true});
     const savePane = panel.getByRole('region', {name: 'Save files', exact: true});
-    const saved = panel.getByRole('button', {name: 'Commit saved changes', exact: true});
+    const saved = panel.getByRole('button', {name: 'Commit', exact: true});
     await expect(save.locator('.twgit-count')).toHaveText('1');
     if (await save.getAttribute('aria-expanded') !== 'true') await save.click();
     await savePane.getByRole('button', {name: draftName, exact: true}).click();
@@ -1511,9 +1511,9 @@ test('refreshes external staging but preserves an open project review until aske
     await page.getByRole('button', {name: 'Branch: main', exact: true}).click();
     await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitem', {name: 'Open Local Git'}).click();
     const panel = page.locator('.twgit-panel');
-    const saved = panel.getByRole('button', {name: 'Commit saved changes', exact: true});
+    const saved = panel.getByRole('button', {name: 'Commit', exact: true});
     if (await saved.getAttribute('aria-expanded') !== 'true') await saved.click();
-    const pane = panel.getByRole('region', {name: 'Commit saved changes', exact: true});
+    const pane = panel.getByRole('region', {name: 'Commit', exact: true});
     await pane.getByText('List by file', {exact: true}).click();
     const staged = pane.locator('[data-git-group="staged"]').filter({hasText: projectFile});
     await expect(staged).toHaveCount(0);

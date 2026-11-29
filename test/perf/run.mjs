@@ -196,9 +196,9 @@ try {
                             await folderPage.getByRole('button', {name: 'Branch: main', exact: true}).click();
                             await folderPage.getByRole('menuitem', {name: 'Open Local Git', exact: true}).click();
                             const panel = folderPage.locator('.twgit-panel');
-                            const saved = panel.getByRole('button', {name: 'Commit saved changes', exact: true});
+                            const saved = panel.getByRole('button', {name: 'Commit', exact: true});
                             if (await saved.getAttribute('aria-expanded') !== 'true') await saved.click();
-                            const pane = panel.getByRole('region', {name: 'Commit saved changes', exact: true});
+                            const pane = panel.getByRole('region', {name: 'Commit', exact: true});
                             await pane.getByText('List by file', {exact: true}).click();
                             const file = pane.locator('[data-git-group="unstaged"]').filter({hasText: 'project.source.json'});
                             await file.waitFor();
