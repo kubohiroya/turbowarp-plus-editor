@@ -46,7 +46,7 @@
 </ol>
 </nav>
 
-<p class="guide-note">The figures show the full screen of the public editor (GitHub Pages), in English mode, and of GitHub as of November 14, 2026. Screens that need a GitHub connection were captured earlier with a simulated connection for testing, in the Japanese UI. Select an image to open it at full size.</p>
+<p class="guide-note">Most figures show the public editor (GitHub Pages) and GitHub as of November 14, 2026. Screens that need a GitHub connection were captured with a simulated connection for testing. Select an image to open it at full size.</p>
 <section id="migrate">
 
 <h2>12.1 Put your project on GitHub</h2>
@@ -231,8 +231,18 @@ git config --local user.email "you@example.com"</code></pre>
 <figcaption>A test PR whose CI succeeded, with a simulated GitHub connection. The merge status card in "Overview" shows the CI and review status, and you can merge with the button at the top right.</figcaption>
 </figure>
 <h3>Merge on GitHub</h3>
-<p>When the required checks such as "Check project" and the review are done, confirm the target branch and the latest diff, and merge with a method GitHub offers. "Squash and merge" combines the changes into one commit. After merging, you can delete the working branch you no longer need with "Delete branch" on the PR page.</p>
-<p>Locally, switch to <code>main</code> from the branch name in the menu bar, bring in the latest with <a href="#push">pull</a>, and reopen the project with "Reload Project".</p>
+<p>When the required checks such as "Check project" and the review are done, confirm the target branch and the latest diff, and merge with a method GitHub offers. "Squash and merge" combines the changes into one commit.</p>
+<h3 id="after-merge">Reopen the project after merging</h3>
+<ol>
+<li>Open the merged PR in "Merge" in Local Git, whether you merged it in the Editor or on GitHub. Use "Reload PR information from GitHub" if needed. Check the target branch and merge commit in "After merge" on the right.</li>
+<li>Stop the project and save and commit your work. Switch to the target branch from the menu bar, then <a href="#push">fetch and pull</a>. If the histories have diverged or the pull is blocked, check the reason in the Editor.</li>
+<li>Click "Reload Project" and check the branch and commit ID under "Version opened in the Editor". If the target branch has advanced since the merge, the status reads "Later version containing the merge". A subsequent pull advances "Local branch". Reload again to open that version of the project.</li>
+</ol>
+<figure>
+<a href="../images/en/current-git-after-merge.png"><img src="../images/en/current-git-after-merge.png" width="356" height="397" alt="After merge. The merge commit, local branch, and version opened in the Editor show the same commit ID." loading="lazy"></a>
+<figcaption>Example with a simulated GitHub response. The version opened with "Reload Project" matches the merge commit.</figcaption>
+</figure>
+<p>Under "Clean up branches", follow the link to the PR on GitHub. Check that the PR branch's changes were included and that no other work depends on it before using "Delete branch". Review local working branches and the <code>pr/number</code> review branch individually before cleaning them up with Git or your usual tool.</p>
 <p><a href="../git/index.en.html#pull-request-review">Review pull requests script by script</a></p>
 
 </section>
