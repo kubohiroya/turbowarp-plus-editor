@@ -10,6 +10,7 @@ export type {ProjectFolderWorkflows} from '@kubohiroya/turbowarp-plus-editor-wor
 
 type Services = Parameters<typeof createProjectFolderIntegration>[0];
 type Environment = NonNullable<ReturnType<Services['environment']>>;
+type AssetLoaders = NonNullable<Environment['assetLoaders']>;
 type GuiAction = {type: string};
 type GuiStore = {
     getState(): {scratchGui: {vm: unknown; projectChanged: boolean; projectTitle: string; vmStatus: {running: boolean}}};
@@ -26,6 +27,8 @@ type NativeWindow = Window & {ReduxStore?: GuiStore; EditorPreload?: {
 declare const __TW_PLUS_PROJECT_FOLDER_SET_FILE_HANDLE__: (handle: null) => GuiAction;
 declare const __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__: () => GuiAction;
 declare const __TW_PLUS_PROJECT_FOLDER_SET_TITLE__: (title: string) => GuiAction;
+declare const __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__: AssetLoaders['loadCostume'];
+declare const __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__: AssetLoaders['loadSound'];
 declare const __TW_PLUS_GIT_CLOUDFLARE__: Services['cloudflare'];
 declare const __TW_PLUS_CAPTURE_EDITOR_HOST__: ((host: EditorHost) => void) | undefined;
 declare const __TW_PLUS_UNPACK_PROJECT_FOLDER__: Services['unpackProject'];
@@ -79,6 +82,9 @@ const integration = createProjectFolderIntegration({
             clearFileHandle: () => store.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_FILE_HANDLE__(null)),
             setTitle: title => store.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_TITLE__(title)),
             getTitle: () => store.getState().scratchGui.projectTitle,
+            assetLoaders: typeof __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__ === 'function' &&
+                typeof __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__ === 'function' ?
+                {loadCostume: __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__, loadSound: __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__} : undefined,
             desktop: preload && {auth: preload.localGitAuth ?? preload.localGit, accounts: preload.localGitAccounts, creation: preload.localGitCreation,
                 publication: preload.localGitPublication, author: () => preload.localGitAuthor?.(), mergePlanShare: preload.mergePlanShare,
                 projectFolderRename: preload.projectFolderRename},
