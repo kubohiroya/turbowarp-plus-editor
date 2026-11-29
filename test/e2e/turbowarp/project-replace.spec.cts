@@ -28,7 +28,7 @@ test('find and replace uses workspace edits, keeps references and stages YAML fo
     const projectURL = new URL('static/project-replace.sb3', baseURL).href;
     await page.route(projectURL, route => route.fulfill({contentType: 'application/octet-stream', body: bytes}));
     const url = new URL('editor.html', baseURL);
-    url.search = new URLSearchParams({lang: 'ja', project_url: projectURL}).toString();
+    url.search = new URLSearchParams({lang: 'ja', twPlusStandardLayout: '1', project_url: projectURL}).toString();
     await page.goto(url.href);
     await approveProjectExtensions(page, [await extensionSource(bytes)], 'ja');
     await selectBackdrop(page);

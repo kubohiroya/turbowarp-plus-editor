@@ -169,7 +169,7 @@ test('横パレットの見出しとラベルを検索し、絞り込んだブ�
             _: 5, 'hide-flyout': {enabled: true, toggle: 'cathover', speed: 'none'}
         }));
     });
-    await page.goto('editor.html?lang=ja');
+    await page.goto('editor.html?lang=ja&twPlusStandardLayout=1');
     const motion = page.locator('[data-horizontal-block-palette] .scratchCategoryId-motion');
     const flyout = page.locator('.blocklyFlyout');
     const search = page.getByRole('searchbox', {name: 'ブロックを検索'});
@@ -226,7 +226,7 @@ test('既定のファイルメニュー構成で横パレットのピンと縦�
             'hide-flyout': {enabled: true, toggle: 'cathover', speed: 'none'}
         }));
     });
-    await page.goto('editor.html?lang=en&twPlusHorizontalBlockPalette=1');
+    await page.goto('editor.html?lang=en&twPlusHorizontalBlockPalette=1&twPlusStandardLayout=1');
     await expect(page.getByRole('button', {name: 'Add Extension', exact: true})).toHaveCount(0);
     const toolbox = page.locator('.blocklyToolboxDiv');
     const control = toolbox.locator('.scratchCategoryId-control');
@@ -356,7 +356,7 @@ test('既定のファイルメニュー構成で横パレットのピンと縦�
 });
 
 test('横パレットの小窓を編集領域内でリサイズし、カテゴリ別に復元する', async ({page, evidence}) => {
-    await page.goto('editor.html?lang=en');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1');
     const toolbox = page.locator('.blocklyToolboxDiv');
     const motion = toolbox.locator('.scratchCategoryId-motion');
     const looks = toolbox.locator('.scratchCategoryId-looks');
@@ -518,7 +518,7 @@ for (const horizontal of [false, true]) {
 }
 
 test('カテゴリの並べ替えを無効にしても短押しで選択できる', async ({page}) => {
-    await page.goto('editor.html?lang=en&twPlusPaletteCategoryReorder=0');
+    await page.goto('editor.html?lang=en&twPlusPaletteCategoryReorder=0&twPlusStandardLayout=1');
     const toolbox = page.locator('.blocklyToolboxDiv');
     const looks = toolbox.locator('.scratchCategoryId-looks');
     await expect(toolbox).toHaveAttribute('data-horizontal-block-palette', '');
@@ -531,7 +531,7 @@ test.describe('タッチ操作', () => {
     test.use({hasTouch: true});
 
     test('長押しでカテゴリを先頭に移動できる', async ({page}) => {
-        await page.goto('editor.html?lang=en');
+        await page.goto('editor.html?lang=en&twPlusStandardLayout=1');
         const toolbox = page.locator('.blocklyToolboxDiv');
         const motion = toolbox.locator('.scratchCategoryId-motion');
         const looks = toolbox.locator('.scratchCategoryId-looks');

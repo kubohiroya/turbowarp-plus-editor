@@ -14,8 +14,8 @@ const duration = page => modal(page).getByRole('spinbutton', {name: 'Duration (s
 const save = page => modal(page).locator('[data-block-editor-save]');
 const cancel = page => modal(page).getByRole('button', {name: 'キャンセル', exact: true});
 
-const start = async page => {
-    await page.goto('editor.html?lang=ja');
+const start = async (page, query = '') => {
+    await page.goto('editor.html?lang=ja' + query);
     await expect(page.locator('.blocklyToolboxDiv')).toBeVisible();
 };
 
@@ -43,10 +43,11 @@ const approveSample = async (page, source) => {
     await expectSampleLoaded(page);
 };
 
-const openProjectURL = (page, baseURL, bytes) => {
+const openProjectURL = (page, baseURL, bytes, flags = {}) => {
     const url = new URL('editor.html', baseURL);
     url.search = new URLSearchParams({
         lang: 'ja',
+        ...flags,
         project_url: `data:application/octet-stream;base64,${bytes.toString('base64')}`
     }).toString();
     return page.goto(url.href);
@@ -55,7 +56,7 @@ const openProjectURL = (page, baseURL, bytes) => {
 // Start with an actual SB3 containing the published editor example, not a palette drag.
 // The catalog route has its own E2E suite; this one tests extension-backed block data and
 // the Editor's standard save/reopen routes.
-const loadSample = async (page, baseURL) => {
+const loadSample = async (page, baseURL, flags = {}) => {
     const response = await page.request.get(new URL('static/extensions/block-editor.js', baseURL).href);
     expect(response.ok()).toBeTruthy();
     const code = await response.body();
@@ -68,7 +69,7 @@ const loadSample = async (page, baseURL) => {
             fields: {}, shadow: false, topLevel: true, x: 40, y: 40}}
     });
     await page.addInitScript(() => {window.showSaveFilePicker = undefined;});
-    await openProjectURL(page, baseURL, bytes);
+    await openProjectURL(page, baseURL, bytes, flags);
     await approveSample(page, source);
     await selectBackdrop(page);
     return source;
@@ -91,7 +92,8 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
     page, baseURL, browser, contextOptions, userAgent, viewport, locale, evidence
 }, testInfo) => {
     evidence.stage('sample-ui');
-    const source = await loadSample(page, baseURL);
+    // Copy-save and SB3-open commands belong to Plus layout; the default-startup case stays unflagged.
+    const source = await loadSample(page, baseURL, {twPlusStandardLayout: '1'});
     await expect(page.locator(iconSelector)).toHaveCount(1);
     await openEditor(page);
     await expectValue(page, {label: 'Opening', duration: 2});
@@ -166,7 +168,7 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
         let reloaded = await reloadedContext.newPage();
         evidence.observe(reloaded);
         if (testInfo.project.name === 'chromium-file-input') {
-            await start(reloaded);
+            await start(reloaded, '&twPlusStandardLayout=1');
             // The app uses file input for Android user agents even when the native API exists.
             expect(await reloaded.evaluate(() => navigator.userAgent)).toContain('Android');
             await reloaded.getByText('ファイル', {exact: true}).click();
@@ -178,7 +180,7 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
             reloaded = await newProjectPending;
             evidence.observe(reloaded);
         } else if (testInfo.project.name === 'chrome-macos-native') {
-            await start(reloaded);
+            await start(reloaded, '&twPlusStandardLayout=1');
             expect(await reloaded.evaluate(() => typeof window.showOpenFilePicker)).toBe('function');
             expect(await reloaded.evaluate(() => navigator.userAgent)).not.toContain('Android');
             await reloaded.bringToFront();
@@ -195,7 +197,7 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
             }),
             contentType: 'application/json'});
         } else {
-            await openProjectURL(reloaded, baseURL, bytes);
+            await openProjectURL(reloaded, baseURL, bytes, {twPlusStandardLayout: '1'});
         }
         evidence.stage('extension-security');
         await approveSample(reloaded, source);

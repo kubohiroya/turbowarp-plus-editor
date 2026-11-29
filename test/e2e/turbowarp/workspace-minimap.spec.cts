@@ -1,7 +1,7 @@
 const {test, expect} = require('./fixtures.cts');
 
 test('the sprite costume stays aligned above the minimap when its code is undocked', async ({page}) => {
-    await page.goto('editor.html?lang=en&twPlusDockview=0');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1&twPlusDockview=0');
     await page.waitForFunction(() => window.vm?.editingTarget && window.ScratchBlocks?.getMainWorkspace());
     await page.locator('[data-plus-workspace-watermark]').waitFor({state: 'attached'});
     // Scratch GUI ignores asset-only updates within 500 ms of rendering its watermark.
@@ -69,12 +69,12 @@ test('the workspace minimap follows blocks, viewport and code tab visibility', a
         return {x: screen.x, y: screen.y};
     });
     evidence.stage('explicit-opt-out');
-    await page.goto('editor.html?lang=en&twPlusWorkspaceMinimap=0');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1&twPlusWorkspaceMinimap=0');
     await expect(page.locator('.blocklyToolboxDiv')).toBeVisible();
     await expect(minimap).toHaveCount(0);
 
     evidence.stage('default-plus-layout');
-    await page.goto('editor.html?lang=en');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1');
     await expect(page.locator('.blocklyToolboxDiv[data-horizontal-block-palette]')).toBeVisible();
     await minimap.locator('..').hover({position: {x: 220, y: 150}});
     await expect(minimap).toBeVisible();
@@ -102,7 +102,7 @@ test('the workspace minimap follows blocks, viewport and code tab visibility', a
     await expect(minimap).toHaveCount(0);
 
     evidence.stage('plus-layout-without-dockview');
-    await page.goto('editor.html?lang=en&twPlusDockview=0&twPlusStageDrawer=0&twPlusHorizontalBlockPalette=1');
+    await page.goto('editor.html?lang=en&twPlusStandardLayout=1&twPlusDockview=0&twPlusStageDrawer=0&twPlusHorizontalBlockPalette=1');
     await minimap.locator('..').hover({position: {x: 220, y: 150}});
     await expect(minimap).toBeVisible();
     await expect(minimap).toHaveCSS('cursor', 'pointer');

@@ -79,7 +79,8 @@ test('the dialog offers source locations and previews a URL without changing the
 test('the removed switches turned off change nothing and nothing is fetched before a preview', async ({page, baseURL, evidence}) => {
     const bytes = await settingsProject();
     const {projectURL, requests} = await prepare(page, baseURL, bytes);
-    await open(page, baseURL, projectURL, {twPlusYamlEditor: '0', twPlusDocumentSource: '0'}, await extensionSource(bytes));
+    // Dirty-close confirmation belongs to docked editing; modal cancellation discards directly.
+    await open(page, baseURL, projectURL, {twPlusStandardLayout: '1', twPlusYamlEditor: '0', twPlusDocumentSource: '0'}, await extensionSource(bytes));
     const before = await project(page);
 
     evidence.stage('source-controls-regardless');
