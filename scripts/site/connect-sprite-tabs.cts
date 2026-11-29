@@ -16,7 +16,10 @@ module.exports = (source: string) => {
         }
         scheduleSave();
     });`;
-    const tab = 'createTabComponent: () => new SpriteTab(document),';
+    const fullscreenTabArgs = 'document, multiView ? id => panelDisplay.toggleFullscreen(id) : undefined';
+    const fullscreenTab = `createTabComponent: () => new SpriteTab(${fullscreenTabArgs}),`;
+    const tabArgs = source.includes(fullscreenTab) ? fullscreenTabArgs : 'document';
+    const tab = `createTabComponent: () => new SpriteTab(${tabArgs}),`;
     const targets = 'const originalTargets = () => vm.runtime.targets.filter(target => target.isOriginal);';
     const mountDocument = 'item.session = item.request.mount(element, () => api.close(), documentWorkspace?.notifySave);';
     const dispose = '            flushLayout();';
@@ -30,7 +33,7 @@ module.exports = (source: string) => {
     return `import {mountDockviewUnsaved} from ${JSON.stringify(unsaved)};\n` + source
         .replace(targets, `${targets}\n    const unsaved = multiView && mountDockviewUnsaved(vm, root, locale);`)
         .replace(tab, `createTabComponent: ({id}) => {
-            const tab = new SpriteTab(document);
+            const tab = new SpriteTab(${tabArgs});
             const stop = unsaved && unsaved.tab(tab.element, () => ({
                 target: views.get(id)?.target, document: documents.get(id)?.request.reference
             }));
