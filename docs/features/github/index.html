@@ -98,9 +98,9 @@
 <tr><th scope="row">ブランチ</th><td>メニューバーのブランチのボタン、またはローカルGitの「PRを作成」で作って切り替える</td><td>issueの「Create a branch」、GitHub Desktop、<code>git switch -c</code></td></tr>
 <tr><th scope="row">編集・保存</th><td>「ファイル」→「プロジェクトを保存」で作品フォルダに書く</td><td>—</td></tr>
 <tr><th scope="row">コミット</th><td>「保存のコミット」で対象を選び、メッセージを入力してコミット</td><td>GitHub Desktop、<code>git commit</code></td></tr>
-<tr><th scope="row">push・pull</th><td>GitHub接続付きのエディターで、ローカルGitの「GitHub に接続…」から認証し、「GitHub と同期」のボタンで操作</td><td>GitHub Desktop、<code>git push</code>・<code>git pull</code></td></tr>
+<tr><th scope="row">push・pull</th><td>GitHub接続付きのエディターで、ローカルGitの「GitHub に接続…」から認証し、「GitHubへ送る」のボタンで操作</td><td>GitHub Desktop、<code>git push</code>・<code>git pull</code></td></tr>
 <tr><th scope="row">プルリクエスト</th><td>「マージ」でブロック単位に比較。接続と権限に応じて、PRの作成、比較した版の実行、レビューの送信もできる</td><td>GitHubの「Pull requests」、<code>gh pr</code></td></tr>
-<tr><th scope="row">リリース</th><td>「ファイル」→「リリース…」でnpmコマンドのコピー、タグの作成、Pages向けHTMLの送信（タグとHTMLの送信には「GitHub に送ることを許可する（push）」を付けた接続が必要）</td><td>GitHubの「Releases」、<code>gh release create</code></td></tr>
+<tr><th scope="row">リリース</th><td>「ファイル」→「リリース…」でnpmコマンドのコピー、タグの作成、Pages向けHTMLの送信（タグとHTMLの送信には対象リポジトリへの書き込み権限が必要）</td><td>GitHubの「Releases」、<code>gh release create</code></td></tr>
 </tbody></table></div>
 <p>ブラウザーで作品フォルダを読み書きするには、File System Access対応のChromeやEdgeが必要です。操作ごとに必要な接続と権限は、対応表で確認できます。<a href="../git/#github-sync">操作と接続の対応表</a></p>
 <h3 id="agent">GitとGitHubの操作をコーディングエージェントに任せる</h3>
@@ -156,13 +156,13 @@
 <p>保存すると編集内容が作品フォルダに書き込まれ、コミットすると選んだファイルの変更が手元のGit履歴に加わります。GitHubに送るにはpushを使います。</p>
 <ol>
 <li>「ファイルの保存」を開きます。未保存のファイル名を選ぶと、右側で最新コミット（HEAD）との差分を確認できます。「未保存のファイルを保存」を押すと編集内容が作品フォルダに書き込まれます。</li>
-<li>横の「保存のコミット」に切り替えます。ファイル名を押すと、右側で差分を確認できます。作品のコードはスプライトやステージの「コード」を選ぶと、変更前と変更後のブロックで比較できます。</li>
-<li>「その他のファイル」や「ファイル単位の一覧」で、コミットするファイルにチェックを付けます。スプライトやステージの差分を開き、右下の「コミットに含める」で選ぶこともできます。左下のコミット欄で選択件数を確かめ、「コミットメッセージ」に変更内容（例：<code>ネコが進む歩数を変更 (#12)</code>）を入力して「コミット」を押します。</li>
-<li>画面左上の「Git 履歴」で作ったコミットを選ぶと、「PRを作成」が開き、含まれた変更を確認できます。</li>
+<li>「コミット」に切り替えます。「ステージとスプライト」や「その他のファイル」から項目を選ぶと、中央に差分が表示されます。</li>
+<li>含めるファイルにチェックを付けるか、差分の下の「コミットに含める」を押します。右の欄で件数を確認し、「コミットメッセージ」を入力して「コミットの実行」を押します。</li>
+<li>履歴のタイムラインに新しいコミットが追加されます。コミットを選ぶと、そのログと変更を確認できます。</li>
 </ol>
 <figure>
 <a href="../images/current-git-commit.png"><img src="../images/current-git-commit.png" width="1440" height="960" alt="ローカルGitの「保存のコミット」。ネコのコードの差分を開き、project.source.jsonだけを選んで、コミットメッセージを入力した状態。" loading="lazy"></a>
-<figcaption>ネコのコードの差分から「コミットに含める」で作品データを選び、左下の固定欄にコミットメッセージを入力した例。README.mdなどの変更は手元に残ります。</figcaption>
+<figcaption>旧版で作品データだけをコミット対象に選んだ例。現在のコミット欄は右側にあります。</figcaption>
 </figure>
 <h3 id="commit-author">コミットの作者を設定する</h3>
 <p>コミットの作者には、作品リポジトリの<code>user.name</code>と<code>user.email</code>が優先して使われます。DesktopがGitのグローバル作者設定をエディターに渡すビルドでは、リポジトリに作者情報がないときにその設定を使います。</p>
@@ -177,10 +177,10 @@ git config --local user.email "you@example.com"</code></pre>
 
 <h2>12.7 GitHubに送る（push）</h2>
 
-<p>GitHub接続付きのエディターでは、エディターからpush・pullできます。既定の接続方式は、リポジトリを開く前に、左ドロワーの「Git 履歴」の「Git の設定」→「接続方式…」で選びます。</p>
-<ol><li>「Git 履歴」の履歴のグラフの上、またはローカルGitの先頭行にある「GitHub に接続…」を開きます。接続先を確認し、「GitHub に送ることを許可する（push）」にチェックして「GitHub に接続」を押します。表示に従ってGitHubで認証します。</li><li>接続後に「マージ」を開き、「GitHub と同期」の「現在のブランチを送る（push）」を押します。強制pushは行いません。</li><li>GitHubの変更を取り込むときは「リモートの情報を更新（fetch）」と「手元のブランチとファイルを更新（pull）」を使います。pullはfast-forwardできる場合だけ行い、取り込んだあとは「作品を再読込」で開き直します。</li></ol>
+<p>公開Web版では、Cloudflare経由でGitHubに接続できます。接続には対象リポジトリにアクセスできるGitHubアカウントが必要です。</p>
+<ol><li>ローカルGit上端の「GitHub に接続…」を開き、リポジトリ名とリンクを確かめます。「接続」を押し、GitHubで認証します。</li><li>「GitHubへ送る」を開き、送信先、ブランチ、未送信コミットを確かめて「GitHubへ送る（push）」を押します。</li><li>GitHubの更新を確認するときは「最新情報を取得（fetch）」を使います。取り込み可能な更新があれば「変更を取り込む（pull）」を押します。作品を停止し、作業中の変更がある場合は先に保存してコミットします。取り込みで履歴を分岐させずに進められる場合に、そのまま更新できます。取り込み後に「作品を再読込」で更新された作品を開きます。</li></ol>
 <h3 id="push-without-connection">接続がない場合</h3>
-<p>公開版（GitHub Pages）のように、「Git の設定」に「接続方式…」が出ず、リポジトリを開いても「GitHub に接続…」が出ない場合は、次のいずれかでpush・pullを行います。</p>
+<p>接続項目が表示されない場合や、必要な権限を取得できない場合は、次の手順を使います。ブラウザー内の作品フォルダは、先に「ZIP で書き出す」で取り出して展開します。</p>
 <ul><li><strong>GitHub Desktop。</strong>「File」→「Add local repository」でリポジトリのフォルダを追加し、「Push origin」（新しいブランチでは「Publish branch」）で送ります。取り込むときは「Fetch origin」→「Pull origin」を使います。</li><li><strong>コマンド。</strong>新しいブランチを初めて送るときは<code>git push -u origin 12-neko-walk</code>、取り込むときは<code>git pull --ff-only</code>を実行します。</li></ul>
 <p>エディターの外で操作したあとは、リポジトリ名の横の「ローカル状態を更新」を押します。作品を開き直すときは「ファイル」→「フォルダを開く…」で同じフォルダを選びます。エディターは開き直す前に、保存していない編集がないかを確かめます。</p>
 <p><a href="../git/#github-sync">GitHubと同期する</a></p>
@@ -191,7 +191,7 @@ git config --local user.email "you@example.com"</code></pre>
 
 <h2>12.8 プルリクエストを作る</h2>
 
-<p>「GitHub に送ることを許可する（push）」を付けてGitHubに接続している場合は、ローカルGitの「PRを作成」で「反映先のブランチ」を選び、「PRに含めるコミット」にチェックを付けます。「PRのタイトル」と「PRの説明」を記入し、「PRの内容を確認」で内容を確かめてから「PRを作成」を押します。エディターは選んだコミットを反映先に適用し、PR用のブランチをGitHubに送ります。選んだコミットが別のコミットに依存していて適用できない場合は、必要なコミットも選びます。接続がない場合は「このGitHub接続ではPRを作成できません。」と表示されるので、GitHubの画面で作ります。</p>
+<p>PR作成に対応するGitHub接続で、先に作業ブランチを送信します。ローカルGitの「PRを作成」で「取り込み先ブランチ」を選び、「PRの対象コミット」で内容を確かめます。取り込み先に含まれない作業ブランチの全コミットが対象です。一覧でコミットを選ぶと、そのログと差分を確認できます。「PRのタイトル」と「PRの説明」を入力し、「PRの内容を確認」を押します。表示された送信元と取り込み先を確かめて、画面の指示に従って作成します。接続がPR作成に対応しない場合は、GitHubでPRを作成します。</p>
 <figure>
 <a href="../images/current-git-create-pr.png"><img src="../images/current-git-create-pr.png" width="1440" height="1220" alt="ローカルGitのPR作成画面。3件のコミットから2件を選び、タイトルと説明を記入している。" loading="lazy"></a>
 <figcaption>検証用リポジトリと模擬GitHub接続で、3件のコミットから2件を選んでPRを作る直前の画面。</figcaption>
@@ -225,7 +225,7 @@ git config --local user.email "you@example.com"</code></pre>
 <figcaption>同じ公開PR #219をGitHubの「Files changed」で開いたところ（ログアウト状態）。左のファイル一覧から差分へ移動でき、上部の「Checks」から検査結果へ進めます。</figcaption>
 </figure>
 <h3>エディターでマージする</h3>
-<p>「マージ」の一覧でCIの結果を確かめ、対象のPRを選びます。「GitHub に送ることを許可する（push）」を付けたGitHub接続で、必要なチェックとレビューを通過すると、「概要」のマージ状況カードの右上に緑色の「スカッシュしてマージ」が表示されます。押すと、反映先と対象のコミットを確かめるダイアログが開きます。エディターでのマージはスカッシュマージだけです。PRの差分・CI・マージ可否を読み直すには、PRタイトルの横の「GitHubからPR情報を読み直す」を押します。</p>
+<p>「マージ」の一覧でCIの結果を確かめ、対象のPRを選びます。マージに対応するGitHub接続で、必要なチェックとレビューを通過すると、「概要」のマージ状況カードの右上に緑色の「スカッシュしてマージ」が表示されます。押すと、反映先と対象のコミットを確かめるダイアログが開きます。エディターでのマージはスカッシュマージだけです。PRの差分・CI・マージ可否を読み直すには、PRタイトルの横の「GitHubからPR情報を読み直す」を押します。</p>
 <figure>
 <a href="../images/current-git-merge-ready.png"><img src="../images/current-git-merge-ready.png" width="1440" height="1220" alt="ローカルGitの「マージ」。左に作品フォルダとCIを通過したPR、右に「概要」タブとマージ状況が表示され、カードの右上に緑色のマージボタンがある。" loading="lazy"></a>
 <figcaption>模擬GitHub接続で、検証用PRのCIが成功した状態。「概要」のマージ状況カードでCIとレビューの状態を確認でき、右上のボタンからマージできます。</figcaption>
