@@ -6,6 +6,14 @@ Manifest、取得、SHA-256、認可、依存順、診断、キャッシュ、SB
 
 Loaderはnpmの完全一致版（`package.json` と `package-lock.json` の版・integrity。公開元コミットはnpmのprovenanceと `v<版>` タグでたどる）で、GUI・VM・Packagerは完全SHAで固定する。通常ビルドがLoader入りのscaffolding・runtime・ローカルPackager画面を生成し、artifact gateが依存の固定値・既定ON・資産hashを検証する。
 
+## Desktopのソースビルド記録
+
+Loader 0.18.0候補は、Desktopが渡すreceiptと4成果物をschema 2で保存・検証する。通常作品はschema 1を維持する。Editorの新しい実装は設けず、既存のauthoring hostと保存・Packagerの接続を使う。旧Loaderはschema 2を明示して停止するため、対応前のEditorで再保存して移行しない。出所・配布方式を変えて記録を落とす操作も拒否する。詳細は[Loaderの保存契約](https://github.com/kubohiroya/turbowarp-extension-loader/blob/main/docs/source-build-record.md)。
+
+依存順はLoaderのCI・公開・registry integrity照合→本固定更新のCI・統合→DesktopのEditor revision更新・製品CI。package-lockの0.18.0 integrityはローカルで検証した公開候補tarballのもの。registryに同じtarballが配信されるまでは、この固定更新を公開・統合しない。2026-11-29 JSTのローカル準備時点では公開前であり、公開・統合結果は関連Issueへ記録する。
+
+受け入れは完全版・integrity・実installの一致、Editorの型検査、既存authoring hostへの接続、Desktop製品での保存・再読込。切り戻しでは新規作成をDesktop側の`TW_PLUS_DESKTOP_GITHUB_EXTENSION_SOURCE_BUILD=0`で停止し、保存済みschema 2作品は対応Loaderで保持する。未知形式を旧readerで上書き保存しない。
+
 ## 起動と信頼境界
 
 通常起動（フラグ未指定）では既定ONとなる。`twPlusExtensionLoader=1` もON、`=0` および不正値はOFFとなる。起動後のURL変更から有効化せず、作品の設定を起動フラグとして使わない。読み取りは `config/feature-flags.ts` が担当する。従来の `twPlusExtensions` とは独立している。
