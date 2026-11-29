@@ -38,7 +38,7 @@ const tools = createProjectTools({
 export const {projectScreenState, loadedProjectTitle, restoreProjectTitle, isProjectLoading, subscribeProjectLoad,
     projectSaveName, setProjectSaveName, createFolderFromCurrentProject, projectFileActions, projectCreation,
     renderFileMenu, projectToolsOwnKeyEvent, bindProjectCatalogFolder, projectCatalog, projectFileOpened, cacheManagerProject,
-    projectFormatSource, prepareProjectSb3Save} = tools;
+    projectFormatSource, prepareProjectSb3Save, bindAssetPublication} = tools;
 export const installProjectToolsHost: typeof tools.installProjectToolsHost = (vm, settings = {}, ...args) => {
     const host = tools.installProjectToolsHost(vm, settings, ...args);
     const document = settings.document ?? globalThis.document;
