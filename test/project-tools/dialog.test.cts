@@ -6,7 +6,7 @@ const {createProjectDialogs} = require('../../site/project-tools/dialog.ts');
 const {createAuthorHistory} = require('../../site/project-tools/history.ts');
 const {createProjectDiagnostics} = require('../../site/project-tools/diagnostics.ts');
 
-test('the Editor connects package dialog styles and its shared cancellation classifier', t => {
+test('the Editor opens package dialogs in the shared frame, with its snackbar styles and shared cancellation classifier', t => {
     const dom = new JSDOM('<button id="origin">File</button>', {url: 'https://example.test/'});
     const document = dom.window.document;
     dom.window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
@@ -22,7 +22,8 @@ test('the Editor connects package dialog styles and its shared cancellation clas
     t.after(() => { dialogs.dispose(); diagnostics.dispose(); dom.window.close(); });
 
     dialogs.showProperties('en');
-    assert.equal(document.querySelector('[data-testid="project-properties"]').className, 'dialog');
+    // Workbench 0.55 draws its dialogs in the shared frame of Windows 0.3.
+    assert.ok(document.querySelector('[data-testid="project-properties"]').classList.contains('tw-plus-dialog'));
     diagnostics.begin('Extension failure');
     diagnostics.record({type: 'error', code: 'LOAD_FAILED', message: 'Extension failed'});
     assert.equal(document.querySelector('[data-testid="project-diagnostics-snackbar"]').className, 'snackbar');
@@ -30,7 +31,7 @@ test('the Editor connects package dialog styles and its shared cancellation clas
     diagnostics.begin('Project failure');
     diagnostics.record({type: 'project-error', code: 'LOAD_FAILED', message: 'Project failed'});
     const failure = document.querySelector('[data-testid="project-load-failure"]');
-    assert.equal(failure.querySelector('h1').textContent, 'The project could not be opened');
+    assert.equal(failure.querySelector('.tw-plus-dialog__title').textContent, 'The project could not be opened');
 
     diagnostics.begin('Cancelled project');
     diagnostics.record({type: 'project-error', code: 'CANCELLED', message: 'Declined'});
