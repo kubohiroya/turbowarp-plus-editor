@@ -10,12 +10,13 @@
 <body>
 <header><a href="../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
-<p class="eyebrow">Feature guide · Updated November 19, 2026 · <a href="index.html" hreflang="ja" lang="ja">日本語</a></p>
+<p class="eyebrow">Feature guide · Updated December 1, 2026 · <a href="index.html" hreflang="ja" lang="ja">日本語</a></p>
 <h1>Making projects with TurboWarp Plus</h1>
 <p class="lead">This guide covers TurboWarp Plus from start to finish across 12 topic pages: opening a project, arranging the screen, editing while searching the whole project, managing it with Git, handing it over as an SB3 or a single HTML file, and developing it on GitHub.</p>
 <p><a href="../editor.html?lang=en">Open the editor in English</a> · <a href="sb3-compatibility.en.md">SB3 compatibility with Scratch and TurboWarp, and feature list (Markdown)</a> · <a href="images/capture.json">How the screenshots were taken</a></p>
 <p>TurboWarp Plus Editor opens SB3 files saved by both Scratch 3 and standard TurboWarp. Some features built into Plus Editor require an extension that the project loads (a Scratch or TurboWarp extension), or data made for that extension.</p>
-<p class="guide-note">This guide calls the editor published on GitHub Pages "the public editor (GitHub Pages)", a web build or supported desktop build with a GitHub connection configured "an editor with a GitHub connection", and unreleased builds such as the local integration build or the desktop development build "development builds". Unless a section names the version it was checked on, command names and layouts were checked on the public editor as of November 14, 2026 (TurboWarp Plus Editor 0.2.0-rc.4). The label "In development" marks features that are not yet in the public editor and were checked on a development build, "Prototype" marks features that are available on the public editor but limited in scope, and "Requires a supported extension" marks features that need a matching extension. Screenshots show the screen at the time they were taken, with the editor running in English, except where a caption notes the Japanese UI.</p>
+<p>On first use, the public web editor opens in the Scratch layout. This guide uses the new layout. <a href="screen/index.en.html#layout">Enable it from the logo menu</a> before following the steps.</p>
+<p class="guide-note">The instructions for the File and Code menus, the workspace and Git use the public web build checked on December 1, 2026 (<a href="../build-info.json">build information</a>, revision <code>25d15f6</code>). Screenshots are dated in the <a href="images/capture.json">capture record</a>. A prototype may have a limited scope, and features marked as requiring a supported extension are available with that extension.</p>
 <h2 id="tutorial">Try it with the Ball Demo</h2>
 <p>For readers who have used Scratch a little: switching views, editing lists and copying code, shown with real screens and a sample SB3. <a href="ball-demo/index.en.html">Open the tutorial</a> · <a href="ball-demo/" hreflang="ja" lang="ja">日本語</a></p>
 <h2 id="contents">Topics</h2>
@@ -34,7 +35,7 @@
 </section>
 <section class="topic-card" id="topic-screen">
 <h3><a href="screen/index.en.html">2. Screen layout and menus</a></h3>
-<p>The menu bar and the activity bar on the left edge, the TurboWarp Plus menu, the File and Edit menus, extension buttons at the top right, layouts.</p>
+<p>The menu bar and the activity bar on the left edge, the TurboWarp Plus menu, the File, Edit and Code menus, extension buttons at the top right, layouts.</p>
 <ol>
 <li><a href="screen/index.en.html#menu-bar">The menu bar</a></li>
 <li><a href="screen/index.en.html#plus-menu">The TurboWarp Plus menu</a></li>
@@ -42,6 +43,7 @@
 <li><a href="screen/index.en.html#edit-menu">The Edit menu and shortcuts</a></li>
 <li><a href="screen/index.en.html#extension-controls">Extension buttons and the debugger at the top right</a></li>
 <li><a href="screen/index.en.html#layout">Choose between the Plus layout and the Scratch layout</a></li>
+<li><a href="screen/index.en.html#code-menu">The Code menu</a></li>
 </ol>
 </section>
 <section class="topic-card" id="topic-sprites">
@@ -92,6 +94,7 @@
 <li><a href="blocks/index.en.html#minimap">Move around long code with the minimap and zoom</a></li>
 <li><a href="blocks/index.en.html#context-menu">Work with context menus</a></li>
 <li><a href="blocks/index.en.html#arrange">Rearrange code and copy it to another sprite</a></li>
+<li><a href="blocks/index.en.html#duplicate-code">Find repeated scripts</a></li>
 </ol>
 </section>
 <section class="topic-card" id="topic-search">

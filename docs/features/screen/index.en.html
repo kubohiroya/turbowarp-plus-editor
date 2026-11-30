@@ -11,7 +11,7 @@
 <header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../index.en.html">Feature guide</a> › 2. Screen layout and menus · <a href="index.html" hreflang="ja" lang="ja">日本語</a></p>
-<p class="eyebrow">Feature guide 2/12 · Updated November 19, 2026</p>
+<p class="eyebrow">Feature guide 2/12 · Updated December 1, 2026</p>
 <h1>Screen layout and menus</h1>
 <p class="lead">In the menu bar at the very top, project operations are grouped in the "File" and "Edit" menus, and the Run view, Git, recording, debugging and extension controls are gathered on the right.</p>
 <nav class="topic-nav" aria-label="Feature guide topics">
@@ -38,6 +38,7 @@
 <li><a href="#edit-menu">2.4 The Edit menu and shortcuts</a></li>
 <li><a href="#extension-controls">2.5 Extension buttons and the debugger at the top right</a></li>
 <li><a href="#layout">2.6 Choose between the Plus layout and the Scratch layout</a></li>
+<li><a href="#code-menu">2.7 The Code menu</a></li>
 </ol>
 </nav>
 
@@ -50,16 +51,17 @@
 <table><caption>Parts of the menu bar</caption><thead><tr><th scope="col">Position</th><th scope="col">Element</th><th scope="col">What it does</th></tr></thead><tbody>
 <tr><th scope="row">Far left</th><td>TurboWarp Plus logo</td><td>Opens the <a href="#plus-menu">TurboWarp Plus menu</a></td></tr>
 <tr><th scope="row">Left</th><td>Project title field (initially "Project")</td><td>Renames the project</td></tr>
-<tr><th scope="row">Left</th><td>"File ▾" and "Edit ▾"</td><td><a href="#file-menu">Project operations</a> and <a href="#edit-menu">editing operations</a></td></tr>
+<tr><th scope="row">Left</th><td>"File", "Edit" and "Code"</td><td><a href="#file-menu">Project operations</a>, <a href="#edit-menu">editing operations</a> and <a href="#code-menu">code tools</a></td></tr>
 <tr><th scope="row">Center</th><td>"Search" field</td><td><a href="../search/index.en.html#project-search">Search and replace across the whole project</a></td></tr>
-<tr><th scope="row">Right</th><td>"Git ▾" (appears once a folder with a repository is open, and shows the current branch name, for example "main ▾")</td><td>"Open Local Git" and <a href="../git/index.en.html#local-git">switching branches</a></td></tr>
+<tr><th scope="row">Right</th><td>Current branch, such as "main ▾" (after opening a Git project folder)</td><td>"Open Local Git" and <a href="../git/index.en.html#local-git">switching branches</a></td></tr>
 <tr><th scope="row">Right</th><td>"Open run view" and "▾"</td><td><a href="../stage/index.en.html#stage-open">Open the Run view and choose where it opens</a></td></tr>
 <tr><th scope="row">Right</th><td>🎥 (Record)</td><td>Records the Run view. While recording, the state, such as a countdown or "Stop recording", appears beside it</td></tr>
 <tr><th scope="row">Right</th><td>Ladybug icon (Debugger)</td><td><a href="#extension-controls">Opens the debugger</a></td></tr>
+<tr><th scope="row">Right</th><td>Pair programming and Accounts</td><td>Open the session controls or choose an account</td></tr>
 <tr><th scope="row">Far right</th><td>Extension button area</td><td><a href="#extension-controls">Extension settings and controls</a></td></tr>
 </tbody></table></div>
-<p>Below the menu bar, at the left edge of the screen, are four switches stacked in a column (the activity bar). They choose what the left drawer shows: "Sprites", "Project folder", "Git history" or "AI agents". Above the sprite list are the "Search sprites", "Pin sprite list" and "Undock sprite list" buttons, and below it are "Stage" and the button for adding a sprite (<a href="../sprites/index.en.html">Edit sprites and the Stage</a>, <a href="../git/index.en.html">Manage projects with project folders and Git</a>).</p>
-<figure><a href="../images/en/plus-workspace-current.png"><img src="../images/en/plus-workspace-current.png" width="1440" height="1000" alt="The screen right after startup. The top row has the logo, the project title Project, File, Edit and the search field, and on the right the Git, Open run view and Record buttons. The activity bar and sprite list are at the left edge; in the middle are the Sprite1 tab, the code area and the horizontal palette, with the minimap and zoom buttons at the bottom right." loading="lazy"></a><figcaption>The screen right after startup. The minimap appears at the bottom right when the pointer is over the code area.</figcaption></figure>
+<p>The four icons below the menu bar choose what the left drawer shows: "Sprites", "Project folder", "Git history" or "AI agents". Above the sprite list are the "Search sprites", "Pin sprite list" and "Undock sprite list" buttons, and below it are "Stage" and the button for adding a sprite (<a href="../sprites/index.en.html">Edit sprites and the Stage</a>, <a href="../git/index.en.html">Manage projects with project folders and Git</a>).</p>
+<figure><a href="../images/en/editor-workspace-current.png"><img src="../images/en/editor-workspace-current.png" width="1440" height="940" alt="The Ball Demo Plus workspace with the File, Edit and Code menus, sprite list, horizontal palette, scripts and minimap." loading="lazy"></a><figcaption>Ball Demo Plus in the new layout. Move the pointer over the code to show the minimap.</figcaption></figure>
 <p>During long operations, the mouse pointer changes to a busy cursor.</p>
 
 </section>
@@ -69,8 +71,8 @@
 <h2>2.2 The TurboWarp Plus menu</h2>
 
 <p>Pressing the logo opens the "TurboWarp Plus project information" menu (the TurboWarp Plus menu in this guide). It collects TurboWarp's settings, the connection settings for AI agents, and information about this editor.</p>
-<figure class="guide-detail"><a href="../images/en/plus-menu.png"><img src="../images/en/plus-menu.png" width="720" height="420" alt="The TurboWarp Plus menu opened from the logo, listing About TurboWarp Plus Editor 0.3.5, Display settings, Runtime settings, Addons, Advanced Settings, AI agent settings…, TurboWarp Plus Editor source code, and TurboWarp licenses and credits." loading="lazy"></a><figcaption>The menu opened from the logo.</figcaption></figure>
-<ul><li><strong>About TurboWarp Plus Editor …</strong>: Opens the editor's version and build information.</li><li><strong>Display settings</strong>: Switches the theme, language and so on. Switching the language keeps the project you are editing and the extensions you have loaded.</li><li><strong>Runtime settings</strong>: Settings for how TurboWarp runs projects.</li><li><strong>Addons</strong> and <strong>Advanced Settings</strong>: Open TurboWarp's addons and advanced settings.</li><li><strong>AI agent settings…</strong>: Chooses which services (ChatGPT, Claude and others) appear in the "AI agents" menu at the left edge, and their URLs.</li><li><strong>TurboWarp Plus Editor source code</strong> and <strong>TurboWarp licenses and credits</strong>: Open the repository and the licenses of the bundled packages.</li></ul>
+<figure class="guide-detail"><a href="../images/en/plus-menu.png"><img src="../images/en/plus-menu.png" width="495" height="440" alt="The logo menu with Enable new layout checked, followed by display, runtime, add-on, advanced, AI agent and cache settings." loading="lazy"></a><figcaption>The logo menu with the new layout enabled.</figcaption></figure>
+<ul><li><strong>Enable new layout</strong> switches the workspace. See <a href="#layout">how to enable it</a>.</li><li><strong>Cache management…</strong> lists data held in the editor’s cache.</li><li><strong>About TurboWarp Plus Editor …</strong>: Opens the editor's version and build information.</li><li><strong>Display settings</strong>: Switches the theme, language and so on. Switching the language keeps the project you are editing and the extensions you have loaded.</li><li><strong>Runtime settings</strong>: Settings for how TurboWarp runs projects.</li><li><strong>Addons</strong> and <strong>Advanced Settings</strong>: Open TurboWarp's addons and advanced settings.</li><li><strong>AI agent settings…</strong>: Chooses which services (ChatGPT, Claude and others) appear in the "AI agents" menu at the left edge, and their URLs.</li><li><strong>TurboWarp Plus Editor source code</strong> and <strong>TurboWarp licenses and credits</strong>: Open the repository and the licenses of the bundled packages.</li></ul>
 <p>Items with a box-and-arrow icon at the right end open in a new tab.</p>
 
 </section>
@@ -79,23 +81,38 @@
 
 <h2>2.3 The File menu</h2>
 
-<p>Creating, opening, saving and exporting projects, as well as project settings, are in the "File" menu. Items have icons and are grouped by purpose with separators. The Local Git panel opens not from the File menu but from the branch button (for example "main ▾") that appears in the menu bar once a folder with a repository is open. Set up Git in "Git history" in the left drawer (<a href="../git/index.en.html#local-git">"Check changes and history with local Git"</a>).</p>
+<p>In the new layout, the "File" menu puts related commands in "Open from Another Location", "Export and Publish" and "Project Settings". Select or point at a submenu to open it. Use the branch button to open <a href="../git/index.en.html#local-git">Local Git</a>.</p>
 <div class="table-scroll" role="region" aria-label="File menu items" tabindex="0">
-<table><caption>File menu items (top to bottom)</caption><thead><tr><th scope="col">Item</th><th scope="col">What it does</th><th scope="col">Covered in</th></tr></thead><tbody>
-<tr><th scope="row">Create New Project…</th><td>Closes the project you are editing and starts a new one, in memory as an SB3, in a project folder in the browser or on the device, or in a new GitHub repository</td><td><a href="../open/index.en.html#start">"Start a new project or open an SB3"</a></td></tr>
-<tr><th scope="row">Open SB3 File…</th><td>Opens an .sb3 from your computer. The older .sb and .sb2 formats can also be chosen</td><td><a href="../open/index.en.html#start">"Start a new project or open an SB3"</a>, <a href="../open/index.en.html#loading">"Follow the loading progress"</a></td></tr>
-<tr><th scope="row">Open Folder…</th><td>Opens a project folder unpacked by sb3-toolchain. If the folder has <code>.git</code>, Git uses that repository. Unavailable in Safari and Firefox, which cannot choose folders</td><td><a href="../git/index.en.html#project-folder">"Open and save a project folder"</a>, <a href="../git/index.en.html#local-git">"Check changes and history with local Git"</a></td></tr>
-<tr><th scope="row">Open Folder Saved in This Browser…</th><td>Opens a project folder saved in the browser (OPFS). Works in every browser</td><td><a href="../git/index.en.html#project-folder">"Open and save a project folder"</a></td></tr>
-<tr><th scope="row">Open Remote Git Repository…</th><td>Downloads a project repository from GitHub, saves it to a folder on this device or in the browser, and opens it. Git is bound to that repository. Appears only in an editor with a GitHub connection</td><td><a href="../git/index.en.html#open-remote">"Open a remote Git repository"</a></td></tr>
-<tr><th scope="row">Releases…</th><td>Opens a dialog that combines publishing an npm package, creating a GitHub revision tag and publishing HTML to GitHub Pages</td><td><a href="../github/index.en.html#release">"Release and distribute"</a>, <a href="../save/index.en.html#packager">"Export a project as a single HTML file"</a></td></tr>
-<tr><th scope="row">Save Project</th><td>Saves the whole current project over the SB3 or project folder you opened. Without one, asks where to save and keeps saving there</td><td><a href="../save/index.en.html#save">"Choose between Save and Save a Copy"</a></td></tr>
-<tr><th scope="row">Save a Copy of the Project…</th><td>Makes a copy of the project with the name, location and storage format you choose. The project you are editing and where it is saved stay the same</td><td><a href="../save/index.en.html#save">"Choose between Save and Save a Copy"</a></td></tr>
-<tr><th scope="row">Export…</th><td>Makes files for running and distributing the project</td><td><a href="../save/index.en.html#packager">"Export a project as a single HTML file"</a></td></tr>
-<tr><th scope="row">Project Properties</th><td>Fills in the title, URI, author, save name and so on, and opens the project diagnostics</td><td><a href="../save/index.en.html#project-properties">"Record project information in the SB3"</a>, <a href="../save/index.en.html#project-uri">"Set the project URI to keep caches separate"</a>, <a href="../open/index.en.html#project-diagnostics">"Read the diagnostics when a project will not open"</a></td></tr>
-<tr><th scope="row">Project Data…</th><td>Chooses how source data and assets are stored, and adds bundled assets to the project</td><td><a href="../save/index.en.html#payload-formats">"Choose the storage format for source data and assets"</a>, <a href="../reuse/index.en.html#bundle-assets">"Add bundled assets as backdrops, costumes and sounds"</a></td></tr>
-<tr><th scope="row">Extensions…</th><td>Changes how the extensions in use are stored, and adds extensions</td><td><a href="../open/index.en.html#extensions">"Add extensions from the catalog"</a>, <a href="../save/index.en.html#storage">"Choose the storage format for extension code"</a></td></tr>
-<tr><th scope="row">Restore Points</th><td>Restores the project from a restore point that TurboWarp records periodically</td><td><a href="../save/index.en.html#restore-points">"Restore a project from a restore point"</a></td></tr>
-</tbody></table></div>
+<table><caption>File menu commands</caption><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="../open/index.en.html#start">Create New Project…</a></th><td>Start a project in memory, in a folder or in a new GitHub repository.</td></tr>
+<tr><th scope="row"><a href="../open/index.en.html#start">Projects…</a></th><td>Choose from the project list.</td></tr>
+<tr><th scope="row"><a href="../open/index.en.html#start">Open SB3 File…</a></th><td>Open a local .sb3, .sb2 or .sb file.</td></tr>
+<tr><th scope="row"><a href="../save/index.en.html#save">Save Project</a></th><td>Save the entire project.</td></tr>
+<tr><th scope="row"><a href="../save/index.en.html#save">Save a Copy of the Project…</a></th><td>Save a copy to another destination.</td></tr>
+<tr><th scope="row"><a href="../save/index.en.html#restore-points">Restore Points</a></th><td>Reopen a copy recorded by TurboWarp.</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="2">Open from Another Location</th></tr>
+<tr><th scope="row"><a href="../open/index.en.html#start">Open SB3 File URL…</a></th><td>Open an SB3 from its URL.</td></tr>
+<tr><th scope="row"><a href="../git/index.en.html#project-folder">Open Folder…</a></th><td>Open a project folder on this device.</td></tr>
+<tr><th scope="row"><a href="../git/index.en.html#project-folder">Open Folder Saved in This Browser…</a></th><td>Open a project folder from browser storage.</td></tr>
+<tr><th scope="row"><a href="../git/index.en.html#open-remote">Open Remote Git Repository…</a></th><td>Fetch a project repository from GitHub using the configured connection.</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="2">Export and Publish</th></tr>
+<tr><th scope="row"><a href="../save/index.en.html#packager">Export…</a></th><td>Make a file for running or distributing the project.</td></tr>
+<tr><th scope="row"><a href="../github/index.en.html#release">Releases…</a></th><td>Open the release tools for packages, tags or Pages.</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="2">Project Settings</th></tr>
+<tr><th scope="row"><a href="../save/index.en.html#project-properties">Project Properties</a></th><td>Edit the title, URI, author and save name. Open the project diagnostics.</td></tr>
+<tr><th scope="row"><a href="../save/index.en.html#payload-formats">Project Data…</a></th><td>Choose how source data and assets are stored or add bundled assets.</td></tr>
+<tr><th scope="row"><a href="../open/index.en.html#extensions">Extensions…</a></th><td>Manage the extensions in use or add an extension.</td></tr>
+</tbody>
+</table></div>
+<figure class="guide-detail"><a href="../images/en/file-settings-submenu.png"><img src="../images/en/file-settings-submenu.png" width="920" height="460" alt="File menu with Project Settings expanded to show Project Properties, Project Data and Extensions." loading="lazy"></a><figcaption>The "Project Settings" submenu.</figcaption></figure>
+<p>Once a project folder is open, the menu can also offer <a href="../git/index.en.html#external-changes">"Check for External Changes"</a>. A folder with Git can offer "Save and Commit…".</p>
 <p>When the left drawer shows the project folder and a file is open in a tab, "Save Active Tab" is added after "Save a Copy of the Project…" (<a href="#edit-menu">the save shortcut</a>).</p>
 
 </section>
@@ -104,8 +121,8 @@
 
 <h2>2.4 The Edit menu and shortcuts</h2>
 
-<p>The "Edit" menu lists "Restore", "Undo", "Redo", "Cut", "Copy", "Paste", "Find and Replace" and "Rearrange Code Blocks". Each item shows an icon and its keyboard shortcut.</p>
-<figure class="guide-detail"><a href="../images/en/edit-menu.png"><img src="../images/en/edit-menu.png" width="720" height="420" alt="The Edit menu, listing Restore, Undo ⌘Z, Redo ⇧⌘Z, Cut ⌘X, Copy ⌘C, Paste ⌘V, Find and Replace ⇧⌘F and Rearrange Code Blocks." loading="lazy"></a><figcaption>The Edit menu opened on macOS. Items that cannot be used right now are dimmed.</figcaption></figure>
+<p>The "Edit" menu contains "Restore", "Undo", "Redo", "Cut", "Copy", "Paste" and "Find and Replace". Use the <a href="#code-menu">"Code" menu</a> to rearrange scripts.</p>
+<figure class="guide-detail"><a href="../images/en/edit-menu.png"><img src="../images/en/edit-menu.png" width="605" height="335" alt="Edit menu with commands from Restore through Find and Replace." loading="lazy"></a><figcaption>The Edit menu on macOS. Unavailable commands are dimmed.</figcaption></figure>
 <div class="table-scroll" role="region" aria-label="Editing shortcuts" tabindex="0">
 <table><caption>Keyboard shortcuts</caption><thead><tr><th scope="col">Action</th><th scope="col">Windows and Linux</th><th scope="col">macOS</th></tr></thead><tbody>
 <tr><th scope="row">Undo</th><td>Ctrl+Z</td><td>⌘Z</td></tr>
@@ -115,11 +132,11 @@
 <tr><th scope="row">Find and replace</th><td>Ctrl+Shift+F</td><td>⇧⌘F</td></tr>
 <tr><th scope="row">Save (depending on what the left drawer shows)</th><td>Ctrl+S</td><td>⌘S</td></tr>
 </tbody></table></div>
-<ul><li>"Undo" and "Redo" work on the history of the code view you are working in.</li><li>"Cut" and "Copy" work on blocks selected in the code view. "Paste" can be chosen when there are copied blocks.</li><li>"Find and Replace" opens the <a href="../search/index.en.html#project-search">project-wide search</a> panel. It is the same panel as the search field in the top row: if the search field contains text, the cursor moves to the "Replace with" field; if it is empty, the cursor moves to the search field.</li><li>"Rearrange Code Blocks" opens a dialog that rearranges the scripts in the code view (<a href="../blocks/index.en.html#arrange">Rearrange code and copy it to another sprite</a>).</li></ul>
+<ul><li>"Undo" and "Redo" work on the history of the code view you are working in.</li><li>"Cut" and "Copy" work on blocks selected in the code view. "Paste" can be chosen when there are copied blocks.</li><li>"Find and Replace" opens the <a href="../search/index.en.html#project-search">project-wide search</a> panel. It is the same panel as the search field in the top row: if the search field contains text, the cursor moves to the "Replace with" field; if it is empty, the cursor moves to the search field.</li></ul>
 <p>When the left drawer shows the sprite list, ⌘S (Ctrl+S on Windows) saves the whole project. When it shows the project folder, it saves the file in the active tab. You can see which one it is assigned to by checking which "File" menu item shows the shortcut (<a href="../save/index.en.html#save">Choose between Save and Save a Copy</a>).</p>
 <figure>
 <a href="../images/en/current-save-active-tab.png"><img src="../images/en/current-save-active-tab.png" width="1440" height="960" alt="The project folder in the left drawer and a project.source.json tab in the middle. In the File menu, Save Active Tab shows ⌘S." loading="lazy"></a>
-<figcaption>The File menu while the left drawer shows the project folder.</figcaption>
+<figcaption>Earlier File menu showing the Save Active Tab shortcut.</figcaption>
 </figure>
 
 </section>
@@ -142,7 +159,16 @@
 <h2>2.6 Choose between the Plus layout and the Scratch layout</h2>
 
 <p>The Plus layout opens with the activity bar at the left edge and the sprite list pinned. You edit code and assets in the tabs in the middle, and use "Open run view" in the menu bar to open the Run view (Stage) in a separate window, a tab or the drawer (<a href="../stage/index.en.html">Open the Run view and run your project</a>).</p>
-<p>To work in the classic Scratch layout, reopen the editor with <code>twPlusStandardLayout=0</code> added to its URL. The Run view and sprite list sit to the right of the code area, and the button for adding extensions appears at the bottom left.</p>
+<p>On first use, the public web version opens in the Scratch layout, with the Run view and sprite list to the right and the add-extension button at the bottom left. Open the logo menu, choose "Enable new layout" and confirm with "Enable". The setting is remembered in the browser. If the File menu is still showing the Scratch commands, save pending edits and reload the page. To return to the Scratch layout, uncheck "Enable new layout".</p>
+
+<figure class="guide-detail"><a href="../images/en/layout-toggle.png"><img src="../images/en/layout-toggle.png" width="520" height="500" alt="The logo menu in the Scratch layout with Enable new layout at the top." loading="lazy"></a><figcaption>The switch is at the top of the logo menu.</figcaption></figure>
+
+</section>
+<section id="code-menu">
+
+<h2>2.7 The Code menu</h2>
+<p>Use "Code" to choose the normal, Z or N layout view, fold or unfold scripts, and <a href="../blocks/index.en.html#arrange">rearrange the blocks themselves</a>. <a href="../blocks/index.en.html#duplicate-code">"Find Duplicate Code…"</a> looks for repeated code across the project. The menu also shows the number of blocks without a hat and unused variables or lists that can be removed.</p>
+<figure class="guide-detail"><a href="../images/en/code-menu.png"><img src="../images/en/code-menu.png" width="605" height="465" alt="The Code menu showing layout, folding, cleanup, and duplicate search commands." loading="lazy"></a><figcaption>Open Code from the menu bar.</figcaption></figure>
 
 </section>
 <nav class="pager" aria-label="Previous and next pages">

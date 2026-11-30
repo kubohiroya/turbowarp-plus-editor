@@ -11,7 +11,7 @@
 <header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../index.en.html">Feature guide</a> › 6. Find, place and organize blocks · <a href="index.html" hreflang="ja" lang="ja">日本語</a></p>
-<p class="eyebrow">Feature guide 6/12 · Updated November 19, 2026</p>
+<p class="eyebrow">Feature guide 6/12 · Updated December 1, 2026</p>
 <h1>Find, place and organize blocks</h1>
 <p class="lead">Find blocks in the horizontal palette at the top of the code area and place them. Move around long code with the minimap, and tidy it up with context menus.</p>
 <nav class="topic-nav" aria-label="Feature guide topics">
@@ -41,6 +41,7 @@
 <li><a href="#minimap">6.7 Move around long code with the minimap and zoom</a></li>
 <li><a href="#context-menu">6.8 Work with context menus</a></li>
 <li><a href="#arrange">6.9 Rearrange code and copy it to another sprite</a></li>
+<li><a href="#duplicate-code">6.10 Find repeated scripts</a></li>
 </ol>
 </nav>
 
@@ -50,10 +51,10 @@
 
 <p>In the <a href="../screen/index.en.html#layout">Plus layout</a>, the categories are lined up horizontally at the top of the code area, in this order: "Motion", "Looks", "Sound", "Events", "Control", "Sensing", "Operators", "Variables", "Lists", and "My Blocks". Adding an extension adds its category as well. Variable and list blocks are split into "Variables" and "Lists".</p>
 <p>Click a category to open a flyout of its blocks below it. Drag the block you want into the code area. To close the flyout, press Esc or click outside it. Each category remembers its flyout's scroll position.</p>
-<h3 id="palette-groups">Choose which block groups to show</h3>
-<p>Open the ▼ menu at the end of the category strip and choose the block-group visibility settings to select groups for the sprite or the Stage you are editing. Use a settings shortcut to choose a set, or change the individual checkboxes, then confirm. Hiding a group does not delete placed blocks or unload an extension. Adding an extension shows its groups for the target being edited.</p>
-<p>When you add a sprite, the settings dialog may also open, depending on the extensions and existing visibility settings. Select an existing sprite as the copy source and press Copy to transfer its selection to the checkboxes. Adjust the checkboxes before confirming.</p>
-<figure class="guide-detail"><a href="../images/en/palette-groups-current.png"><img src="../images/en/palette-groups-current.png" width="576" height="446" alt="Block-group visibility settings with shortcuts, checkboxes for standard groups, Cancel and Confirm." loading="lazy"></a><figcaption>Visibility settings opened from the palette’s ▼ menu. Select groups, then confirm.</figcaption></figure>
+<h3 id="palette-groups">Customize the palette</h3>
+<p>Select ▼ at the end of the horizontal palette to open the "Block palette editor". "Standard" shows the available groups. Click ＋ to add a palette, or right-click a tab and duplicate it to start from an existing arrangement.</p>
+<p>Drag the groups you want from "Block groups" into the selected palette, or focus a group and press Enter. Arrange the groups and check the preview. "Save and close" applies the selected palette. Use "Manage extension set" to configure which extension groups are available.</p>
+<figure><a href="../images/en/block-palette-editor.png"><img src="../images/en/block-palette-editor.png" width="984" height="770" alt="The block palette editor with available groups, an editable palette tab, and a live preview." loading="lazy"></a><figcaption>Arrange the groups in a custom palette and preview it before saving.</figcaption></figure>
 <h3>Open a group or pin it open</h3>
 <p>If an extension groups its blocks, click a group icon to open a child palette containing its inner groups or categories. Press the pin at the top right to expand its contents immediately after the group in the parent palette. Press the pin on the expanded group's icon to fold it back into a child palette. Nested groups supplied by an extension can be opened in the same way.</p>
 <p>The visible groups, pin state and order are included in the <a href="../workspace/index.en.html#workspace-restore">screen state saved with the project</a>.</p>
@@ -161,12 +162,19 @@
 <p>The pointer shows a wait cursor while a panel switches or an opened project first draws its code.</p>
 <figure><a href="../images/en/zn-layout.png"><img src="../images/en/zn-layout.png" width="1440" height="1000" alt="Z layout view. Fold buttons sit along the left edge, and the minimap follows the vertical arrangement." loading="lazy"></a><figcaption>Z layout view. Fold buttons sit along the left edge, and the minimap follows the vertical arrangement.</figcaption></figure>
 <h3>Rearrange code blocks</h3>
-<p>To actually rearrange block positions, use "Rearrange Code Blocks" in the <a href="../screen/index.en.html#edit-menu">"Edit" menu</a>. For the scripts in the open code tab, choose an "Order" ("Z · by row" or "N · by column") and a "Direction" ("Vertical" or "Horizontal"), and a preview of the new arrangement appears in the dialog. Confirm with "Rearrange". The order is worked out the same way as in the views above; "Vertical" lines the scripts up in a single column and "Horizontal" in a single row, evenly spaced. A single "Undo" reverts the rearrangement. The steps are also illustrated in the <a href="../ball-demo/index.en.html#section-4-3">Ball Demo tutorial</a>.</p>
+<p>To actually rearrange block positions, use "Rearrange Code Blocks…" in the <a href="../screen/index.en.html#code-menu">"Code" menu</a>. For the scripts in the open code tab, choose an "Order" ("Z · by row" or "N · by column") and a "Direction" ("Vertical" or "Horizontal"), and a preview of the new arrangement appears in the dialog. Confirm with "Rearrange". The order is worked out the same way as in the views above; "Vertical" lines the scripts up in a single column and "Horizontal" in a single row, evenly spaced. A single "Undo" reverts the rearrangement. The steps are also illustrated in the <a href="../ball-demo/index.en.html#section-4-3">Ball Demo tutorial</a>.</p>
 <h3>Rearrange scripts by relationships</h3>
 <p>Right-click the free-layout background and choose "Rearrange scripts by relationships" to preview the current sprite or stage. Calls lead from callers to definitions, and messages from senders to receiver hats, generally from left to right. Cycles stay together and unrelated groups are separated. Comments are included when avoiding overlaps. Other sprites stay in place.</p>
 <p>Choose "Rearrange" to apply or "Cancel" to leave the project unchanged. One Undo restores the original positions. If the code or target changes during preview, choose "Recalculate". External and unresolved links are identified; computed message names are not guessed. The layout represents static relationships, not a guaranteed execution order. If calculation cannot finish safely, the original positions are kept.</p>
 <h3>Copy blocks into another sprite's code</h3>
 <p>Split the panel or <a href="../workspace/index.en.html#panel-popout">open a code panel in a separate window</a> so that the code tabs of two sprites, the source and the destination, are side by side. Drag a block from one code area and drop it in the other to copy it into that sprite. Connected blocks are copied as a whole script, and the original blocks stay where they were, still connected. In the destination, "Undo" cancels the copy. Press Esc while dragging to stop without copying.</p>
+
+</section>
+<section id="duplicate-code">
+
+<h2>6.10 Find repeated scripts</h2>
+<p>Choose "Code" → "Find Duplicate Code…". Set the match type and minimum block count, then search the whole project or the sprite you are editing. Results can appear in the dialog or in a tab. Select an occurrence to jump to its blocks. Search again after editing to refresh the results.</p>
+<figure class="guide-detail"><a href="../images/en/duplicate-code-dialog.png"><img src="../images/en/duplicate-code-dialog.png" width="600" height="388" alt="Find Duplicate Code dialog with match, minimum block count, search scope, and result location." loading="lazy"></a><figcaption>Choose the search conditions and where to show results.</figcaption></figure>
 
 </section>
 <nav class="pager" aria-label="Previous and next pages">

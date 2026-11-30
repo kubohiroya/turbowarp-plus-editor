@@ -11,7 +11,7 @@
 <header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../">機能ガイド</a> › 11. 作品フォルダとGitで管理する · <a href="index.en.html" hreflang="en" lang="en">English</a></p>
-<p class="eyebrow">機能ガイド 11/12 · 2026年11月14日更新</p>
+<p class="eyebrow">機能ガイド 11/12 · 2026年12月1日更新</p>
 <h1>作品フォルダとGitで管理する</h1>
 <p class="lead">sb3-toolchainで展開した作品フォルダを直接開いて保存し、Gitの変更・差分・履歴をエディターの中で確かめます。公開PRは接続なしで比較できます。GitHub接続付きのエディター（接続先を設定したWeb版や対応するDesktop版）では、同期や非公開PRの確認もできます。</p>
 <nav class="topic-nav" aria-label="機能ガイドの分野">
@@ -41,7 +41,7 @@
 </ol>
 </nav>
 
-<p class="guide-note">図版は2026年11月14日時点の公開版（GitHub Pages）のエディターの画面全体です。作品とリポジトリは説明用の架空のものです。画像を選ぶと原寸で開けます。</p>
+<p class="guide-note">設定と作業の流れの図版は、2026年12月1日に確認した公開Web版です。差分とレビューの例には以前の図版もあります。画像を選ぶと原寸で開けます。</p>
 <section id="sb3-toolchain">
 
 <h2>11.1 sb3-toolchainで作品と拡張を管理する</h2>
@@ -65,20 +65,17 @@
 <h3>作品フォルダを作る</h3>
 <p>新規作品やSB3を開いているときは、画面左上の「プロジェクトフォルダ」ボタンでパネルを開き、「フォルダを選んで保存…」を押して保存先のフォルダを選びます。手元のフォルダを選べないブラウザーや、ブラウザー内に置きたいときは、「名前を付けてブラウザー内に保存…」で名前を入れます。空でないフォルダを選ぶと、中身を上書きしてよいかを確かめる画面が出ます。作成が終わると、そのフォルダのファイルがパネルに表示され、以後の保存はそのフォルダに書き込みます。</p>
 <h3>作品フォルダを開く</h3>
-<p>「ファイル」→「フォルダを開く…」を選ぶと、新しいタブが開きます。そのタブの「フォルダを選ぶ」を押し、作品フォルダを選んで読み書きを許可します。元のタブはそのまま残ります。作品データとローカルの画像・音声が読み込まれます。ブラウザーに保存したフォルダは「ファイル」→「ブラウザーに保存したフォルダを開く…」で開きます。この項目はどのブラウザーにも表示されます。</p>
+<p>「ファイル」→「別の場所から開く」→「フォルダを開く…」を選ぶと、新しいタブが開きます。そのタブの「フォルダを選ぶ」を押し、作品フォルダを選んで読み書きを許可します。元のタブはそのまま残ります。作品データとローカルの画像・音声が読み込まれます。ブラウザーに保存したフォルダは「ファイル」→「別の場所から開く」→「ブラウザーに保存したフォルダを開く…」で開きます。この項目はどのブラウザーにも表示されます。</p>
 <p>SafariやFirefoxでは、「フォルダを開く…」は表示されますが選べず、「このブラウザーでは端末のフォルダを開けません。Chrome か Edge を使うか、ブラウザーに保存したフォルダを開いてください。」と理由が示されます。</p>
 <p>作品のファイル（<code>project.source.json</code>、<code>sb3-source.json</code>、<code>embedded-extensions.json</code>）は、選んだフォルダの直下にある必要があります。これらがないフォルダはプロジェクトフォルダではないため、「フォルダを開けません」という画面に「このフォルダはプロジェクトフォルダではありません。」と表示され、何も開きません。開いていた作品はそのまま残ります。ブラウザーに保存したフォルダを開くときも同じです。</p>
 <p>以前の版がブラウザーに保存したフォルダには、作品を<code>project/</code>の下に置いたものがあります。こうしたフォルダは、「ブラウザーに保存したフォルダを開く…」で開くときに、作品をフォルダの直下へ移してから開きます。Gitのリポジトリなら、この移動は次のコミットでファイル名の変更として表れます。直下に同じ名前のファイルやフォルダが既にあるときは移さず、「このフォルダはプロジェクトフォルダではありません。」と表示されます。</p>
 <p>選んだフォルダに<code>.git</code>があれば、そのリポジトリがGitに結び付き、左ドロワーの「Git 履歴」とローカルGitで使われます。<code>.git</code>のないフォルダはGitなしで開きます（<a href="#local-git">ローカルGitで変更と履歴を確かめる</a>）。</p>
-<figure>
-<a href="../images/current-open-folder.png"><img src="../images/current-open-folder.png" width="1440" height="960" alt="エディターのファイルメニューで、「フォルダを開く…」にポインターを重ねている。その下に「ブラウザーに保存したフォルダを開く…」と「Git のリモートリポジトリを開く…」がある。" loading="lazy"></a>
-<figcaption>左上の「ファイル」から作品フォルダを開きます。</figcaption>
-</figure>
+<figure class="guide-detail"><a href="../images/file-open-submenu.png"><img src="../images/file-open-submenu.png" width="880" height="425" alt="ファイルメニューの別の場所から開くに、デバイス内・ブラウザー内のフォルダとGitリモートの項目がある。" loading="lazy"></a><figcaption>「ファイル」→「別の場所から開く」から、保存場所に合う項目を選びます。</figcaption></figure>
 <h3 id="open-remote">Gitのリモートリポジトリを開く</h3>
-<p>GitHub接続付きのエディターでは、「ファイル」→「Git のリモートリポジトリを開く…」で、GitHubにある作品のリポジトリを取得して開けます。この項目は「ブラウザーに保存したフォルダを開く…」のすぐ下にあり、雲と矢印のアイコンが付いています。</p>
-<figure class="guide-detail"><a href="../images/open-remote-dialog.png"><img src="../images/open-remote-dialog.png" width="462" height="257" alt="「Git のリモートリポジトリを開く」ダイアログ。リポジトリの URL の欄、保存先として手元のフォルダ（選択中）とブラウザー内、開くのボタンが並ぶ。" loading="lazy"></a><figcaption>「ファイル」→「Git のリモートリポジトリを開く…」。URLを入れ、保存先を選んで「開く」を押します。</figcaption></figure>
+<p>GitHub接続付きのエディターでは、「ファイル」→「別の場所から開く」→「Git のリモートリポジトリを開く…」で、GitHubにある作品のリポジトリを取得して開けます。この項目は「ブラウザーに保存したフォルダを開く…」のすぐ下にあり、雲と矢印のアイコンが付いています。</p>
+<figure class="guide-detail"><a href="../images/remote-open-current.png"><img src="../images/remote-open-current.png" width="596" height="334" alt="Git のリモートリポジトリを開く画面。リポジトリのURL欄と、手元のフォルダかブラウザー内かの選択肢がある。" loading="lazy"></a><figcaption>新しいタブで開く画面にURLを入力し、作業用の写しを保存する場所を選びます。</figcaption></figure>
 <ol>
-<li>「ファイル」→「Git のリモートリポジトリを開く…」を選び、リポジトリのURL（<code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code>）を入力します。</li>
+<li>「ファイル」→「別の場所から開く」→「Git のリモートリポジトリを開く…」を選び、リポジトリのURL（<code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code>）を入力します。</li>
 <li>保存先に「手元のフォルダ」か「ブラウザー内」を選びます。SafariやFirefoxでは、「フォルダを開く…」と同じ理由で「手元のフォルダ」を選べません。</li>
 <li>エディターがGitHubに読み取りの許可で接続します。ブラウザー版では認可のウィンドウが開き、Desktopではリンクとコードが表示されます。表示に従ってGitHubで認証します。</li>
 <li>エディターが既定のブランチを履歴ごと取得し、リポジトリのルートが作品フォルダかを確かめます。作品フォルダでなければ「フォルダを開けません」と表示され、何も保存しません。空のリポジトリも開けません。</li>
@@ -92,12 +89,14 @@
 <p>埋め込み拡張や、URLで読み込むカスタム拡張を含む作品も開いて保存できます。拡張のコードは<code>extensions/</code>と<code>embedded-extensions.json</code>に書き戻します。拡張を差し替えて出どころの記録（<code>source</code>）が外れたときは、保存時に知らせます。</p>
 <h3 id="external-changes">フォルダが外で変わったとき</h3>
 <p>作品フォルダを開いている間、エディターはフォルダが外で変わっていないかを確かめ続けます。コーディングエージェントやテキストエディターがファイルを書き換えたり、Gitでブランチを切り替えたりpullしたりしてファイルが変わると、画面の右下に「外部変更あり」が出ます。</p>
+<p>「ファイル」→「外部変更を確認」で、開いているフォルダをその場で照合できます。更新時刻とサイズが同じでも内容を確認します。既存のコスチュームや音の差し替えは、対象と新しい素材を照合できれば、その素材だけを反映します。部分反映できない変更は「作品全体を再読み込み」で取り込みます。</p>
+<figure class="guide-detail"><a href="../images/git-folder-menu-current.png"><img src="../images/git-folder-menu-current.png" width="870" height="465" alt="Gitを有効にした作品フォルダのファイルメニューに、保存してコミットと外部変更を確認が出ている。" loading="lazy"></a><figcaption>作品フォルダを開いているときは「外部変更を確認」を選べます。</figcaption></figure>
 <div class="table-scroll" role="region" aria-label="外部の変更を読み込むときの動き" tabindex="0">
 <table><caption>外部の変更を読み込むときの動き</caption><thead><tr><th scope="col">エディターの状態</th><th scope="col">動き</th></tr></thead><tbody>
 <tr><th scope="row">未保存の編集がなく、作品が止まっている</th><td>書き込みが落ち着いてから、スクリプトの変更を自動で反映します。ブロックの値や位置の変更も、ブロックの追加・削除・つなぎ替えも、変わったスクリプトだけを置き換えます。</td></tr>
 <tr><th scope="row">作品の実行中</th><td>反映を待ち、作品を止めると反映します。</td></tr>
 <tr><th scope="row">未保存の編集がある</th><td>編集はそのまま残ります。「比較して選ぶ…」で未保存の編集とフォルダでの変更を並べて見比べ、「編集を残す」か「編集を破棄してフォルダから読み込む」を選びます。</td></tr>
-<tr><th scope="row">スプライト・変数・素材・拡張などが変わった</th><td>その場では置き換えられないため、自動では読み込みません。「作品全体を再読み込み」を押すと、開くときと同じ確認をしてフォルダを読み直します。</td></tr>
+<tr><th scope="row">スプライト・変数・拡張の変更や素材の追加・削除</th><td>全体の再読み込みが必要な変更は、「作品全体を再読み込み」で取り込めます。開くときと同じ確認が行われます。</td></tr>
 <tr><th scope="row">書き込みの途中</th><td>「外部の書き込みが終わるのを待っています。」と出し、少し置いて確かめ直します。</td></tr>
 </tbody></table></div>
 <p>未保存の編集があるときにフォルダが変わると、どちらかを捨てることになります。ほかの道具でブランチを切り替えたりpullしたりする前に、エディターで保存して作品を止めておきます。外で変わったフォルダに保存しようとすると、上書きは止まり、編集はエディターに残ります。</p>
@@ -140,17 +139,19 @@
 
 <h2>11.3 ローカルGitで変更と履歴を確かめる</h2>
 
-<p>「ファイル」→「フォルダを開く…」で、<code>.git</code>を持つリポジトリのルートを選びます。フォルダを開くと、Gitは自動で結び付きます。GitHub接続付きのエディターでは、「ファイル」→「Git のリモートリポジトリを開く…」でGitHubのリポジトリを開くこともできます（<a href="#open-remote">Gitのリモートリポジトリを開く</a>）。<code>.git</code>のないフォルダを開いたときは、Gitのパネルに「開いているフォルダは Git リポジトリではありません。」と表示されます。</p>
+<p>「ファイル」→「別の場所から開く」→「フォルダを開く…」で、<code>.git</code>を持つリポジトリのルートを選びます。フォルダを開くと、Gitは自動で結び付きます。GitHub接続付きのエディターでは、「ファイル」→「別の場所から開く」→「Git のリモートリポジトリを開く…」でGitHubのリポジトリを開くこともできます（<a href="#open-remote">Gitのリモートリポジトリを開く</a>）。<code>.git</code>のないフォルダを開いたときは、Gitのパネルに「開いているフォルダは Git リポジトリではありません。」と表示されます。</p>
 <p>Gitの設定は、左ドロワーの「Git 履歴」で行います。リポジトリが結び付く前は「Git の設定」が表示され、次の順に進めます。</p>
-<ol><li>「接続方式…」：GitHubに接続するときの既定の方式を選びます。GitHub接続付きのエディターだけに表示されます（<a href="#github-sync">GitHubと同期する</a>）。</li><li>「フォルダを開く…」または「ブラウザーに保存したフォルダを開く…」：ファイルメニューと同じ操作で、リポジトリのフォルダを開きます。</li></ol>
+<ol><li>「接続方式…」：GitHubに接続するときの既定の方式を選びます。GitHub接続先が設定された環境で表示されます（<a href="#github-sync">GitHubと同期する</a>）。</li><li>「フォルダを開く…」または「ブラウザーに保存したフォルダを開く…」：ファイルメニューと同じ操作で、リポジトリのフォルダを開きます。</li></ol>
 <p>リポジトリが結び付くと、メニューバー右側の「実行画面を開く」の左に、現在のブランチ名のボタン（例：「main ▾」）が表示されます。ここからブランチの切り替え、「新しいブランチ…」、「ローカル Git を開く」を選べます。リポジトリが結び付く前は、このボタンは表示されません。</p>
-<p>「ファイル」→「リリース…」の使い方は<a href="../github/#release">リリースして配る</a>で説明しています。</p>
+<p>「ファイル」→「書き出し・公開」→「リリース…」の使い方は<a href="../github/#release">リリースして配る</a>で説明しています。</p>
 <p><strong>1リポジトリに1作品</strong>です。作品のファイル（<code>project.source.json</code>、<code>sb3-source.json</code>、<code>embedded-extensions.json</code>、<code>assets/</code>、<code>extensions/</code>など）はリポジトリのルートに置きます。作品が<code>project/</code>にある以前の構成のリポジトリは、<code>project/</code>の中身をリポジトリのルートに移してから開きます（Project Folder Starterで作ったリポジトリの手順は<a href="https://github.com/kubohiroya/turbowarp-plus-project-folder-starter/blob/main/README.ja.md">そのREADME</a>で説明しています）。作品を開くと、ステージやスプライトごとに変更を確認できます。<a href="../github/#migrate">リポジトリの構成</a></p>
 <p>ローカルGitの先頭行には「リポジトリ: 名前」が表示されます。その横の「ローカル状態を更新」はGitの状態を読み直します。エディターの外でGitを操作したら、これを押します。GitHub接続付きのエディターでは、ここに「GitHub に接続…」も表示されます。エディターでブランチを切り替えたりpullしたりすると、結果の表示に「作品を再読込」が出ます。これを押すと、その版の作品を開き直します。左に「作品フォルダ」パネルを表示している間は、フォルダのアイコンが付いた「ローカル Git」タブがタブ列の左端に固定されます。</p>
-<p>その下の「ファイルの保存」「保存のコミット」「PRを作成」「マージ」で表示を切り替えます。「ファイルの保存」と「保存のコミット」には対象のファイル数が表示されます。</p>
+<p>「ローカル Git」には「ファイルの保存」「コミット」「GitHubへ送る」「PRを作成」「マージ」が順に並びます。最初の2つには対象のファイル数が表示されます。Gitのある作品フォルダを開くと、このタブが自動で追加されます。</p>
+<figure><a href="../images/git-workflow-current.png"><img src="../images/git-workflow-current.png" width="1440" height="940" alt="サンプル作品のローカルGit。ファイルの保存、コミット、GitHubへ送る、PRを作成、マージが並び、履歴に初回コミットがある。" loading="lazy"></a><figcaption>Project Folder Starterで作成したサンプル作品フォルダの「ローカル Git」。</figcaption></figure>
+<p>以下の差分の図版では「コミット」に旧名の「保存のコミット」が使われています。</p>
 <ul>
 <li><strong>ファイルの保存</strong>では、左の一覧でファイル名を選ぶと、現在のブランチの最新コミット（HEAD）と未保存の編集内容の差分が右に表示されます。作品のコードはブロックで比べられます。「未保存のファイルを保存」を押すと、編集内容を作品フォルダに書き込みます。</li>
-<li><strong>保存のコミット</strong>では、保存した内容をHEADと比べます。追加したファイルや削除したファイルも表示されます。変更のあったステージやスプライトが左の一覧の上部に並び、READMEなどは「その他のファイル」に表示されます。作品を保存すると、保存したときの画面を記録する <code>.tw-plus/workspace.json</code> もここに加わります。画面の配置まで共有するかどうかに合わせて、コミットに含めるかを選びます（<a href="../workspace/#workspace-restore">次に開くときに作業配置を復元する</a>）。コード以外の変更は「そのほかの設定」などの項目に分かれます。項目やファイル名を押すと、右に差分が出ます。作品データや素材をファイル単位で選ぶには「ファイル単位の一覧」を開きます。左下のコミット欄は一覧をスクロールしても表示されたままで、選択件数を確かめてコミットメッセージを入力できます（<a href="../github/#commit">保存からコミットまで</a>）。</li>
+<li><strong>コミット</strong>では、保存した内容をHEADと比べます。追加したファイルや削除したファイルも表示されます。変更のあったステージやスプライトが左の一覧の上部に並び、READMEなどは「その他のファイル」に表示されます。作品を保存すると、保存したときの画面を記録する <code>.tw-plus/workspace.json</code> もここに加わります。画面の配置まで共有するかどうかに合わせて、コミットに含めるかを選びます（<a href="../workspace/#workspace-restore">次に開くときに作業配置を復元する</a>）。コード以外の変更は「そのほかの設定」などの項目に分かれます。項目やファイル名を押すと、右に差分が出ます。作品データや素材をファイル単位で選ぶには「ファイル単位の一覧」を開きます。左下のコミット欄は一覧をスクロールしても表示されたままで、選択件数を確かめてコミットメッセージを入力できます（<a href="../github/#commit">保存からコミットまで</a>）。</li>
 </ul>
 <p>「PRを作成」では、「コミットの履歴」と「ローカルブランチ」を確認し、コミットを選んで変更を見られます。ブランチの切り替えと作成もここで行います。「GitHub に送ることを許可する（push）」を付けてGitHubに接続していれば、反映先を選んでPRを作れます。「マージ」では「PR一覧」から対象を選び、差分やマージの状態を確かめます。</p>
 <p>画面左上の「Git 履歴」ボタンでは、選択中のリポジトリのコミットを一覧できます。コミットを選ぶと「ローカル Git」の「PRを作成」が開き、そのコミットの変更が一覧に出ます。ステージ・スプライトやファイルを選ぶと差分を確認できます。</p>
@@ -158,11 +159,11 @@
 <p>復元機能は既定で有効です。「⋯」から「この版に戻す…」を選び、対象の作品ファイルと追加・変更・削除を確かめて「復元してコミット」を押すと、現在のブランチにローカルコミットができます。「作品を再読込」で復元した版を開けます。無効にして切り戻す場合は、起動URLに<code>twPlusGitRestoreVersion=0</code>を指定して再起動します。</p>
 <figure>
 <a href="../images/current-git-unsaved.png"><img src="../images/current-git-unsaved.png" width="1440" height="960" alt="左の作品フォルダではREADME.mdの後ろにアスタリスクがある。ローカルGitの「ファイルの保存」でREADME.mdを選び、右にHEADと未保存の編集の差分が表示されている。" loading="lazy"></a>
-<figcaption>未保存のREADME.mdを選んで、HEADとの差分を確認しているところです。「未保存のファイルを保存」を押すと<code>*</code>が消え、README.mdが「保存のコミット」の一覧に移ります。</figcaption>
+<figcaption>未保存のREADME.mdを選んで、HEADとの差分を確認しているところです。「未保存のファイルを保存」を押すと<code>*</code>が消え、README.mdが「コミット」の一覧に移ります。</figcaption>
 </figure>
 <figure>
-<a href="../images/current-git-file.png"><img src="../images/current-git-file.png" width="1440" height="960" alt="ローカルGitの「保存のコミット」。左上にネコのコードとそのほかの設定、その下にその他のファイル、左下に固定のコミット欄、右にREADME.mdの差分が表示されている。" loading="lazy"></a>
-<figcaption>「保存のコミット」でREADME.mdを選び、右に差分を開いた例。</figcaption>
+<a href="../images/current-git-file.png"><img src="../images/current-git-file.png" width="1440" height="960" alt="ローカルGitの「コミット」。左上にネコのコードとそのほかの設定、その下にその他のファイル、左下に固定のコミット欄、右にREADME.mdの差分が表示されている。" loading="lazy"></a>
+<figcaption>「コミット」でREADME.mdを選び、右に差分を開いた例。</figcaption>
 </figure>
 <figure>
 <a href="../images/current-git-history.png"><img src="../images/current-git-history.png" width="1440" height="960" alt="左のドロワーにGit履歴。ローカルGitの「PRを作成」に、コミットの履歴とローカルブランチ、右に選んだコミットの「そのほかの設定: X 座標」の変更前と変更後がある。" loading="lazy"></a>
@@ -176,11 +177,11 @@
 
 <h2>11.4 作品の変更をブロックで比べる</h2>
 
-<p>「保存のコミット」で対象のステージやスプライトの「コード」を選ぶと、作品データ（<code>project.source.json</code>）の差分をスクリプト単位で表示します。「テキスト」に切り替えると、JSONの行単位の差分を確認できます。</p>
+<p>「コミット」で対象のステージやスプライトの「コード」を選ぶと、作品データ（<code>project.source.json</code>）の差分をスクリプト単位で表示します。「テキスト」に切り替えると、JSONの行単位の差分を確認できます。</p>
 <ul><li>変更のあったスクリプトだけを比較項目にし、変更前と変更後のブロックを並べて表示します。追加・削除・入力値の変更などには注釈が付き、変更された入力欄やフィールドはオレンジの枠で示します。</li><li>「編集画面で強調」を選ぶと、つながったスクリプトの中で変更箇所を確認できます。</li><li>分割・結合したスクリプトも、両方の版に共通するブロックを手がかりに1つの項目にまとめます。</li><li>変数、リスト、コスチューム・背景、音、モニターなど、スクリプト以外の変更は別に示します。</li></ul>
 <p>黄色い縦横の帯とスクロールバーの目印で、変更箇所の位置が分かります。ポインターを帯の横位置や高さに合わせると、対応する帯が濃くなります。</p>
 <figure>
-<a href="../images/current-git-blocks.png"><img src="../images/current-git-blocks.png" width="1440" height="960" alt="「保存のコミット」の右側に、変更前と変更後のブロックが並び、変更した入力欄が枠で示されている。" loading="lazy"></a>
+<a href="../images/current-git-blocks.png"><img src="../images/current-git-blocks.png" width="1440" height="960" alt="「コミット」の右側に、変更前と変更後のブロックが並び、変更した入力欄が枠で示されている。" loading="lazy"></a>
 <figcaption>ネコの進む歩数を10から25に変更した例。比較枠にポインターを重ねると右下にミニマップとズームボタンが出ます。比較枠の下にある「変更前と変更後を連動して動かす」にチェックを入れると、変更前と変更後のスクロールとズームが連動します。</figcaption>
 </figure>
 <p>エディターに定義がない拡張ブロックは、名前とつながりが分かる代替ブロックで示します。拡張のコードを取得したり実行したりはしません。</p>
@@ -192,26 +193,23 @@
 <h2>11.5 GitHubと同期する（fetch・pull・push）</h2>
 
 <p>左ドロワーの「Git 履歴」の「Git の設定」で「接続方式…」を開き、接続に使う既定の方式を選びます。設定はブラウザーに保存され、作品やリポジトリを開く前にも変更できます。変更は次の接続から使われ、接続中のセッションはそのまま続きます。</p>
-<p>リポジトリごとの認証は、「GitHub に接続…」で行います。リポジトリが結び付くと、この項目は「Git 履歴」の履歴のグラフの上と、ローカルGitの先頭行に表示されます。接続先（選んだリポジトリのGitHub HTTPSリモート<code>origin</code>）を確認して認証し、必要に応じてpushやPRレビューの送信を許可します。接続の確認と切断もここで行います。接続すると「PRを作成」と「マージ」に「GitHub と同期」の欄が表示され、pullとpushの対象となる現在のローカルブランチと、確認できた同期状況が並びます。</p>
+<p>リポジトリごとの認証は、「GitHub に接続…」で行います。リポジトリが結び付くと、この項目は「Git 履歴」の履歴のグラフの上と、ローカルGitの先頭行に表示されます。接続先（選んだリポジトリのGitHub HTTPSリモート<code>origin</code>）を確認して認証し、必要に応じてpushやPRレビューの送信を許可します。接続の確認と切断もここで行います。「GitHubへ送る」では、現在のブランチ、取り込み可能な変更、未送信のコミットを確認できます。pushの前に送信先を確認します。</p>
 <div class="table-scroll" role="region" aria-label="操作に必要なGitHub接続" tabindex="0">
-<table><caption>操作に必要なGitHub接続</caption><thead><tr><th scope="col">操作</th><th scope="col">公開版（GitHub Pages）</th><th scope="col">GitHub接続付きのエディター</th></tr></thead><tbody>
+<table><caption>操作に必要なGitHub接続</caption><thead><tr><th scope="col">操作</th><th scope="col">対象リポジトリへの接続なし</th><th scope="col">GitHub接続あり</th></tr></thead><tbody>
 <tr><th scope="row">ローカルの差分・コミット</th><td>接続なしで操作</td><td>接続なしで操作</td></tr>
 <tr><th scope="row">fetch・pull・push</th><td>GitHub DesktopまたはGitを使う</td><td>選んだリポジトリに接続。pushは接続時に許可する</td></tr>
 <tr><th scope="row">PRの比較・実行</th><td>公開PRの差分を表示。非公開PRはGitHubで開く。動作確認にはGitHub Actionsの「Check project」が作るSB3を使える（<a href="../github/#check-project">12.8</a>）</td><td>接続したリポジトリの公開・非公開PRの差分を表示し、比較した版を手元で実行できる</td></tr>
 <tr><th scope="row">PRの作成・マージ</th><td>GitHubで操作</td><td>「GitHub に送ることを許可する（push）」を付けた接続を使う（接続先がPRの作成・マージに対応している場合）</td></tr>
 <tr><th scope="row">レビューの送信</th><td>GitHubのPR画面から送信</td><td>レビュー送信を許可し、対応するGitHub APIを有効にした接続を使う</td></tr>
 </tbody></table></div>
-<p>公開版（GitHub Pages）にはGitHubの接続先がないため、「接続方式…」と「GitHub に接続…」は表示されません。接続できない環境でも、外部のGitとGitHubの画面で同期とレビューを続けられます。<a href="../github/#push-without-connection">接続がない場合の手順</a></p>
+<p>公開Web版にはGitHub接続の入口があります。サインイン前でもローカルの差分やコミットを扱え、公開PRの比較もできます。取得や取り込みには対象リポジトリへの接続が必要です。push、PRの作成、レビュー送信には対応する接続とリポジトリの権限が必要です。<a href="../github/#push-without-connection">接続できない場合の手順</a></p>
 
-<figure>
-<a href="../images/current-git-remote.png"><img src="../images/current-git-remote.png" width="1440" height="960" alt="ローカルGitの「マージ」。左のペインに公開プルリクエストの一覧がある。" loading="lazy"></a>
-<figcaption>GitHub接続のない公開版で「マージ」を開いた直後。公開PRは左の「PR一覧」から選べます。</figcaption>
-</figure>
+<figure class="guide-detail"><a href="../images/git-setup-current.png"><img src="../images/git-setup-current.png" width="800" height="505" alt="Git履歴ドロワーのGitの設定に、接続方式と2種類のフォルダを開くボタンがある。" loading="lazy"></a><figcaption>左の「Git 履歴」で接続方式を選べます。</figcaption></figure>
 <div class="table-scroll" role="region" aria-label="更新操作の使い分け" tabindex="0">
 <table><caption>更新操作の使い分け</caption><thead><tr><th scope="col">操作</th><th scope="col">場所</th><th scope="col">更新するもの</th></tr></thead><tbody>
 <tr><th scope="row">ローカル状態を更新</th><td>リポジトリ名の横</td><td>手元のファイル、コミット、ブランチの状態を読み直します。</td></tr>
-<tr><th scope="row">リモートの情報を更新（fetch）</th><td>「GitHub と同期」の欄</td><td>GitHub上のブランチ情報とコミットを取得します。手元のブランチやファイルの内容はそのままです。</td></tr>
-<tr><th scope="row">手元のブランチとファイルを更新（pull）</th><td>「GitHub と同期」の欄</td><td>GitHubの変更を手元のブランチとファイルに反映します。必要なら「作品を再読込」で作品を開き直します。</td></tr>
+<tr><th scope="row">最新情報を取得（fetch）</th><td>「GitHubへ送る」</td><td>GitHub上のブランチ情報とコミットを取得します。手元のブランチやファイルの内容はそのままです。</td></tr>
+<tr><th scope="row">変更を取り込む（pull）</th><td>「GitHubへ送る」</td><td>GitHubの変更を手元のブランチとファイルに反映します。必要なら「作品を再読込」で作品を開き直します。</td></tr>
 <tr><th scope="row">GitHubからPR情報を読み直す</th><td>選択したPRのタイトルの横</td><td>PR一覧と選択中のPRの差分を取得し直します。接続先が対応していればCIとマージ可否も更新します。</td></tr>
 </tbody></table></div>
 <h3 id="connection-methods">接続方式を選ぶ</h3>
@@ -235,9 +233,9 @@
 
 <h3>接続したリポジトリを同期する</h3>
 <ul>
-<li><strong>fetch。</strong>「リモートの情報を更新（fetch）」で、リモートのブランチとコミットを取得します。</li>
-<li><strong>pull。</strong>作品の実行を止め、未保存の編集と作業ツリーの変更を片づけてから「手元のブランチとファイルを更新（pull）」を押します。fast-forwardできる場合に取り込み、「作品を再読込」で開き直せます。</li>
-<li><strong>push。</strong>接続時にpushを許可し、「現在のブランチを送る（push）」を押します。結果が不明なら、再送する前にfetchでリモートのブランチを確かめます。</li>
+<li><strong>fetch。</strong>「最新情報を取得（fetch）」で、リモートのブランチとコミットを取得します。</li>
+<li><strong>pull。</strong>作品の実行を止め、未保存の編集と作業ツリーの変更を片づけてから「変更を取り込む（pull）」を押します。fast-forwardできる場合に取り込み、「作品を再読込」で開き直せます。</li>
+<li><strong>push。</strong>接続時にpushを許可し、「GitHubへ送る（push）」を押します。結果が不明なら、再送する前にfetchでリモートのブランチを確かめます。</li>
 </ul>
 
 <p><a href="../github/#push">GitHubに送る手順</a></p>
@@ -248,7 +246,7 @@
 
 <h2>11.6 プルリクエストをスクリプト単位でレビューする</h2>
 
-<p>GitHubのプルリクエスト（PR）を、変更全体の概要から個々のスクリプトまで確認できます。図版は、GitHub接続のない公開版の「マージ」で公開PRを開いた例です。<a href="https://github.com/kubohiroya/turbowarp-kamishibai-app/pull/219">turbowarp-kamishibai-appのPR #219</a></p>
+<p>GitHubのプルリクエスト（PR）を、変更全体の概要から個々のスクリプトまで確認できます。図版は、当時の公開版でサインインせずに開いた「マージ」で公開PRを開いた例です。<a href="https://github.com/kubohiroya/turbowarp-kamishibai-app/pull/219">turbowarp-kamishibai-appのPR #219</a></p>
 <ol>
 <li><strong>PRを選ぶ。</strong>対象リポジトリを選んで「マージ」を開き、左の「PR一覧」から対象を選びます。一覧が長いときは「前のページ」「次のページ」で移動します。各行の状態ラベルで、マージ可能、競合あり、ドラフト、マージ済み、クローズ済みなどを確認できます。GitHub接続でCIの状態を取得できる場合は、その結果も表示されます。</li>
 <li><strong>変更概要を確認する。</strong>右側の「概要」でPRの説明とマージ状況を確認します。「コミット」には対象のコミットが並び、「チェック」ではCIの状態と、取得できる場合はチェックごとの結果を確認できます。
@@ -278,7 +276,7 @@
 <a href="../images/current-git-file-window.png"><img src="../images/current-git-file-window.png" width="1200" height="860" alt="別ウィンドウに開いたapp/project.source.jsonのブロック差分。変更前と変更後が横に並び、右下に確認済みがある。" loading="lazy"></a>
 <figcaption>変更ファイルのカード右上にある「別ウィンドウで開く」で、そのファイルの比較を広い画面に表示できます。</figcaption>
 </figure>
-<p>比較を読み終えたら、スクリプトの比較枠の右下にある緑色の「確認済み」で進み具合を記録できます。この印はブラウザーに保存され、パネルを閉じてもエディターを再読み込みしても残ります。PRが更新されると、内容が変わったスクリプトの印だけが外れます。印は作品ファイルにもGitにも書き込まれません。手元の差分に戻るには「保存のコミット」を選びます。</p>
+<p>比較を読み終えたら、スクリプトの比較枠の右下にある緑色の「確認済み」で進み具合を記録できます。この印はブラウザーに保存され、パネルを閉じてもエディターを再読み込みしても残ります。PRが更新されると、内容が変わったスクリプトの印だけが外れます。印は作品ファイルにもGitにも書き込まれません。手元の差分に戻るには「コミット」を選びます。</p>
 
 <p><strong>比較の仕組み。</strong>比較にはPRのマージベースとheadを使います。未接続時は公開APIで公開PRを比較できます。接続中は許可された非公開リポジトリのPRも一覧から選べます。PRのheadとベースのブランチをGit Smart HTTPで取得して比較します。PRの反映先を取得できない場合は、GitHub側の既定ブランチを使います。候補が複数あるときは、比較先のブランチを選べます。ブロックでの表示のしかたは<a href="#block-diff">作品の変更をブロックで比べる</a>で説明しています。</p>
 <p><strong>関連する操作。</strong>右ペインのPR番号とタイトルからGitHubのPRを開けます。PR見出しの右上にある「差分をエディタのタブで開く」アイコンを押すと、作品の差分がエディターの別タブで開きます。変更ファイルのカード右上にある「別ウィンドウで開く」を押すと、そのファイルのブロック差分を別ウィンドウで確認できます。エディターのタブや別ウィンドウで付けた「確認済み」は、ローカルGitの「変更ファイル」の表示にも反映されます。メニューバーのブランチのボタンは、手元で編集するブランチを切り替える操作です。</p>
