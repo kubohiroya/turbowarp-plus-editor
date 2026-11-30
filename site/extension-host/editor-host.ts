@@ -26,7 +26,6 @@ import {confirmLargeProject} from '@kubohiroya/turbowarp-plus-editor-workbench/p
 import {confirmedProjectArchiveOptions, extensionProjectArchiveOptions} from './config.ts';
 import {installPlusExtensionHost} from './host.ts';
 import {gateProjectSize} from './project-size-gate.ts';
-import dialogStyles from '@kubohiroya/turbowarp-plus-editor-workbench/project-dialog.css';
 import type {ExtensionHostOptions} from './host.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
 import {approveProjectPayloads} from '@kubohiroya/turbowarp-plus-editor-workbench/project-payload-approval';
@@ -74,7 +73,7 @@ export const installEditorExtensionHost = (vm, settings: EditorHostOptions = {})
     let projectURI;
     const approvePayloads = (urls, cacheable, signal) => {
         const ask = () => approveProjectPayloads(
-            settings.document || globalThis.document, settings.getLocale?.() ?? settings.locale, urls, cacheable, {className: dialogStyles.dialog, signal});
+            settings.document || globalThis.document, settings.getLocale?.() ?? settings.locale, urls, cacheable, {signal});
         return settings.waitForUser ? settings.waitForUser(ask) : ask();
     };
     // A project over the standard limits opens only after the person sees its size and agrees
@@ -83,7 +82,7 @@ export const installEditorExtensionHost = (vm, settings: EditorHostOptions = {})
     // ones unless they agree.
     const confirmSize = (project, signal) => {
         const ask = () => confirmLargeProject(settings.document || globalThis.document,
-            settings.getLocale?.() ?? settings.locale, project, {className: dialogStyles.dialog, signal});
+            settings.getLocale?.() ?? settings.locale, project, {signal});
         return settings.waitForUser ? settings.waitForUser(ask) : ask();
     };
     const base = {
