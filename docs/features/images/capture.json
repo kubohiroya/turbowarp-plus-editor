@@ -1111,6 +1111,34 @@
         "git-workflow-current.png",
         "en/git-workflow-current.png"
       ]
+    },
+    {
+      "date": "2026-11-30",
+      "source": "Local production build of this repository (npm run build:pages), served at https://kubohiroya.github.io/turbowarp-plus-editor/ through a Playwright route",
+      "siteRevision": "0567709bdcabb855280c05008d02ab826f9043c6",
+      "guiRevision": "ee8b44bfc8a40aa9afd62e459c6801216d7d01eb",
+      "editorVersion": "0.4.8",
+      "gitVersion": "0.37.1",
+      "projectFolderVersion": "0.23.1",
+      "workbenchVersion": "0.57.2",
+      "browser": "Playwright Chromium 1243, headless, Linux (IPA and Noto fonts), ja-JP and en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "deviceScaleFactor": 1,
+      "images": [
+        "current-git-blocks.png",
+        "en/current-git-blocks.png",
+        "current-git-commit.png",
+        "en/current-git-commit.png",
+        "current-git-release-workflow.png",
+        "en/current-git-release-workflow.png",
+        "readme-block-diff.png",
+        "en/readme-block-diff.png"
+      ],
+      "method": "The new layout was enabled through its stored preference, and the folder was handed to the real folder picker through a CDP Input.dispatchDragEvent drop. Fixture: ネコのさんぽ / Cat Walk made with Project Folder Starter 0.4.6 from a fictional SB3 (ネコ / Cat: when the green flag is clicked, move 10 steps, say こんにちは / Hello! for 2 seconds), then notes committed on main, branch 12-neko-walk / 12-cat-walk with one more commit, and saved but uncommitted edits: move 25 steps, a new x position, a README line, a deleted and a new text file. origin is the public kubohiroya/turbowarp-kamishibai-app; nothing was fetched or pushed. Local Git opened from its tab after opening README.md from the project folder drawer. readme-block-diff is the element screenshot of the change card at a 1720 px wide viewport, so the previews fit the blocks at the code area scale. No UI text or image pixels altered.",
+      "note": "Retaken for the Plus Editor wording in Git 0.37.1 (Highlight in Plus Editor / 編集画面で強調, …send a tag from Plus Editor / Plus Editor から送るには…). The Local Git screen now shows the Commit step, the commit timeline and the commit pane on the right, so the previews in current-git-blocks and current-git-commit fit their narrower frames. These figures were rendered on Linux, so the fonts differ from the earlier figures taken on macOS. The landing page now shows readme-block-diff for its diff detail instead of cropping current-git-blocks. current-git-after-merge was not retaken: it needs a pull request merged on GitHub and a local branch at its merge commit. The palette figures with the Editor Guide category (code-menu, edit-menu, editor-workspace-current, file-open-submenu, file-settings-submenu, git-folder-menu-current) wait for Plus Editor Guide 0.2.1."
     }
   ]
 }
