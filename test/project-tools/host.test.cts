@@ -230,7 +230,7 @@ test('normal startup removes the corner log and opens failed-load diagnostics wi
         await assert.rejects(vm.loadProject(await zip.generateAsync({type: 'uint8array'})));
         const outcome = dom.window.document.querySelector('[data-testid="project-load-failure"]');
         assert.ok(outcome);
-        assert.equal(outcome.querySelector('h1').textContent, 'The project could not be opened');
+        assert.equal(outcome.querySelector('.tw-plus-dialog__title').textContent, 'The project could not be opened');
         assert.equal(dom.window.document.querySelector('[data-testid="tw-plus-extension-status"]'), null);
         [...outcome.querySelectorAll('button')].find(button => button.textContent === 'View detailed log').click();
         const dialog = dom.window.document.querySelector('[data-testid="project-diagnostics"]');
