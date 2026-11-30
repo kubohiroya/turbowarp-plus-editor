@@ -8,7 +8,8 @@ module.exports = (source: string) => {
     const titleField = 'className={classNames(styles.titleFieldGrowable)}';
     const saveStatus = '<TWSaveStatus';
     const redux = '        projectId: state.scratchGui.projectState.projectId,';
-    if ([end, edit, restore, host, title, titleGroup, titleField, saveStatus, redux].some(slot =>
+    const afterEdit = '                        </MenuLabel>\n                        {projectSearch}';
+    if ([end, edit, restore, host, title, titleGroup, titleField, saveStatus, redux, afterEdit].some(slot =>
         source.indexOf(slot) === -1 || source.indexOf(slot) !== source.lastIndexOf(slot))) {
         throw new Error('The pinned GUI menu bar connection has changed');
     }
@@ -64,6 +65,20 @@ ${original}                                    </React.Fragment>}
         .replace('    canEditTitle: PropTypes.bool,', '    canEditTitle: PropTypes.bool,\n    projectChanged: PropTypes.bool,')
         .replace(end, `${end}
                 {host?.renderStageControls?.({vm: this.props.vm, menuLocale: this.props.intl.locale})}`)
+        .replace(afterEdit, `                        </MenuLabel>
+                        {!this.props.isPlayerOnly && host?.renderCodeMenu?.({
+                            vm: this.props.vm,
+                            locale: this.props.intl.locale,
+                            MenuLabel,
+                            MenuBarMenu,
+                            MenuSection,
+                            MenuItem,
+                            menuClassName: classNames(styles.menuBarMenu),
+                            labelClassName: styles.collapsibleLabel,
+                            caret: dropdownCaret,
+                            place: this.props.isRtl ? 'left' : 'right'
+                        })}
+                        {projectSearch}`)
         .replace(restore, '{host?.renderEditMenuRestore?.(this.restoreOptionMessage(deletedItem)) ?? this.restoreOptionMessage(deletedItem)}')
         .replace(edit, `${edit}
                                 {!this.props.isPlayerOnly && host?.renderEditMenu?.({

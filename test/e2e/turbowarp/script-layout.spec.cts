@@ -88,6 +88,9 @@ async function emptyLayoutPosition(background) {
     });
 }
 
+// The menu bar's Code menu, found by its icon: its label is also the name of the code tab.
+const codeMenu = page => page.locator('[class*="menu-bar_menu-bar-item"]').filter({has: page.locator('.tw-code-menu__icon')});
+
 for (const locale of ['ja', 'en']) {
     test(`semantic rearrangement from the free background preserves messages and supports undo (${locale})`, async ({page}) => {
         await page.goto(`editor.html?lang=${locale}`);
@@ -181,6 +184,7 @@ test('code view order and rearrangement preview preserve script connections and 
     const zOrder = ['upper-left', 'upper-right', 'lower-left', 'lower-right'];
     const nOrder = ['upper-left', 'lower-left', 'upper-right', 'lower-right'];
     const edit = page.getByText('編集', {exact: true});
+    const code = codeMenu(page);
     const surface = page.locator('.tw-script-view-surface');
     const workspace = page.locator('.injectionDiv').filter({has: surface});
     const background = workspace.locator('.blocklyMainBackground');
@@ -227,8 +231,8 @@ test('code view order and rearrangement preview preserve script connections and 
     await expect(surface).toBeHidden();
     expect(await positions()).toEqual(original);
 
-    const rearrange = page.getByRole('button', {name: 'コードブロックの再配置'});
-    await edit.click();
+    const rearrange = page.getByRole('button', {name: 'コードブロックの再配置…', exact: true});
+    await code.click();
     await expect(rearrange).toBeEnabled();
     await rearrange.click();
     const dialog = page.getByRole('dialog', {name: 'コードブロックの再配置'});
@@ -244,7 +248,7 @@ test('code view order and rearrangement preview preserve script connections and 
     await dialog.getByRole('button', {name: 'キャンセル'}).click();
     expect(await positions()).toEqual(original);
 
-    await edit.click();
+    await code.click();
     await rearrange.click();
     await dialog.getByLabel('順序').selectOption('n');
     await dialog.getByLabel('方向').selectOption('horizontal');
@@ -258,19 +262,19 @@ test('code view order and rearrangement preview preserve script connections and 
     const moved = roots.map(({id}) => previewPositions[id]);
     await expect.poll(positions).toEqual(moved);
     expect(await page.evaluate(() => window.vm.editingTarget.blocks.getBlock('upper-left').next)).toBe('child');
-    await edit.click();
+    await code.click();
     await page.getByRole('button', {name: '元に戻す', exact: true}).click();
     await expect.poll(positions).toEqual(original);
-    await edit.click();
+    await code.click();
     await page.getByRole('button', {name: '繰り返し', exact: true}).click();
     await expect.poll(positions).toEqual(moved);
 
     await page.getByRole('tab', {name: 'コスチューム', exact: true}).click();
-    await edit.click();
+    await code.click();
     await expect(rearrange).toBeDisabled();
-    await edit.click();
+    await code.click();
     await page.getByRole('tab', {name: '音', exact: true}).click();
-    await edit.click();
+    await code.click();
     await expect(rearrange).toBeDisabled();
 });
 
@@ -303,6 +307,6 @@ test('the hovered code panel owns its controls in a split editor', async ({page}
     await page.getByRole('button', {name: 'Run view opening options', exact: true}).click();
     await page.getByRole('menuitem', {name: 'Show in a tab', exact: true}).click();
     await page.getByRole('tab', {name: 'Run view', exact: true}).click();
-    await page.getByText('Edit', {exact: true}).click();
-    await expect(page.getByRole('button', {name: 'Rearrange Code Blocks'})).toBeDisabled();
+    await codeMenu(page).click();
+    await expect(page.getByRole('button', {name: 'Rearrange Code Blocks…', exact: true})).toBeDisabled();
 });
