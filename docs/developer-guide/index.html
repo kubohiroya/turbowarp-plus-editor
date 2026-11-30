@@ -1281,10 +1281,13 @@ if (controls) {
 
   <h3 id="howto-4">4. 画面部品の約束</h3>
   <div class="prose">
-    <p>追加機能が出すダイアログやパネルは、次の形に揃えます。</p>
+    <p>追加機能が出すダイアログやパネルは、次の形に揃えます。ダイアログは Scratch GUI のモーダルと同じ見た目にし、アプリ全体で1つの形にします。</p>
     <ul>
-      <li><strong>下部の操作ボタン：</strong>右端にまとめ、キャンセルを左、保存・適用などの主操作を右に置きます。共通の <code>tw-plus-dialog-actions</code> を使い、ボタンの <code>data-dialog-action</code> に <code>cancel</code>、<code>close</code>、<code>confirm</code>、<code>delete</code> のいずれかを指定します。文字のラベルを残し、キャンセルと閉じるには×、保存・確定にはチェック、削除にはごみ箱のアイコンを添えます。</li>
-      <li><strong>見出しの横の閉じるボタン：</strong>パネルやダイアログの右上に置く閉じるボタンには「閉じる」「Close」の文字を出さず、×アイコンだけにします。名前は翻訳した <code>title</code> と <code>aria-label</code> で示します。</li>
+      <li><strong>ダイアログの枠：</strong><code>turbowarp-plus-editor-windows</code> の <code>createPlusDialog</code>（React では <code>PlusDialogFrame</code>）で作ります。枠は、GUI のモーダルと同じ色の見出し帯、本文、下部の操作ボタンからなります。見出し帯は中央に見出しを置き、右端に丸い×を置きます。大きさは <code>small</code>・<code>medium</code>・<code>large</code>・<code>full</code> から選び、枠の色・角丸・余白・暗幕は各機能で書き換えません。</li>
+      <li><strong>閉じる操作：</strong>見出し帯の×に一本化します。×には「閉じる」「Close」の文字を出さず、名前は翻訳した <code>title</code> と <code>aria-label</code> で示します。Esc は×と同じに働きます。背景のクリックでは閉じません。閉じてはいけないダイアログ（読み込み中など）は <code>dismissible: false</code> にして、×を出さず Esc も無視します。</li>
+      <li><strong>下部の操作ボタン：</strong>右端にまとめ、キャンセルを左、保存・適用などの主操作を右に置きます。共通の <code>tw-plus-dialog-actions</code> を使い、ボタンの <code>data-dialog-action</code> に <code>cancel</code>、<code>confirm</code>、<code>delete</code> のいずれかを指定します。文字のラベルを残し、キャンセルには×、保存・確定にはチェック、削除にはごみ箱のアイコンを添えます。主操作は塗りつぶします。下部に×だけを置く <code>close</code> は使いません。別の画面へ移るボタンは、操作ボタンの列ではなく本文に置きます。</li>
+      <li><strong>確認：</strong><code>window.confirm</code>・<code>alert</code>・<code>prompt</code> は使わず、<code>confirmDialog</code> で同じ枠の確認を出します。</li>
+      <li><strong>パネルの閉じるボタン：</strong>ダイアログ以外のパネルでも、右上に置く閉じるボタンは×アイコンだけにし、名前は翻訳した <code>title</code> と <code>aria-label</code> で示します。</li>
       <li><strong>文字列：</strong>表示する文字列は <code>ja</code> と <code>en</code> の翻訳を持ちます（ひらがな表示が要るものは <code>ja-hira</code> も）。</li>
     </ul>
   </div>
