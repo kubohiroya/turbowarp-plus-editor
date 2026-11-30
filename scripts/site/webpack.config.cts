@@ -241,12 +241,14 @@ config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequ
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workbench$'] = workbenchEntry;
 const workbenchSource = path.dirname(workbenchEntry);
 // The layout and the project search read projects through this package. Webpack 4 does not read
-// package exports, so each subpath needs an alias, and its modules need the transpilation below.
-const projectModelSource = path.dirname(['project-messages', 'sprite-variable-edit', 'project-search',
-    'project-search-replace', 'project-search-connections'].map(entry => {
-    const specifier = `@kubohiroya/turbowarp-plus-editor-project-model/${entry}`;
-    return config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
-})[0]);
+// package exports, so each subpath needs an alias, and its modules need the transpilation below. The
+// subpaths are read from the manifest, as for the windows below, so a new one cannot be left out.
+const projectModelSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-project-model/project-search'));
+for (const entry of Object.keys(JSON.parse(fs.readFileSync(path.join(projectModelSource, '..', 'package.json'), 'utf8')).exports)
+    .filter(key => key.startsWith('./'))) {
+    const specifier = `@kubohiroya/turbowarp-plus-editor-project-model/${entry.slice(2)}`;
+    config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
+}
 // The in-page windows, split out of the layout in the same way: every export gets an alias, read from the
 // manifest beside the `dist` its entries are in, so a new one cannot be left out. Their stylesheet is global.
 const windowsSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-windows'));
