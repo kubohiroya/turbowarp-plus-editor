@@ -248,7 +248,7 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
     };
     await command('Save Project');
     const save = page.getByRole('dialog', {name: 'Save Project', exact: true});
-    await save.getByLabel('Save format').selectOption('folder');
+    await save.getByRole('radio', {name: 'Project folder on this device', exact: true}).check();
     // The repository already has files, so saving there asks first.
     page.once('dialog', dialog => void dialog.accept());
     await save.getByRole('button', {name: 'Choose Where to Save…'}).click();

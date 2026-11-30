@@ -256,8 +256,7 @@ for (const {mode, storage, engine} of cases) {
         await showSaveAs();
         const dialog = page.getByRole('dialog', {name: 'Save a Copy of the Project', exact: true});
         const button = (name: string) => dialog.getByRole('button', {name, exact: true});
-        await dialog.getByLabel('Save format').selectOption('folder');
-        await dialog.getByLabel('Use Git version control').check();
+        await dialog.getByRole('radio', {name: 'Git remote repository on GitHub (Git enabled)', exact: true}).check();
         await dialog.getByLabel('Name', {exact: true}).fill('First GitHub project');
         await dialog.getByLabel('GitHub URL (optional)').fill('https://github.com/fixture/work');
         await dialog.getByLabel('Description').fill('A demo project');

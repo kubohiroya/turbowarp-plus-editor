@@ -136,7 +136,7 @@ test('Editor confirms project folder overwrite and commits only project files', 
     await choose('occupied');
     await command('Save Project');
     const saveAs = page.getByRole('dialog', {name: 'Save Project', exact: true});
-    await saveAs.getByLabel('Save format').selectOption('folder');
+    await saveAs.getByRole('radio', {name: 'Project folder on this device', exact: true}).check();
     await expect(saveAs.getByText(warning, {exact: true})).toBeVisible();
     await clickWithConfirmation(saveAs.getByRole('button', {name: 'Choose Where to Save…'}), true);
     await expect(saveAs).toBeHidden();
