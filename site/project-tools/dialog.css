@@ -1,6 +1,5 @@
-/* The GUI's own settings items, which the workbench project menu shows under its display settings: their check and
-   caret are white assets designed for an accent-colored menu. */
-:global(.tw-info-menu__display img[class*="settings-menu_check_"]),
-:global(.tw-info-menu__display img[class*="settings-menu_expand-caret_"]) {
+/* The GUI's check mark is a white asset designed for an accent-colored menu.
+   Workbench renders the cascade arrows in the display settings flyout. */
+:global(.tw-info-menu__display img[class*="settings-menu_check_"]) {
     filter: brightness(.4) var(--filter-icon-gray, grayscale(100%));
 }
