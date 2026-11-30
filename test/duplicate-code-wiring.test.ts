@@ -15,8 +15,8 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.57.4 and the project model 0.3.0 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.57.4');
+test('Workbench 0.57.5 and the project model 0.3.0 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.57.5');
     assert.equal(pinned[projectModel], '0.3.0');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
