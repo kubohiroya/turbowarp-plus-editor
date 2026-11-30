@@ -46,6 +46,7 @@ import {attachDockedScriptLayout, getDockedScriptLayout, setDockedRelationVisibi
 import {ProjectSearch} from '@kubohiroya/turbowarp-plus-editor-workbench/project-search';
 import {attachEditMenuWorkspace, renderEditMenu as renderEditCommands,
     renderEditMenuRestore as renderRestoreLabel} from '@kubohiroya/turbowarp-plus-editor-workbench/edit-menu';
+import {renderCodeMenu as renderCodeCommands} from '@kubohiroya/turbowarp-plus-editor-workbench/code-menu';
 import {renderMenuIcon} from '../context-menu-icons/index.ts';
 import {flushPendingSurfaceEdits} from '@kubohiroya/turbowarp-plus-editor-windows/surfaces';
 import {bindProjectOpenTabActions, openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
@@ -57,8 +58,10 @@ export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
-export const renderEditMenu = props => renderEditCommands({...props,
-    getRearrangement: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon});
+export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
+// The Code menu runs its commands in the code area beside the menu bar.
+export const renderCodeMenu = props => renderCodeCommands({...props,
+    getCode: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon});
 export const renderEditMenuRestore = label => renderRestoreLabel(label, renderMenuIcon);
 export {loadedProjectTitle, restoreProjectTitle} from '../project-tools/index.ts';
 export {ProjectInfoMenu} from '../project-tools/info-menu.tsx';
