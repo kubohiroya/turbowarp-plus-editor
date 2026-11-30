@@ -19,3 +19,27 @@ test('the unsaved marker connection still accepts the preceding Workbench pin', 
     assert.ok(connected.includes('const tab = new SpriteTab(document);'));
     assert.ok(connected.includes('unsaved.tab(tab.element'));
 });
+
+test('the document connection preserves close protection and accepts the earlier unguarded slot', () => {
+    const legacyClose = '() => api.close()';
+    const protectedClose = `() => { if (canCloseDocument(componentId))
+                            api.close(); }`;
+    for (const [input, guarded] of [[source, true], [source.replace(protectedClose, legacyClose), false]]) {
+        const connected = connect(input);
+        const start = connected.indexOf('const session = item.request.mount(');
+        const end = connected.indexOf('documentWorkspace?.notifySave);', start) + 'documentWorkspace?.notifySave);'.length;
+        assert.ok(start >= 0 && end > start);
+        const mount = new Function('item', 'element', 'canCloseDocument', 'componentId', 'api', 'documentWorkspace',
+            connected.slice(start, end));
+        let close;
+        let allowed = false;
+        let calls = 0;
+        mount({request: {mount: (_element, callback) => {close = callback; return {};}}}, {},
+            id => {assert.equal(id, 'git-view'); return allowed;}, 'git-view', {close: () => calls++}, {});
+        close();
+        assert.equal(calls, guarded ? 0 : 1);
+        allowed = true;
+        close();
+        assert.equal(calls, guarded ? 1 : 2);
+    }
+});
