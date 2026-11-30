@@ -10,12 +10,13 @@ import {test} from 'node:test';
 
 const workbench = '@kubohiroya/turbowarp-plus-editor-workbench';
 const projectModel = '@kubohiroya/turbowarp-plus-editor-project-model';
+const codeViews = '@kubohiroya/turbowarp-plus-editor-code-views';
 const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.57.0 and the project model 0.3.0 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.57.0');
+test('Workbench 0.57.1 and the project model 0.3.0 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.57.1');
     assert.equal(pinned[projectModel], '0.3.0');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
@@ -37,4 +38,11 @@ test('the menu bar shows the Workbench Code menu and hands it the VM, so Find Du
     const {duplicateCodeOpener} = await import(`${workbench}/duplicate-code`);
     assert.equal(typeof duplicateCodeOpener, 'function');
     assert.match(fs.readFileSync(`node_modules/${workbench}/dist/code-menu.js`, 'utf8'), /Find Duplicate Code…/);
+});
+
+test('Code Views is pinned to the version the pinned Workbench builds and tests its Code menu with', () => {
+    // The Code menu calls the code area's methods (`unattachedBlocks`, ...). An older Code Views inside the
+    // peer range lacked them, and opening the menu crashed the editor (#971).
+    const workbenchManifest = JSON.parse(fs.readFileSync(`node_modules/${workbench}/package.json`, 'utf8'));
+    assert.equal(pinned[codeViews], workbenchManifest.devDependencies[codeViews]);
 });
