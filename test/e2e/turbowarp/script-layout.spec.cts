@@ -101,8 +101,12 @@ for (const locale of ['ja', 'en']) {
         const background = workspace.locator('.blocklyMainBackground');
         const label = locale === 'ja' ? 'スクリプトを意味に応じて再配置する' : 'Rearrange scripts by relationships';
         const open = async () => {
+            // The Code menu of the menu bar offers it; the background menu no longer does.
             await background.click({button: 'right', position: await emptyLayoutPosition(background)});
-            await page.getByRole('menuitem', {name: label, exact: true}).click();
+            await expect(page.getByRole('menuitem', {name: label, exact: true})).toHaveCount(0);
+            await page.keyboard.press('Escape');
+            await codeMenu(page).click();
+            await page.getByRole('button', {name: `${label}…`, exact: true}).click();
             const dialog = page.getByRole('dialog', {name: label, exact: true});
             await expect(dialog.locator('[data-layout-metrics]')).toHaveCount(1);
             return dialog;
@@ -207,7 +211,11 @@ test('code view order and rearrangement preview preserve script connections and 
     await expect(page.locator('.blocklyWidgetDiv .blocklyContextMenu')).toBeHidden();
 
     const normal = await openLayoutMenu(page, background, layoutLabel, backgroundPosition);
-    await expect(page.getByRole('menuitem', {name: '取り消し', exact: true})).toBeVisible();
+    // Undo is in the Edit menu; the background menu keeps pasting first and deleting last.
+    const items = page.locator('.blocklyWidgetDiv .blocklyContextMenu').getByRole('menuitem');
+    await expect(page.getByRole('menuitem', {name: '取り消し', exact: true})).toHaveCount(0);
+    await expect(items.first()).toHaveText(/^ファイルから読み込み…|^貼り付け/);
+    await expect(items.last()).toHaveText(/ブロックを削除$/);
     await normal.trigger.hover();
     await expectLayoutSelection(normal.submenu, '通常配置の見え方');
     await normal.submenu.getByRole('menuitemradio', {name: 'Z配置の見え方', exact: true}).click();
@@ -262,10 +270,10 @@ test('code view order and rearrangement preview preserve script connections and 
     const moved = roots.map(({id}) => previewPositions[id]);
     await expect.poll(positions).toEqual(moved);
     expect(await page.evaluate(() => window.vm.editingTarget.blocks.getBlock('upper-left').next)).toBe('child');
-    await code.click();
+    await edit.click();
     await page.getByRole('button', {name: '元に戻す', exact: true}).click();
     await expect.poll(positions).toEqual(original);
-    await code.click();
+    await edit.click();
     await page.getByRole('button', {name: '繰り返し', exact: true}).click();
     await expect.poll(positions).toEqual(moved);
 
