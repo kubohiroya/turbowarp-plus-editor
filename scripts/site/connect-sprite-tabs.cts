@@ -21,7 +21,10 @@ module.exports = (source: string) => {
     const tabArgs = source.includes(fullscreenTab) ? fullscreenTabArgs : 'document';
     const tab = `createTabComponent: () => new SpriteTab(${tabArgs}),`;
     const targets = 'const originalTargets = () => vm.runtime.targets.filter(target => target.isOriginal);';
-    const mountDocument = 'item.session = item.request.mount(element, () => api.close(), documentWorkspace?.notifySave);';
+    const legacyMountDocument = 'item.session = item.request.mount(element, () => api.close(), documentWorkspace?.notifySave);';
+    const protectedMountDocument = `item.session = item.request.mount(element, () => { if (canCloseDocument(componentId))
+                            api.close(); }, documentWorkspace?.notifySave);`;
+    const mountDocument = source.includes(protectedMountDocument) ? protectedMountDocument : legacyMountDocument;
     const dispose = '            flushLayout();';
     const activateOnClick = `body.addEventListener('click', event => {
                     if (active?.id === id)`;
@@ -42,7 +45,7 @@ module.exports = (source: string) => {
         },`)
         .replace(mountDocument, `const stop = unsaved && unsaved.document(element, item.request.reference);
                         try {
-                            const session = item.request.mount(element, () => api.close(), documentWorkspace?.notifySave);
+                            ${mountDocument.replace('item.session =', 'const session =')}
                             item.session = {...session, get save() { return session.save; },
                                 get fileEdit() { return session.fileEdit; }, dispose() {
                                 if (stop) stop();
