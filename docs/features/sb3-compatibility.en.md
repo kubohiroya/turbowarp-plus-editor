@@ -26,9 +26,9 @@ Section numbers match the "page.section" numbers of the [feature guide](index.en
 | [2.1 The menu bar](screen/index.en.html#menu-bar) | Yes | Yes | On the left: the logo, the project title, "File", "Edit" and the search field. On the right: "Git", "Open run view", record (🎥), "…" (debugger) and extension buttons. |
 | [2.2 The TurboWarp Plus menu](screen/index.en.html#plus-menu) | Yes | Yes | From the logo: appearance, behavior, addons, advanced settings, GitHub connection settings, AI agent settings, and editor information. |
 | [2.3 The File menu](screen/index.en.html#file-menu) | Yes | Yes | Creating and opening (SB3, project folder, repository), releases, saving and exporting, and project settings. |
-| [2.4 The Edit menu and shortcuts](screen/index.en.html#edit-menu) | Yes | Yes | Restore, Undo, Redo, Cut, Copy, Paste, Find and Replace, Rearrange Code Blocks. |
+| [2.4 The Edit menu and shortcuts](screen/index.en.html#edit-menu) | Yes | Yes | Restore, Undo, Redo, Cut, Copy, Paste, Find and Replace. |
 | [2.5 Extension buttons and the debugger at the top right](screen/index.en.html#extension-controls) | No | No | Shown when a supported extension (unsandboxed) that registers buttons is loaded. The debugger is a TurboWarp feature. |
-| [2.6 Choose between the Plus layout and the Scratch layout](screen/index.en.html#layout) | Yes | Yes | The public editor starts in the Plus layout with the sprite list pinned on the left. `twPlusStandardLayout=0` switches to the Scratch layout. |
+| [2.6 Choose between the Plus layout and the Scratch layout](screen/index.en.html#layout) | Yes | Yes | The public web editor starts in the Scratch layout on first use. Choose "Enable new layout" from the logo menu. |
 
 ## 3. [Edit sprites and the Stage](sprites/index.en.html)
 
@@ -67,14 +67,15 @@ Section numbers match the "page.section" numbers of the [feature guide](index.en
 | Guide section | Scratch 3 SB3 | TurboWarp SB3 | Conditions and scope |
 | --- | --- | --- | --- |
 | [6.1 Place blocks from the horizontal palette](blocks/index.en.html#palette) | Yes | Yes | Plus layout. Place standard blocks and blocks from extensions that loaded. Long text arguments are shown cut and edited in a dialog (the value is unchanged). |
-| [6.2 Search for blocks within a palette category](blocks/index.en.html#palette-search) | Yes | Yes | "Search blocks" in the horizontal palette filters within a category. |
+| [6.2 Search for blocks within a palette category](blocks/index.en.html#palette-search) | Yes | Yes | "Search blocks" searches across the groups shown in the horizontal palette. |
 | [6.3 Resize a category flyout](blocks/index.en.html#palette-size) | Yes | Yes | Each category flyout of the horizontal palette can be resized. |
-| [6.4 Reorder the categories](blocks/index.en.html#palette-order) | Yes | Yes | The category order resets on reload. Context menus show action icons by default. |
+| [6.4 Reorder the categories](blocks/index.en.html#palette-order) | Yes | Yes | Save the project to keep the order of the palette categories. |
 | [6.5 Open the block palette in a separate window](blocks/index.en.html#palette-popout) | Yes | Yes | Opens the palette in a separate browser window and switches between horizontal and vertical arrangement. |
 | [6.6 Delete blocks by dropping them on the palette](blocks/index.en.html#delete-preview) | Yes | Yes | Dragging a block from the code area over the palette shows a delete preview. |
 | [6.7 Move around long code with the minimap and zoom](blocks/index.en.html#minimap) | Yes | Yes | Plus layout. Navigate with the minimap and adjust the zoom. |
 | [6.8 Work with context menus](blocks/index.en.html#context-menu) | Yes | Yes | Context menus for blocks, the code area, sprites and assets show icons. "Fold" on a hat writes `tw-plus-folded="true"` into the hat's `mutation` and saves it in the SB3 (unfolding removes it). The standard TurboWarp editor does not read this attribute, so it shows the whole script unfolded. How Scratch 3 shows it has not been checked. |
-| [6.9 Rearrange code and copy it to another sprite](blocks/index.en.html#arrange) | Yes | Yes | Switch the code layout view (Z or N layout view) and use "Edit" → "Rearrange Code Blocks". Put two sprites' code tabs side by side and drag blocks to copy them. |
+| [6.9 Rearrange code and copy it to another sprite](blocks/index.en.html#arrange) | Yes | Yes | Switch the code layout view (Z or N layout view) and use "Code" → "Rearrange Code Blocks…". Put two sprites' code tabs side by side and drag blocks to copy them. |
+| [6.10 Find repeated scripts](blocks/index.en.html#duplicate-code) | Yes | Yes | Set the match type, minimum block count and search scope. |
 
 ## 7. [Search and replace across the project](search/index.en.html)
 

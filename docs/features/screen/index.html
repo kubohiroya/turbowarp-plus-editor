@@ -11,7 +11,7 @@
 <header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../">機能ガイド</a> › 2. 画面の構成とメニュー · <a href="index.en.html" hreflang="en" lang="en">English</a></p>
-<p class="eyebrow">機能ガイド 2/12 · 2026年11月19日更新</p>
+<p class="eyebrow">機能ガイド 2/12 · 2026年12月1日更新</p>
 <h1>画面の構成とメニュー</h1>
 <p class="lead">最上段のメニューバーでは、作品の操作を「ファイル」「編集」メニューに、実行画面・Git・録画・デバッグと拡張の操作を右側にまとめています。</p>
 <nav class="topic-nav" aria-label="機能ガイドの分野">
@@ -38,6 +38,7 @@
 <li><a href="#edit-menu">2.4 編集メニューとショートカット</a></li>
 <li><a href="#extension-controls">2.5 右上の拡張ボタンとデバッガー</a></li>
 <li><a href="#layout">2.6 Plus標準配置とScratch配置を使い分ける</a></li>
+<li><a href="#code-menu">2.7 コードメニュー</a></li>
 </ol>
 </nav>
 
@@ -50,16 +51,17 @@
 <table><caption>メニューバーの構成</caption><thead><tr><th scope="col">位置</th><th scope="col">要素</th><th scope="col">できること</th></tr></thead><tbody>
 <tr><th scope="row">左端</th><td>TurboWarp Plusのロゴ</td><td><a href="#plus-menu">TurboWarp Plusメニュー</a>を開く</td></tr>
 <tr><th scope="row">左</th><td>作品タイトルの入力欄（初期表示は「プロジェクト」）</td><td>作品の名前を変える</td></tr>
-<tr><th scope="row">左</th><td>「ファイル ▾」「編集 ▾」</td><td><a href="#file-menu">作品の操作</a>と<a href="#edit-menu">編集の操作</a></td></tr>
+<tr><th scope="row">左</th><td>「ファイル」「編集」「コード」</td><td><a href="#file-menu">作品の操作</a>、<a href="#edit-menu">編集の操作</a>、<a href="#code-menu">コードの整理</a></td></tr>
 <tr><th scope="row">中央</th><td>検索欄「検索」</td><td><a href="../search/#project-search">作品全体を検索・置換する</a></td></tr>
-<tr><th scope="row">右</th><td>「Git ▾」（リポジトリのあるフォルダを開くと表示され、現在のブランチ名、例：「main ▾」になる）</td><td>「ローカル Git を開く」、<a href="../git/#local-git">ブランチの切り替え</a></td></tr>
+<tr><th scope="row">右</th><td>現在のブランチ名（Gitのある作品フォルダを開いたとき。例は「main ▾」）</td><td>「ローカル Git を開く」、<a href="../git/#local-git">ブランチの切り替え</a></td></tr>
 <tr><th scope="row">右</th><td>「実行画面を開く」と「▾」</td><td><a href="../stage/#stage-open">実行画面を開く・開き方を選ぶ</a></td></tr>
 <tr><th scope="row">右</th><td>🎥（録画）</td><td>実行画面を録画する。録画中はカウントダウンや「録画を停止」などの状態が横に出る</td></tr>
 <tr><th scope="row">右</th><td>テントウムシのアイコン（デバッグ）</td><td><a href="#extension-controls">デバッガーを開く</a></td></tr>
+<tr><th scope="row">右</th><td>ペアプログラミングとアカウントのアイコン</td><td>ペア作業の操作を開く、使用するアカウントを選ぶ</td></tr>
 <tr><th scope="row">右端</th><td>拡張のボタン領域</td><td><a href="#extension-controls">拡張の設定や操作</a></td></tr>
 </tbody></table></div>
-<p>メニューバーの下、画面の左端には、縦に並ぶ4つの切り替え（アクティビティバー）があります。左ドロワーに出す内容を「スプライト一覧」「プロジェクトフォルダ」「Git 履歴」「AI エージェント」から選びます。スプライト一覧の上には「スプライトを検索」「スプライト一覧を固定表示」「アンドック」のボタンが、下には「ステージ」とスプライトを追加するボタンが並びます（<a href="../sprites/">スプライトとステージを編集する</a>、<a href="../git/">作品フォルダとGitで管理する</a>）。</p>
-<figure><a href="../images/plus-workspace-current.png"><img src="../images/plus-workspace-current.png" width="1440" height="1000" alt="起動直後の画面。最上段にロゴ、作品タイトル「プロジェクト」、ファイル、編集、検索欄、右側にGit、実行画面を開く、録画のボタン。左端にアクティビティバーとスプライト一覧、中央にスプライト1のタブとコード領域、横型パレット、右下にミニマップとズームボタン。" loading="lazy"></a><figcaption>起動直後の画面。ミニマップは、コード領域にポインターを置くと右下に表示されます。</figcaption></figure>
+<p>メニューバーの下、左上の4つのアイコンで表示を切り替えます。左ドロワーに出す内容を「スプライト一覧」「プロジェクトフォルダ」「Git 履歴」「AI エージェント」から選びます。スプライト一覧の上には「スプライトを検索」「スプライト一覧を固定表示」「アンドック」のボタンが、下には「ステージ」とスプライトを追加するボタンが並びます（<a href="../sprites/">スプライトとステージを編集する</a>、<a href="../git/">作品フォルダとGitで管理する</a>）。</p>
+<figure><a href="../images/editor-workspace-current.png"><img src="../images/editor-workspace-current.png" width="1440" height="940" alt="Ball Demo Plusの編集画面。ファイル・編集・コードのメニュー、スプライト一覧、横型パレット、スクリプトとミニマップが見える。" loading="lazy"></a><figcaption>新レイアウトで開いたBall Demo Plus。コード領域にポインターを置くとミニマップが出ます。</figcaption></figure>
 <p>時間のかかる操作の間は、マウスポインターが待機中の表示に変わります。</p>
 
 </section>
@@ -69,8 +71,8 @@
 <h2>2.2 TurboWarp Plusメニュー</h2>
 
 <p>ロゴを押すと「TurboWarp Plus プロジェクト情報」メニュー（以下、TurboWarp Plusメニュー）が開きます。TurboWarpの各種設定、AIエージェントの接続設定、このエディターの情報がまとまっています。</p>
-<figure class="guide-detail"><a href="../images/plus-menu.png"><img src="../images/plus-menu.png" width="720" height="420" alt="ロゴから開いたTurboWarp Plusメニュー。TurboWarp Plus Editor 0.3.5について、表示設定、動作設定、アドオン、高度な設定、AI エージェント設定…、TurboWarp Plus Editorのソースコード、TurboWarpのライセンスとクレジットが並ぶ。" loading="lazy"></a><figcaption>ロゴから開くメニュー。</figcaption></figure>
-<ul><li><strong>TurboWarp Plus Editor …について</strong>：エディターのバージョンと配信元の情報を開きます。</li><li><strong>表示設定</strong>：テーマや言語などを切り替えます。言語を切り替えても、編集中の作品と読み込んだ拡張は保たれます。</li><li><strong>動作設定</strong>：TurboWarpの実行に関する設定です。</li><li><strong>アドオン</strong>・<strong>高度な設定</strong>：TurboWarpのアドオンと詳細設定を開きます。</li><li><strong>AI エージェント設定…</strong>：左端の「AI エージェント」のメニューに出すサービス（ChatGPT、Claudeなど）と、そのURLを選びます。</li><li><strong>TurboWarp Plus Editorのソースコード</strong>・<strong>TurboWarpのライセンスとクレジット</strong>：リポジトリと、同梱するパッケージのライセンスを開きます。</li></ul>
+<figure class="guide-detail"><a href="../images/plus-menu.png"><img src="../images/plus-menu.png" width="495" height="440" alt="ロゴのメニュー。「新レイアウトを有効化」にチェックが付き、表示設定、動作設定、アドオン、高度な設定、AIエージェント設定、キャッシュ管理が並ぶ。" loading="lazy"></a><figcaption>新レイアウトを有効にしたときのロゴのメニュー。</figcaption></figure>
+<ul><li><strong>新レイアウトを有効化</strong>で作業画面を切り替えます。手順は<a href="#layout">レイアウトの切り替え</a>を参照してください。</li><li><strong>キャッシュ管理…</strong>で、エディターがキャッシュに保持しているデータを確認できます。</li><li><strong>TurboWarp Plus Editor …について</strong>：エディターのバージョンと配信元の情報を開きます。</li><li><strong>表示設定</strong>：テーマや言語などを切り替えます。言語を切り替えても、編集中の作品と読み込んだ拡張は保たれます。</li><li><strong>動作設定</strong>：TurboWarpの実行に関する設定です。</li><li><strong>アドオン</strong>・<strong>高度な設定</strong>：TurboWarpのアドオンと詳細設定を開きます。</li><li><strong>AI エージェント設定…</strong>：左端の「AI エージェント」のメニューに出すサービス（ChatGPT、Claudeなど）と、そのURLを選びます。</li><li><strong>TurboWarp Plus Editorのソースコード</strong>・<strong>TurboWarpのライセンスとクレジット</strong>：リポジトリと、同梱するパッケージのライセンスを開きます。</li></ul>
 <p>右端に矢印付きの四角のアイコンがある項目は、別のタブで開きます。</p>
 
 </section>
@@ -79,23 +81,38 @@
 
 <h2>2.3 ファイルメニュー</h2>
 
-<p>作品の作成・読み込み・保存・書き出しと作品の設定は、「ファイル」メニューにまとまっています。項目にはアイコンが付き、用途ごとに区切り線で分かれています。ローカルGitのパネルは、ファイルメニューではなく、リポジトリのあるフォルダを開いたあとにメニューバーに出るブランチのボタン（例：「main ▾」）から開きます。Gitの設定は左ドロワーの「Git 履歴」で行います（<a href="../git/#local-git">「ローカルGitで変更と履歴を確かめる」</a>）。</p>
+<p>新レイアウトの「ファイル」メニューでは、「別の場所から開く」「書き出し・公開」「作品の設定」の中に関連する操作がまとまっています。項目を選ぶかポインターを重ねると、右にサブメニューが開きます。Gitの操作は<a href="../git/#local-git">現在のブランチ名のボタン</a>から開きます。</p>
 <div class="table-scroll" role="region" aria-label="ファイルメニューの項目" tabindex="0">
-<table><caption>ファイルメニューの項目（上から順）</caption><thead><tr><th scope="col">項目</th><th scope="col">できること</th><th scope="col">説明する章</th></tr></thead><tbody>
-<tr><th scope="row">新しいプロジェクトを作成…</th><td>編集中の作品を閉じ、新しい作品を始める。作成先は、メモリ上のSB3、ブラウザー内または手元のプロジェクトフォルダ、GitHubの新しいリポジトリから選ぶ</td><td><a href="../open/#start">「作品を新しく作る・SB3を開く」</a></td></tr>
-<tr><th scope="row">SB3ファイルを開く…</th><td>手元の .sb3 を開く。旧形式の .sb、.sb2 も選べる</td><td><a href="../open/#start">「作品を新しく作る・SB3を開く」</a>、<a href="../open/#loading">「読み込みの経過を確かめる」</a></td></tr>
-<tr><th scope="row">フォルダを開く…</th><td>sb3-toolchainで展開した作品フォルダを開く。フォルダに<code>.git</code>があれば、そのリポジトリでGitを使う。フォルダを選べないSafariやFirefoxでは選べない</td><td><a href="../git/#project-folder">「作品フォルダを開いて保存する」</a>、<a href="../git/#local-git">「ローカルGitで変更と履歴を確かめる」</a></td></tr>
-<tr><th scope="row">ブラウザーに保存したフォルダを開く…</th><td>ブラウザー（OPFS）に保存した作品フォルダを開く。どのブラウザーでも使える</td><td><a href="../git/#project-folder">「作品フォルダを開いて保存する」</a></td></tr>
-<tr><th scope="row">Git のリモートリポジトリを開く…</th><td>GitHubにある作品のリポジトリを取得し、手元のフォルダかブラウザー内に保存して開く。Gitはそのリポジトリに結び付く。GitHub接続付きのエディターだけに表示される</td><td><a href="../git/#open-remote">「Gitのリモートリポジトリを開く」</a></td></tr>
-<tr><th scope="row">リリース…</th><td>npmパッケージの公開、GitHubのリビジョンタグの作成、GitHub PagesへのHTMLの公開をまとめたダイアログを開く</td><td><a href="../github/#release">「リリースして配る」</a>、<a href="../save/#packager">「作品を書き出して単一HTMLで配布する」</a></td></tr>
-<tr><th scope="row">プロジェクトを保存</th><td>現在のプロジェクト全体を、開いたSB3や作品フォルダに上書き保存する。上書き先がないときは保存先を尋ね、選んだ場所を以後の保存先にする</td><td><a href="../save/#save">「プロジェクトの保存とコピーの保存を使い分ける」</a></td></tr>
-<tr><th scope="row">プロジェクトのコピーを保存…</th><td>名前・保存先・格納方式を選んで作品の写しを作る。編集中の作品とその保存先は変わらない</td><td><a href="../save/#save">「プロジェクトの保存とコピーの保存を使い分ける」</a></td></tr>
-<tr><th scope="row">書き出し…</th><td>実行・配布用のファイルを作る</td><td><a href="../save/#packager">「作品を書き出して単一HTMLで配布する」</a></td></tr>
-<tr><th scope="row">作品のプロパティ</th><td>タイトル・URI・作者・保存用の名前などを記入し、作品の診断を開く</td><td><a href="../save/#project-properties">「作品情報を記入してSB3に保存する」</a>、<a href="../save/#project-uri">「作品のURIを指定してキャッシュを分ける」</a>、<a href="../open/#project-diagnostics">「作品が開けないときに診断を読む」</a></td></tr>
-<tr><th scope="row">組み込みデータ…</th><td>ソースデータと素材の格納方式を選び、バンドル素材を作品に追加する</td><td><a href="../save/#payload-formats">「ソースデータと素材の格納方式を選ぶ」</a>、<a href="../reuse/#bundle-assets">「バンドル素材を背景・コスチューム・音に追加する」</a></td></tr>
-<tr><th scope="row">機能拡張…</th><td>使用中の拡張の格納方式を変え、拡張を追加する</td><td><a href="../open/#extensions">「カタログから拡張を追加する」</a>、<a href="../save/#storage">「拡張コードの格納方式を選ぶ」</a></td></tr>
-<tr><th scope="row">復元ポイント</th><td>TurboWarpが定期的に記録した復元ポイントから作品を戻す</td><td><a href="../save/#restore-points">「復元ポイントから作品を戻す」</a></td></tr>
-</tbody></table></div>
+<table><caption>ファイルメニューの主な項目</caption><thead><tr><th scope="col">項目</th><th scope="col">できること</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="../open/#start">新しいプロジェクトを作成…</a></th><td>メモリ、フォルダ、GitHubで新しい作品を作ります。</td></tr>
+<tr><th scope="row"><a href="../open/#start">プロジェクト一覧…</a></th><td>一覧から作品を開きます。</td></tr>
+<tr><th scope="row"><a href="../open/#start">SB3ファイルを開く…</a></th><td>手元の .sb3、.sb2、.sb を開きます。</td></tr>
+<tr><th scope="row"><a href="../save/#save">プロジェクトを保存</a></th><td>開いている作品全体を保存します。</td></tr>
+<tr><th scope="row"><a href="../save/#save">プロジェクトのコピーを保存…</a></th><td>別の保存先に作品の写しを作ります。</td></tr>
+<tr><th scope="row"><a href="../save/#restore-points">復元ポイント</a></th><td>TurboWarpが記録した版を開きます。</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="2">別の場所から開く</th></tr>
+<tr><th scope="row"><a href="../open/#start">SB3ファイルのURLを開く…</a></th><td>URLからSB3を開きます。</td></tr>
+<tr><th scope="row"><a href="../git/#project-folder">フォルダを開く…</a></th><td>デバイス内の作品フォルダを開きます。</td></tr>
+<tr><th scope="row"><a href="../git/#project-folder">ブラウザーに保存したフォルダを開く…</a></th><td>ブラウザー内の作品フォルダを開きます。</td></tr>
+<tr><th scope="row"><a href="../git/#open-remote">Git のリモートリポジトリを開く…</a></th><td>設定済みの接続を使って、GitHubから作品リポジトリを取得します。</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="2">書き出し・公開</th></tr>
+<tr><th scope="row"><a href="../save/#packager">書き出し…</a></th><td>実行・配布用のファイルを作ります。</td></tr>
+<tr><th scope="row"><a href="../github/#release">リリース…</a></th><td>パッケージ、タグ、Pagesのリリース操作を開きます。</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" colspan="2">作品の設定</th></tr>
+<tr><th scope="row"><a href="../save/#project-properties">作品のプロパティ</a></th><td>タイトル・URI・作者・保存用の名前を記入し、診断を開きます。</td></tr>
+<tr><th scope="row"><a href="../save/#payload-formats">組み込みデータ…</a></th><td>ソースデータ・素材の格納方式を選び、バンドル素材を追加します。</td></tr>
+<tr><th scope="row"><a href="../open/#extensions">機能拡張…</a></th><td>使用中の拡張を管理し、拡張を追加します。</td></tr>
+</tbody>
+</table></div>
+<figure class="guide-detail"><a href="../images/file-settings-submenu.png"><img src="../images/file-settings-submenu.png" width="920" height="460" alt="ファイルメニューで「作品の設定」を開き、作品のプロパティ、組み込みデータ、機能拡張が並ぶ。" loading="lazy"></a><figcaption>「作品の設定」のサブメニュー。</figcaption></figure>
+<p>作品フォルダを開くと、<a href="../git/#external-changes">「外部変更を確認」</a>が加わります。Gitが有効なフォルダでは「保存してコミット…」も選べます。</p>
 <p>左ドロワーに「プロジェクトフォルダ」を表示し、ファイルをタブで開いているときは、「プロジェクトのコピーを保存…」の次に「アクティブなタブを保存」が加わります（<a href="#edit-menu">保存のショートカット</a>）。</p>
 
 </section>
@@ -104,8 +121,8 @@
 
 <h2>2.4 編集メニューとショートカット</h2>
 
-<p>「編集」メニューには、「削除の取り消し」「元に戻す」「繰り返し」「切り取り」「コピー」「貼り付け」「検索と置換」「コードブロックの再配置」が並びます。各項目にはアイコンとショートカットキーが表示されます。</p>
-<figure class="guide-detail"><a href="../images/edit-menu.png"><img src="../images/edit-menu.png" width="720" height="420" alt="編集メニュー。削除の取り消し、元に戻す⌘Z、繰り返し⇧⌘Z、切り取り⌘X、コピー⌘C、貼り付け⌘V、検索と置換⇧⌘F、コードブロックの再配置が並ぶ。" loading="lazy"></a><figcaption>macOSで開いた編集メニュー。操作できない項目は薄く表示されます。</figcaption></figure>
+<p>「編集」メニューには「削除の取り消し」「元に戻す」「繰り返し」「切り取り」「コピー」「貼り付け」「検索と置換」があります。スクリプトの再配置は<a href="#code-menu">「コード」メニュー</a>から行います。</p>
+<figure class="guide-detail"><a href="../images/edit-menu.png"><img src="../images/edit-menu.png" width="605" height="335" alt="編集メニューに削除の取り消しから検索と置換までの項目が並ぶ。" loading="lazy"></a><figcaption>macOSの編集メニュー。今は使えない項目は薄く表示されます。</figcaption></figure>
 <div class="table-scroll" role="region" aria-label="編集のショートカット" tabindex="0">
 <table><caption>ショートカットキー</caption><thead><tr><th scope="col">操作</th><th scope="col">Windows・Linux</th><th scope="col">macOS</th></tr></thead><tbody>
 <tr><th scope="row">元に戻す</th><td>Ctrl+Z</td><td>⌘Z</td></tr>
@@ -115,11 +132,11 @@
 <tr><th scope="row">検索と置換</th><td>Ctrl+Shift+F</td><td>⇧⌘F</td></tr>
 <tr><th scope="row">保存（左ドロワーの表示に応じて）</th><td>Ctrl+S</td><td>⌘S</td></tr>
 </tbody></table></div>
-<ul><li>「元に戻す」「繰り返し」は、操作中のコード画面の履歴に対して働きます。</li><li>「切り取り」「コピー」は、コード画面で選んだブロックに対して働きます。「貼り付け」は、コピーしたブロックがあるときに選べます。</li><li>「検索と置換」は、<a href="../search/#project-search">作品全体の検索</a>のパネルを開きます。最上段の検索欄と同じパネルで、検索欄に語句が入っていれば「置換後の文字列」の欄に、空なら検索欄にカーソルが移ります。</li><li>「コードブロックの再配置」は、コード画面のスクリプトを並べ直すダイアログを開きます（<a href="../blocks/#arrange">コードを並べ替える・別のスプライトへコピーする</a>）。</li></ul>
+<ul><li>「元に戻す」「繰り返し」は、操作中のコード画面の履歴に対して働きます。</li><li>「切り取り」「コピー」は、コード画面で選んだブロックに対して働きます。「貼り付け」は、コピーしたブロックがあるときに選べます。</li><li>「検索と置換」は、<a href="../search/#project-search">作品全体の検索</a>のパネルを開きます。最上段の検索欄と同じパネルで、検索欄に語句が入っていれば「置換後の文字列」の欄に、空なら検索欄にカーソルが移ります。</li></ul>
 <p>左ドロワーがスプライト一覧のときは、⌘S（WindowsはCtrl+S）でプロジェクト全体を保存します。「プロジェクトフォルダ」を表示しているときは、アクティブなタブのファイルを保存します。どちらに割り当てられているかは、「ファイル」メニューでショートカットが表示されている項目で確かめられます（<a href="../save/#save">プロジェクトの保存とコピーの保存を使い分ける</a>）。</p>
 <figure>
 <a href="../images/current-save-active-tab.png"><img src="../images/current-save-active-tab.png" width="1440" height="960" alt="左ドロワーに「プロジェクトフォルダ」、中央にproject.source.jsonのタブ。ファイルメニューの「アクティブなタブを保存」に ⌘S が表示されている。" loading="lazy"></a>
-<figcaption>左ドロワーで「プロジェクトフォルダ」を表示しているときのファイルメニュー。</figcaption>
+<figcaption>以前のファイルメニュー。アクティブなタブを保存する項目にショートカットが表示されています。</figcaption>
 </figure>
 
 </section>
@@ -142,7 +159,16 @@
 <h2>2.6 Plus標準配置とScratch配置を使い分ける</h2>
 
 <p>Plus標準配置では、左端のアクティビティバーとスプライト一覧を固定表示した状態で開きます。中央のタブでコードや素材を編集し、実行画面（ステージ）はメニューバーの「実行画面を開く」から別ウィンドウ・タブ・引出しに開きます（<a href="../stage/">実行画面を開いて作品を動かす</a>）。</p>
-<p>従来のScratch配置で作業するには、エディターのURLに <code>twPlusStandardLayout=0</code> を付けて開き直します。コード領域の右に実行画面とスプライト一覧が並び、左下に拡張を追加するボタンが表示されます。</p>
+<p>公開Web版は初回にScratch配置で開きます。コード領域の右に実行画面とスプライト一覧、左下に拡張の追加ボタンがあります。左上のロゴから「新レイアウトを有効化」を選び、確認画面で「有効化する」を押します。選択はブラウザーに保存されます。ファイルメニューがScratch配置の項目のままなら、編集中の内容を保存してからページを再読み込みします。Scratch配置に戻すには「新レイアウトを有効化」のチェックを外します。</p>
+
+<figure class="guide-detail"><a href="../images/layout-toggle.png"><img src="../images/layout-toggle.png" width="520" height="500" alt="Scratch配置で左上のロゴを開いたメニュー。最上段に「新レイアウトを有効化」がある。" loading="lazy"></a><figcaption>新レイアウトの切り替えは、ロゴのメニューの最上段にあります。</figcaption></figure>
+
+</section>
+<section id="code-menu">
+
+<h2>2.7 コードメニュー</h2>
+<p>「コード」から通常・Z・Nの見え方、スクリプトの折りたたみ、<a href="../blocks/#arrange">ブロックそのものの再配置</a>を選べます。<a href="../blocks/#duplicate-code">「重複コードの検索…」</a>では作品内の重複を調べられます。ハットにつながっていないブロックや、使われていない変数・リストの削除項目には対象の件数が出ます。</p>
+<figure class="guide-detail"><a href="../images/code-menu.png"><img src="../images/code-menu.png" width="605" height="465" alt="コードメニューに再配置、通常・Z・N配置、折りたたみ、削除、重複コードの検索が並ぶ。" loading="lazy"></a><figcaption>最上段から「コード」を開いたところ。</figcaption></figure>
 
 </section>
 <nav class="pager" aria-label="前後のページ">
