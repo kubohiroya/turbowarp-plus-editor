@@ -119,7 +119,7 @@
   },
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.8.2",
-    "@kubohiroya/turbowarp-document-editor": "0.3.0",
+    "@kubohiroya/turbowarp-document-editor": "0.4.0",
     "@kubohiroya/turbowarp-plus-editor-guide": "0.2.0",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.2",
     "@kubohiroya/turbowarp-script-transfer": "0.3.1",
