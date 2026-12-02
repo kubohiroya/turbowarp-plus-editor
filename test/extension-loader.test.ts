@@ -140,7 +140,7 @@ test('splitter opt-in does not change other startup flag defaults', () => {
         assert.equal(readWebStartupFeatureFlags(search).windowLayout, false);
     }
     assert.deepEqual(readWebStartupFeatureFlags('?twPlusWindowLayout=1&twPlusExtensionLoader=0'),
-        {extensionLoader: false, projectTools: true, manualProjectURI: false, payloadFormats: true, spriteProperties: false, splitter: true, windowLayout: true, backpackPopout: false, internalWindows: false, stagePanel: false, stageDisplayMenu: false, targetList: false, spriteCodeWindows: false, standardLayout: false, extensionFileMenu: false, paletteDeletePreview: true, paletteCategoryReorder: true, horizontalBlockPalette: false, contextMenuIcons: true, localGit: true, gitRestoreVersion: true, workspaceMinimap: false, stageCodePrewarm: true, saveWorkspace: true, newProjectSb3Format: false});
+        {extensionLoader: false, projectTools: true, manualProjectURI: false, payloadFormats: true, spriteProperties: false, splitter: true, windowLayout: true, backpackPopout: false, internalWindows: false, stagePanel: false, stageDisplayMenu: false, targetList: false, spriteCodeWindows: false, standardLayout: false, extensionFileMenu: false, paletteDeletePreview: true, paletteCategoryReorder: true, horizontalBlockPalette: true, contextMenuIcons: true, localGit: true, gitRestoreVersion: true, workspaceMinimap: false, stageCodePrewarm: true, saveWorkspace: true, newProjectSb3Format: false});
     assert.equal(readStartupFeatureFlags({twPlusWindowLayout: '1'}).windowLayout, true);
 });
 
@@ -167,7 +167,7 @@ test('sprite properties requires a separate explicit startup opt-in', () => {
         assert.equal(readWebStartupFeatureFlags(search).spriteProperties, false);
     }
     assert.deepEqual(readWebStartupFeatureFlags('?twPlusSpriteProperties=1'),
-        {extensionLoader: true, projectTools: true, manualProjectURI: true, payloadFormats: true, spriteProperties: true, splitter: true, windowLayout: false, backpackPopout: false, internalWindows: false, stagePanel: false, stageDisplayMenu: false, targetList: false, spriteCodeWindows: false, standardLayout: false, extensionFileMenu: false, paletteDeletePreview: true, paletteCategoryReorder: true, horizontalBlockPalette: false, contextMenuIcons: true, localGit: true, gitRestoreVersion: true, workspaceMinimap: false, stageCodePrewarm: true, saveWorkspace: true, newProjectSb3Format: false});
+        {extensionLoader: true, projectTools: true, manualProjectURI: true, payloadFormats: true, spriteProperties: true, splitter: true, windowLayout: false, backpackPopout: false, internalWindows: false, stagePanel: false, stageDisplayMenu: false, targetList: false, spriteCodeWindows: false, standardLayout: false, extensionFileMenu: false, paletteDeletePreview: true, paletteCategoryReorder: true, horizontalBlockPalette: true, contextMenuIcons: true, localGit: true, gitRestoreVersion: true, workspaceMinimap: false, stageCodePrewarm: true, saveWorkspace: true, newProjectSb3Format: false});
 });
 
 test('the stage panel opt-in depends on flexible layout and internal windows', () => {
@@ -233,11 +233,14 @@ test('the File menu change defaults on in Plus layout and supports rollback', ()
     assert.equal(readWebStartupFeatureFlags('?twPlusStandardLayout=1&twPlusExtensionFileMenu=1').extensionFileMenu, true);
 });
 
-test('the horizontal block palette is opt-in at startup', () => {
-    for (const search of ['', '?twPlusHorizontalBlockPalette=0', '?twPlusHorizontalBlockPalette=true']) {
-        assert.equal(readWebStartupFeatureFlags(search).horizontalBlockPalette, false);
+test('manual block palette switching defaults on and supports startup rollback', () => {
+    assert.equal(readStartupFeatureFlags().horizontalBlockPalette, true);
+    for (const search of ['', '?twPlusStandardLayout=1', '?twPlusHorizontalBlockPalette=1']) {
+        assert.equal(readWebStartupFeatureFlags(search).horizontalBlockPalette, true, search);
     }
-    assert.equal(readWebStartupFeatureFlags('?twPlusHorizontalBlockPalette=1').horizontalBlockPalette, true);
+    for (const value of ['0', '', 'true', 'invalid']) {
+        assert.equal(readWebStartupFeatureFlags(`?twPlusHorizontalBlockPalette=${value}`).horizontalBlockPalette, false);
+    }
 });
 
 test('context menu icons default on with a startup opt-out', () => {

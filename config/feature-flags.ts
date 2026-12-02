@@ -45,7 +45,7 @@ export function readStartupFeatureFlags({
         extensionFileMenu: standardLayout === '1' && (extensionFileMenu === null || extensionFileMenu === '1'),
         paletteDeletePreview: paletteDeletePreview === null || paletteDeletePreview === '1',
         paletteCategoryReorder: paletteCategoryReorder === null || paletteCategoryReorder === '1',
-        horizontalBlockPalette: horizontalBlockPalette === '1',
+        horizontalBlockPalette: horizontalBlockPalette === null || horizontalBlockPalette === '1',
         contextMenuIcons: contextMenuIcons === null || contextMenuIcons === '1',
         localGit: localGit === null || localGit === '1',
         gitRestoreVersion: (localGit === null || localGit === '1') && (gitRestoreVersion === null || gitRestoreVersion === '1'),
