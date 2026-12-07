@@ -27,6 +27,7 @@
     "site/editor-layout/target-list.tsx",
     "site/editor-views/code-popout.tsx",
     "site/editor-views/desktop-code.ts",
+    "site/extension-host/builtins.ts",
     "site/extension-host/editor-host.ts",
     "site/extension-host/embedded-extension-name.ts",
     "site/extension-host/host.ts",

@@ -238,6 +238,8 @@ const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-s
 config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(transferSource, 'index.js');
 const workbenchEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/host');
+// The guide's block class alone, for the IDs the Packager hands to this build's page (site/extension-host/builtins.ts).
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/extension$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workbench$'] = workbenchEntry;
 // The actor-state blocks the integration registers in the VM. Webpack 4 does not read package exports, so the
 // entry needs an alias, and its modules need the transpilation below.

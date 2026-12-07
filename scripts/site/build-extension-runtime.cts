@@ -20,6 +20,12 @@ const {withExtensionLoaderWebpack4} = rootRequire('@kubohiroya/turbowarp-extensi
 // The package does not export its own package.json, so its root is read from its built entry.
 const loaderRoot = path.resolve(path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-extension-loader')), '..');
 const output = path.resolve(process.env.TW_PLUS_RUNTIME_OUTPUT || '.host/issue-4-artifacts/extension-runtime.js');
+// The built-in extensions a built HTML registers (site/extension-host/builtins.ts). Webpack 4 does not
+// read package exports, and the actor-state modules need the transpilation below.
+const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-actor-state');
+const guideExtensionEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
+// The YAML reader the actor-state blocks use is published as ES2022 modules.
+const yamlSource = require('./package-exports.cts').packageDirectory(createRequire(actorStateEntry), 'yaml');
 const config = withExtensionLoaderWebpack4({
     mode: 'production',
     context: gui,
@@ -29,12 +35,14 @@ const config = withExtensionLoaderWebpack4({
     optimization: {minimize: false},
     // The host's modules come first, so the packages both sides share are the host's single copy.
     resolve: {modules: [path.join(gui, 'node_modules'), path.resolve('node_modules'), 'node_modules'],
-        alias: {'@kubohiroya/turbowarp-extension-loader': loaderRoot}},
+        alias: {'@kubohiroya/turbowarp-extension-loader': loaderRoot,
+            '@kubohiroya/turbowarp-plus-editor-actor-state$': actorStateEntry,
+            '@kubohiroya/turbowarp-plus-editor-guide/extension$': guideExtensionEntry}},
     module: {rules: [
         {test: /\.tsx?$/, include: path.resolve('site'),
             loader: path.join(__dirname, 'transpile-local-typescript.cts')},
         {test: /\.js$/, include: [path.join(gui, 'src'), vmSource, path.resolve('site'),
-            path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json'))],
+            path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')), path.dirname(actorStateEntry), yamlSource],
         loader: hostRequire.resolve('babel-loader'), options: {babelrc: false, configFile: false,
             presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]}}]}
 }, {hostRoot: gui});
