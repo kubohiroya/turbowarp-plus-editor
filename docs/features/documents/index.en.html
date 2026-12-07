@@ -11,9 +11,9 @@
 <header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../index.en.html">Feature guide</a> › 8. Edit extension data and documents · <a href="index.html" hreflang="ja" lang="ja">日本語</a></p>
-<p class="eyebrow">Feature guide 8/12 · Updated November 15, 2026</p>
+<p class="eyebrow">Feature guide 8/12 · Updated December 7, 2026</p>
 <h1>Edit extension data and documents</h1>
-<p class="lead">With a supported extension, you can edit block values in a form, or open YAML documents such as Kamishibai YAML scripts in a tab next to your code.</p>
+<p class="lead">With a supported extension, you can edit block values in a form, or open YAML documents such as Kamishibai YAML scripts in a tab next to your code. The editor's own built-in blocks turn a sprite's state into a document.</p>
 <nav class="topic-nav" aria-label="Feature guide topics">
 <ul>
 <li><a href="../open/index.en.html">Open projects</a></li>
@@ -37,6 +37,7 @@
 <li><a href="#yaml-tabs">8.3 Open YAML from the project in a tab next to the code</a></li>
 <li><a href="#asset-preview">8.4 View or play assets before choosing them</a></li>
 <li><a href="#runtime">8.5 Preview scenes and behavior before applying them</a></li>
+<li><a href="#actor-state">8.6 Save a sprite's state to a file or a hat</a></li>
 </ol>
 </nav>
 
@@ -113,6 +114,24 @@
 <figure class="guide-flow"><div class="flow" role="img" aria-label="Draft in the form: adjust the text and display time. Next, play the scene: check that it is long enough to read. Next, Save all: apply the final values to the block"><div>Draft in the form<br><small>adjust the text and display time</small></div><span aria-hidden="true">→</span><div>Play the scene<br><small>check that it is long enough to read</small></div><span aria-hidden="true">→</span><div>Save all<br><small>apply the final values to the block</small></div></div><figcaption>Example. Check how the speech bubble looks, then apply it to the block.</figcaption></figure>
 <p>When you are happy with the settings, apply them to the block with "Save all" in the form. Buttons added by extensions appear in the <a href="../screen/index.en.html#extension-controls">extension button area</a> at the right end of the menu bar. When they appear and what they do depends on the extension. For example, the reload button shown while making a Kamishibai project is provided by the Kamishibai extension.</p>
 <p><a href="https://github.com/kubohiroya/turbowarp-kamishibai-app/blob/v4.0.13/docs/design/dsl-4-block-icon-preview.md">Scene and behavior previews in the Kamishibai extension</a> · <a href="https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/docs/gui-integration/extension-stage-controls.md">Buttons added by extensions</a></p>
+
+</section>
+
+<section id="actor-state">
+
+<h2>8.6 Save a sprite's state to a file or a hat</h2>
+
+<p>The built-in "Actor state" blocks write the state of one sprite (an actor) to a document, and apply that document to the same sprite or to a compatible one. You can put a scene back to how it started, or reuse an arrangement you worked out in another project. A document has two forms, and both are checked against the same JSON Schema.</p>
+<ul>
+<li><strong>A file.</strong> <code>actor-states/&lt;name&gt;.yml</code> inside the project. In a <a href="../git/index.en.html#project-folder">project folder</a> it is a file of the same name, and a player without the editor can read it too.</li>
+<li><strong>A hat.</strong> The hat <code>actor state [name]</code> with item blocks such as <code>x</code>, <code>costume</code> and <code>variable [ ] = [ ]</code> under it. The hat never runs.</li>
+</ul>
+<figure class="guide-detail"><a href="../images/en/actor-state-palette.png"><img src="../images/en/actor-state-palette.png" width="443" height="612" alt="The Actor state category in the palette: blocks to save a state to a file or a hat, to apply one, to ask whether a document exists, and two blocks for the outcome of the last operation, followed by the actor state hat and the item blocks x, y, direction, size, visible and draggable." loading="lazy"></a><figcaption>The "Actor state" category in the palette. The top five blocks save, apply and check; the rest are the hat and its item blocks.</figcaption></figure>
+<p>A state holds the position, direction, size, visibility, draggability, rotation style, costume, volume and layer, and the sprite's own variables and lists. Variables for all sprites are not part of it. The layer is kept relative to the other sprites (front, back, above or below) rather than as a number, since a number means a different place in a project with a different number of sprites. A value the document leaves out is not changed when the document is applied.</p>
+<p><code>save the state of [sprite] to [file/hat] [name]</code> works both when clicked in the palette and when run by a script, so you can write down the arrangement you are looking at. If the hat it saves to is missing, it is made below that sprite's scripts.</p>
+<p><code>apply the state of [file/hat] [name] to [sprite]</code> reads and checks the document first. It applies only when the sprite has the costume, variables and lists the document names and the sprite that "above" or "below" names exists; if anything does not fit, nothing changes. <code>last state operation worked?</code> and <code>why the last state operation failed</code> report the outcome, and <code>[file/hat] [name] exists?</code> tells you whether a document is there.</p>
+<p>Saving to a file also places the hat "keep the actor state files in this project" in the stage, once, because the VM writes these files into the project only while a block of the extension is in it. That hat never runs and is not in the palette. Deleting it loses the files when the project is saved, unless another block of the extension is in the project.</p>
+<p><a href="https://github.com/kubohiroya/turbowarp-plus-editor-actor-state/blob/main/README.md">The actor state format, with a YAML example</a></p>
 
 </section>
 <nav class="pager" aria-label="Previous and next pages">
