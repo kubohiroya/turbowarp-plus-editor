@@ -8,9 +8,9 @@ Loaderはnpmの完全一致版（`package.json` と `package-lock.json` の版�
 
 ## Desktopのソースビルド記録
 
-Loader 0.18.0候補は、Desktopが渡すreceiptと4成果物をschema 2で保存・検証する。通常作品はschema 1を維持する。Plus Editorの新しい実装は設けず、既存のauthoring hostと保存・Packagerの接続を使う。旧Loaderはschema 2を明示して停止するため、対応前のPlus Editorで再保存して移行しない。出所・配布方式を変えて記録を落とす操作も拒否する。詳細は[Loaderの保存契約](https://github.com/kubohiroya/turbowarp-extension-loader/blob/main/docs/source-build-record.md)。
+Loader 0.18.0以降は、Desktopが渡すreceiptと4成果物をschema 2で保存・検証する。通常作品はschema 1を維持する。Plus Editorの新しい実装は設けず、既存のauthoring hostと保存・Packagerの接続を使う。旧Loaderはschema 2を明示して停止するため、対応前のPlus Editorで再保存して移行しない。出所・配布方式を変えて記録を落とす操作も拒否する。詳細は[Loaderの保存契約](https://github.com/kubohiroya/turbowarp-extension-loader/blob/main/docs/source-build-record.md)。
 
-依存順はLoaderのCI・公開・registry integrity照合→本固定更新のCI・統合→DesktopのPlus Editor revision更新・製品CI。package-lockの0.18.0 integrityはローカルで検証した公開候補tarballのもの。registryに同じtarballが配信されるまでは、この固定更新を公開・統合しない。2026-11-29 JSTのローカル準備時点では公開前であり、公開・統合結果は関連Issueへ記録する。
+依存順はLoaderのCI・公開・registry integrity照合→本固定更新のCI・統合→DesktopのPlus Editor revision更新・製品CI。現在の固定は0.18.4で、`package-lock.json` の `resolved` はnpm registryのtarball、`integrity` はその配信物のものである。公開前の候補tarballやvendorした成果物には固定しない。registryに配信された版だけを固定し、公開・統合の結果は関連Issueへ記録する。
 
 受け入れは完全版・integrity・実installの一致、Plus Editorの型検査、既存authoring hostへの接続、Desktop製品での保存・再読込。切り戻しでは新規作成をDesktop側の`TW_PLUS_DESKTOP_GITHUB_EXTENSION_SOURCE_BUILD=0`で停止し、保存済みschema 2作品は対応Loaderで保持する。未知形式を旧readerで上書き保存しない。
 

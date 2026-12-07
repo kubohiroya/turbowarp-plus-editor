@@ -145,6 +145,10 @@ Plus Editorは、Plus形式の拡張コードを実行前にSHA-256で照合し�
 
 対応する拡張を使うと、設定データや、台本などのDSL（用途に特化した言語）をYAMLやブロックで記述し、SB3に組み込めます。たとえば、紙芝居の拡張は実行時に台本を読み、場面を切り替えたり、せりふを表示したりします。 YAML文書はコードの隣のタブに開けます。文書を提供する拡張が対応する形式で編集します。[文書とブロック](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/#documents)
 
+### スプライトの状態を保存して適用する
+
+エディターに組み込みの「アクターの状態」のブロックで、スプライト1体（アクター）の位置・向き・大きさ・コスチューム・重なり順・そのスプライト自身の変数とリストを文書に書き出し、同じスプライトや互換性のある別のスプライトに適用できます。文書は、作品の中の `actor-states/<名前>.yml`（作品フォルダでは同じ名前のファイル）か、それと等価なハットのどちらの形でも持てます。重なり順は層の番号ではなく、ほかのスプライトとの関係（最前面・最背面・すぐ上・すぐ下）で記録するので、スプライトの数が違う作品でも同じ位置を指します。適用は、文書が名前で指すコスチュームや変数がそろっているときだけ行い、1つでも合わなければ何も変えません。 [スプライトの状態](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/#actor-state)
+
 ### 実行時に名前で呼び出す関数を選ぶ
 
 Named Functions拡張では、コードを書くときにブロックで関数を定義し、名前を付けます。実行時に、変数などから関数名を文字列で渡すと、拡張がその名前の関数を探して実行します。引数と戻り値にはJSONを使い、それぞれをJSON Schemaで検証できます。 [Named Functions利用ガイド](https://kubohiroya.github.io/turbowarp-named-functions/ja/)
@@ -260,7 +264,7 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
 | エディターの作業台 | `turbowarp-plus-editor-workbench`（配置・スプライトのタブ・ステージとその操作・メニュー・作品のダイアログ・バックパック）、`-windows`（ページ内ウィンドウ・メニュー・ダイアログの操作ボタン・外部の表示先と転送）、`-code-views`（タブや別窓のコード・切り離したパレット・スクリプトの配置・ブロックの入力欄の編集）、`-sprite-panes`（素材・変数・メッセージ・関数と呼び出し図・プロパティ）、`-fonts`（Web フォント）、`-host`（ファミリーが前提にするホストの契約）、`-project-model`（UI に依存しない作品の読み取りと編集、作品全体の検索と置換） |
 | 作品フォルダと Git | `turbowarp-plus-editor-project-folder`、`turbowarp-plus-project-folder-starter`（作品を GitHub リポジトリへ移す）、`-git`（ローカル Git パネル・公開・リポジトリの作成）、`-auth`（Git プロキシのセッション）、`sb3-toolchain` |
 | 機能拡張 | `turbowarp-extension-loader`（検証付きの読み込み）、`turbowarp-extension-security-dialog`（実行前の確認）、`turbowarp-extension-data-editor`（拡張データのフォーム編集）、`turbowarp-sb3-save-format`（保存形式の語彙） |
-| 文書 | `turbowarp-document-editor`、`turbowarp-document-data`、`turbowarp-document-source`、`turbowarp-structured-data`、`turbowarp-named-data`、`turbowarp-yaml-json` |
+| 文書 | `turbowarp-document-editor`、`turbowarp-document-data`、`turbowarp-document-source`、`turbowarp-structured-data`、`turbowarp-named-data`、`turbowarp-yaml-json`、`turbowarp-plus-editor-actor-state`（アクターの状態の文書とブロック） |
 | 再利用 | `turbowarp-script-transfer`（`.blocks3` / `.stage3`） |
 
 **このリポジトリに置くもの。** このリポジトリは実装のパッケージを持ちません。新しい機能はファミリーのパッケージに置き、ここでは版を固定して、その入口を GUI へ結線するだけです（[`AGENTS.md`](AGENTS.md)）。GUI の差し込み口を埋める接続コードは [`site/`](site/) にあります。

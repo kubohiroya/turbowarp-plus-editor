@@ -11,9 +11,9 @@
 <header><a href="../../">TurboWarp Plus Editor</a><a href="https://github.com/kubohiroya/turbowarp-plus-editor">GitHub</a></header>
 <main>
 <p class="breadcrumb"><a href="../">機能ガイド</a> › 8. 拡張のデータと文書を編集する · <a href="index.en.html" hreflang="en" lang="en">English</a></p>
-<p class="eyebrow">機能ガイド 8/12 · 2026年11月15日更新</p>
+<p class="eyebrow">機能ガイド 8/12 · 2026年12月7日更新</p>
 <h1>拡張のデータと文書を編集する</h1>
-<p class="lead">対応する拡張を使うと、ブロックの値をフォームで編集したり、台本などのYAML文書をタブで開いてコードと並べたりできます。</p>
+<p class="lead">対応する拡張を使うと、ブロックの値をフォームで編集したり、台本などのYAML文書をタブで開いてコードと並べたりできます。エディターに組み込みのブロックでは、スプライトの状態を文書にできます。</p>
 <nav class="topic-nav" aria-label="機能ガイドの分野">
 <ul>
 <li><a href="../open/">作品を開く</a></li>
@@ -37,6 +37,7 @@
 <li><a href="#yaml-tabs">8.3 作品内YAMLをタブに開いてコードと並べる</a></li>
 <li><a href="#asset-preview">8.4 素材を見たり再生したりして選ぶ</a></li>
 <li><a href="#runtime">8.5 場面や動作をプレビューしてから反映する</a></li>
+<li><a href="#actor-state">8.6 スプライトの状態をファイルやハットに保存する</a></li>
 </ol>
 </nav>
 
@@ -113,6 +114,24 @@
 <figure class="guide-flow"><div class="flow" role="img" aria-label="フォームで下書き。文と表示時間を調整。次に、場面を再生。読める長さかを確認。次に、すべて保存。確定した値をブロックに反映"><div>フォームで下書き<br><small>文と表示時間を調整</small></div><span aria-hidden="true">→</span><div>場面を再生<br><small>読める長さかを確認</small></div><span aria-hidden="true">→</span><div>すべて保存<br><small>確定した値をブロックに反映</small></div></div><figcaption>例。吹き出しの表示を確かめてから、ブロックへ反映する。</figcaption></figure>
 <p>気に入った設定は、フォームの「すべて保存」でブロックに反映します。拡張が追加する操作ボタンは、メニューバー右端の<a href="../screen/#extension-controls">機能拡張のボタン領域</a>に表示されます。表示される条件と動作は拡張ごとに異なります。たとえば紙芝居の制作中に出るリロードのボタンは、紙芝居拡張が提供しています。</p>
 <p><a href="https://github.com/kubohiroya/turbowarp-kamishibai-app/blob/v4.0.13/docs/design/dsl-4-block-icon-preview.md">紙芝居拡張の場面・動作プレビュー</a> · <a href="https://github.com/kubohiroya/turbowarp-plus-editor/blob/main/docs/gui-integration/extension-stage-controls.md">拡張が追加する操作ボタン</a></p>
+
+</section>
+
+<section id="actor-state">
+
+<h2>8.6 スプライトの状態をファイルやハットに保存する</h2>
+
+<p>エディターに組み込みの「アクターの状態」のブロックで、スプライト1体（アクター）の状態を文書に書き出し、同じスプライトや互換性のある別のスプライトに適用できます。場面の初めの配置に戻したり、調整した配置を別の作品で使ったりできます。文書には2つの形があり、どちらも同じJSON Schemaで検査します。</p>
+<ul>
+<li><strong>ファイル。</strong>作品の中の<code>actor-states/&lt;名前&gt;.yml</code>です。<a href="../git/#project-folder">作品フォルダ</a>では同じ名前のファイルになり、エディターを使わないプレイヤーからも読めます。</li>
+<li><strong>ハット。</strong><code>アクターの状態 [名前]</code>のハットの下に、<code>x座標</code>・<code>コスチューム</code>・<code>変数 [ ] = [ ]</code>などの項目のブロックを並べたものです。ハットは実行されません。</li>
+</ul>
+<figure class="guide-detail"><a href="../images/actor-state-palette.png"><img src="../images/actor-state-palette.png" width="443" height="612" alt="パレットの「アクターの状態」カテゴリ。状態をファイルかハットに保存するブロック、適用するブロック、文書があるかを調べるブロック、最後の操作の結果を調べる2つのブロックが並び、その下にアクターの状態のハットとx座標・y座標・向き・大きさ・表示・ドラッグの項目ブロックが続く。" loading="lazy"></a><figcaption>パレットの「アクターの状態」。上の5つが保存・適用・確認のブロックで、その下がハットと項目のブロックです。</figcaption></figure>
+<p>状態に入るのは、位置・向き・大きさ・表示・ドラッグ・回転方法・コスチューム・音量・重なり順と、そのスプライト自身の変数とリストです。すべてのスプライト用の変数は入りません。重なり順は層の番号ではなく、ほかのスプライトとの関係（最前面・最背面・すぐ上・すぐ下）で持ちます。層の番号は、スプライトの数が違う作品では別の位置を指すためです。文書に書かなかった値は、適用しても変わりません。</p>
+<p>「<code>[スプライト] の状態を [ファイル／ハット] [名前] に保存する</code>」は、パレットでクリックしても、スクリプトの中で実行しても動きます。今の配置をそのまま文書にできます。保存先のハットがなければ、そのスプライトのスクリプトの下に作ります。</p>
+<p>「<code>[ファイル／ハット] [名前] の状態を [スプライト] に適用する</code>」は、文書を読んで検査してから適用します。文書が名前で指すコスチューム・変数・リストをそのスプライトが持ち、「すぐ上」「すぐ下」が指すスプライトがあるときだけ適用し、1つでも合わなければ何も変えません。結果は「<code>最後の状態の操作に成功した</code>」と「<code>最後の状態の操作に失敗した理由</code>」で確かめられます。文書があるかどうかは「<code>[ファイル／ハット] [名前] がある</code>」で調べます。</p>
+<p>ファイルに保存すると、ステージに目印のハット「アクターの状態のファイルを作品に残す」を一度だけ置きます。VMがこのファイルを作品に書くのは、作品の中にこの拡張のブロックがあるときだけだからです。このハットは実行されず、パレットにも出ません。消すと、ほかにこの拡張のブロックがない限り、作品を保存したときにファイルが失われます。</p>
+<p><a href="https://github.com/kubohiroya/turbowarp-plus-editor-actor-state/blob/main/README.ja.md">アクターの状態の仕様とYAMLの例</a></p>
 
 </section>
 <nav class="pager" aria-label="前後のページ">

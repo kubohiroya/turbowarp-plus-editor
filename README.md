@@ -141,6 +141,10 @@ Extension blocks can have custom UIs. These UIs can be generated automatically f
 
 With a compatible extension, write settings or a domain-specific language (DSL) such as a story script in YAML or blocks, then embed it in the SB3. For example, the Kamishibai extension reads the script at runtime to switch scenes and display dialogue. Open YAML documents in tabs beside the code, and use the forms supported by the extension that owns the document. [Documents and blocks](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html#documents)
 
+### Save and apply a sprite's state
+
+The built-in "Actor state" blocks write the position, direction, size, costume, layer, and the sprite's own variables and lists of one sprite (an actor) to a document, and apply that document to the same sprite or to a compatible one. A document is either `actor-states/<name>.yml` inside the project (a file of the same name in a project folder) or an equivalent hat with item blocks. The layer is kept relative to the other sprites (front, back, above, below) rather than as a number, so it means the same place in a project with a different number of sprites. A document is applied only when the sprite has the costumes and variables it names; if anything does not fit, nothing changes. [Actor state](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html#actor-state)
+
 ### Choose which function to call by name at runtime
 
 With the Named Functions extension, define a function with blocks and give it a name as you write your code. At runtime, pass the name as a string, for example from a variable. The extension looks up the function by that name and runs it. Use JSON for arguments and return values, with JSON Schema to validate each. [Named Functions guide](https://kubohiroya.github.io/turbowarp-named-functions/)
@@ -255,7 +259,7 @@ This repository holds no editor fork of its own. It builds Plus Editor from pinn
 | Plus Editor workbench | `turbowarp-plus-editor-workbench` (layout, sprite tabs, stage and its controls, menus, project dialogs, the backpack), `-windows` (in-page windows, menus, dialog actions, external surfaces and transfers), `-code-views` (code in tabs and windows, the detached palette, script layout, block field editing), `-sprite-panes` (assets, variables, messages, functions and the call graph, properties), `-fonts` (web fonts), `-host` (the host contract the family is written against), `-project-model` (UI-free project reads and edits, project-wide search and replace) |
 | Project folders and Git | `turbowarp-plus-editor-project-folder`, `turbowarp-plus-project-folder-starter` (move a project into a GitHub repository), `-git` (Local Git panel, publishing and repository creation), `-auth` (Git proxy sessions), and `sb3-toolchain` |
 | Extensions | `turbowarp-extension-loader` (verified loading), `turbowarp-extension-security-dialog` (review before running), `turbowarp-extension-data-editor` (form editing of extension data), `turbowarp-sb3-save-format` (storage-format vocabulary) |
-| Documents | `turbowarp-document-editor`, `turbowarp-document-data`, `turbowarp-document-source`, `turbowarp-structured-data`, `turbowarp-named-data`, `turbowarp-yaml-json` |
+| Documents | `turbowarp-document-editor`, `turbowarp-document-data`, `turbowarp-document-source`, `turbowarp-structured-data`, `turbowarp-named-data`, `turbowarp-yaml-json`, `turbowarp-plus-editor-actor-state` (actor-state documents and blocks) |
 | Reuse | `turbowarp-script-transfer` (`.blocks3` / `.stage3`) |
 
 **What lives here.** This repository holds no implementation packages of its own: new features go into family packages, and this repository only pins their versions and wires their entry points into the GUI (see [`AGENTS.md`](AGENTS.md)). That wiring lives in [`site/`](site/).

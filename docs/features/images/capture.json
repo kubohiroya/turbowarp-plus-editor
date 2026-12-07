@@ -1139,6 +1139,33 @@
       ],
       "method": "The new layout was enabled through its stored preference, and the folder was handed to the real folder picker through a CDP Input.dispatchDragEvent drop. Fixture: ネコのさんぽ / Cat Walk made with Project Folder Starter 0.4.6 from a fictional SB3 (ネコ / Cat: when the green flag is clicked, move 10 steps, say こんにちは / Hello! for 2 seconds), then notes committed on main, branch 12-neko-walk / 12-cat-walk with one more commit, and saved but uncommitted edits: move 25 steps, a new x position, a README line, a deleted and a new text file. origin is the public kubohiroya/turbowarp-kamishibai-app; nothing was fetched or pushed. Local Git opened from its tab after opening README.md from the project folder drawer. readme-block-diff is the element screenshot of the change card at a 1720 px wide viewport, so the previews fit the blocks at the code area scale. No UI text or image pixels altered.",
       "note": "Retaken for the Plus Editor wording in Git 0.37.1 (Highlight in Plus Editor / 編集画面で強調, …send a tag from Plus Editor / Plus Editor から送るには…). The Local Git screen now shows the Commit step, the commit timeline and the commit pane on the right, so the previews in current-git-blocks and current-git-commit fit their narrower frames. These figures were rendered on Linux, so the fonts differ from the earlier figures taken on macOS. The landing page now shows readme-block-diff for its diff detail instead of cropping current-git-blocks. current-git-after-merge was not retaken: it needs a pull request merged on GitHub and a local branch at its merge commit. The palette figures with the Editor Guide category (code-menu, edit-menu, editor-workspace-current, file-open-submenu, file-settings-submenu, git-folder-menu-current) wait for Plus Editor Guide 0.2.1."
+    },
+    {
+      "date": "2026-12-07",
+      "site": "https://kubohiroya.github.io/turbowarp-plus-editor/",
+      "url": "https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja and ?lang=en",
+      "siteRevision": "9e467c6119714088e6494969a86219885492bc2c",
+      "guiRevision": "ee8b44bfc8a40aa9afd62e459c6801216d7d01eb",
+      "editorVersion": "0.4.8",
+      "actorStateVersion": "0.1.3",
+      "workbenchVersion": "0.59.0",
+      "codeViewsVersion": "0.36.0",
+      "browser": "Playwright 1.64.1 Chromium, headless, ja-JP and en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "deviceScaleFactor": 2,
+      "imageSize": {
+        "width": 886,
+        "height": 1224
+      },
+      "images": [
+        "actor-state-palette.png",
+        "en/actor-state-palette.png"
+      ],
+      "method": "New figure, not a retake. The published Editor was opened with an empty project, the new layout was enabled from the logo menu, the アクターの状態 / Actor state category was opened, and the palette popup was made larger by dragging its bottom-right handle. The image is a viewport clip of the popup; no UI text or image pixels were altered, and the site revision was checked before and after the run.",
+      "note": "First figure for the actor-state blocks pinned in #996 (@kubohiroya/turbowarp-plus-editor-actor-state 0.1.3). The popup is cut off below ドラッグ / draggable, because the palette scrolls. The palette figures listed in the 2026-11-30 entry still wait for Plus Editor Guide 0.2.1; they now also lack this アクターの状態 / Actor state category."
     }
   ]
 }
