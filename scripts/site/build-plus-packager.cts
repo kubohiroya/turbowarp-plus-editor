@@ -54,6 +54,12 @@ for (const [name, file] of Object.entries({scaffolding: 'scaffolding-full.js', '
         throw new Error(`Patched scaffolding digest mismatch: ${file}`);
     }
 }
+// The built-in extensions a built HTML registers (site/extension-host/builtins.ts). Webpack 4 does not
+// read package exports, and the actor-state modules need the transpilation below.
+const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-actor-state');
+const guideExtensionEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
+// The YAML reader the actor-state blocks use is published as ES2022 modules.
+const yamlSource = require('./package-exports.cts').packageDirectory(createRequire(actorStateEntry), 'yaml');
 const config = withExtensionLoaderWebpack4({
     mode: 'production', context: gui,
     entry: path.resolve('site/packager/page.ts'),
@@ -62,14 +68,16 @@ const config = withExtensionLoaderWebpack4({
     resolve: {modules: [path.join(gui, 'node_modules'), path.resolve('node_modules'), 'node_modules'],
         alias: {'@turbowarp/packager-web$': path.join(packager, 'src/packager/web/export.js'),
             '@kubohiroya/turbowarp-extension-loader': loaderRoot,
-            '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor$': rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor')}},
+            '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor$': rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor'),
+            '@kubohiroya/turbowarp-plus-editor-actor-state$': actorStateEntry,
+            '@kubohiroya/turbowarp-plus-editor-guide/extension$': guideExtensionEntry}},
     module: {rules: [
         {test: /\.tsx?$/, include: [path.resolve('site')],
             loader: path.join(__dirname, 'transpile-local-typescript.cts')},
 
         {test: /\.js$/, include: [path.join(gui, 'src'), path.join(packager, 'src'), vmSource,
             path.resolve('site'), path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
-            path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor'))],
+            path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor')), path.dirname(actorStateEntry), yamlSource],
             loader: hostRequire.resolve('babel-loader'), options: {babelrc: false, configFile: false,
                 presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]}},
         {test: /\.png$/, loader: hostRequire.resolve('url-loader'), options: {limit: 1000000}}

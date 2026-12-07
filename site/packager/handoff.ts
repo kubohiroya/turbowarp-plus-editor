@@ -6,13 +6,14 @@ import {withPackagerFontFallbacks} from '@kubohiroya/turbowarp-plus-editor-fonts
 import {extensionProjectArchiveOptions} from '../extension-host/config.ts';
 import {PLUS_EXTENSION_LOADER_ENABLED} from '../extension-library/flags.ts';
 import {saveProjectForPackager} from '../project-payloads/host.ts';
+import {plusBuiltinExtensions} from '../extension-host/builtins.ts';
 
 export const serializeProjectForExport = vm => withPackagerFontFallbacks(vm, () => saveProjectForPackager(vm));
 export const createProjectPackager = ({enabled = PLUS_EXTENSION_LOADER_ENABLED,
     readProject = undefined,
     page = () => new URL(`${process.env.ROOT || './'}plus-packager.html`, location.href).href} = {}) => createHandoff({
     enabled, readProject, page, zip: JSZip, archiveOptions: extensionProjectArchiveOptions, origin: () => location.origin,
-    serialize: serializeProjectForExport,
+    serialize: serializeProjectForExport, builtinExtensions: plusBuiltinExtensions,
     withBusy: operation => withWaitCursor([globalThis.document], operation),
     reportError: error => {console.error(error); window.alert(packagerPageMessages('ja').handoffFailed(error as Error));}
 });
