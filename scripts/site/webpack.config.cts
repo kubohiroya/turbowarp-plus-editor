@@ -239,6 +239,11 @@ config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(trans
 const workbenchEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/host');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workbench$'] = workbenchEntry;
+// The actor-state blocks the integration registers in the VM. Webpack 4 does not read package exports, so the
+// entry needs an alias, and its modules need the transpilation below.
+const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-actor-state');
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-actor-state$'] = actorStateEntry;
+const actorStateSource = path.dirname(actorStateEntry);
 const workbenchSource = path.dirname(workbenchEntry);
 // The layout and the project search read projects through this package. Webpack 4 does not read
 // package exports, so each subpath needs an alias, and its modules need the transpilation below. The
@@ -419,7 +424,7 @@ config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.r
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
-    projectModelSource, windowsSource, spritePanesSource, testRunSource,
+    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
     ...(repositoryCreation ? [path.dirname(repositorySeedEntry)] : [])
 ],

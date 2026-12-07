@@ -12,6 +12,7 @@ import {
 } from '@kubohiroya/turbowarp-document-editor';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-plus-editor-guide/host';
+import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-script-transfer';
 
@@ -77,6 +78,7 @@ export const createPlusIntegration = ({
     stageControls = getStageControls,
     attachGuide = attachEditorGuide,
     registerGuide = installGuideExtension,
+    actorState = {register: registerActorStateExtension, attach: attachActorStateExtension},
     trustedExtensions = plusTrustedExtensions,
     installExtensionHost = installProjectToolsHost,
     libraryTab = createPlusLibraryTab({
@@ -106,6 +108,8 @@ export const createPlusIntegration = ({
      */
     installExtensionHost: (vm, options) => {
         registerGuide(vm);
+        // Registered before a project loads, so a project that uses the actor-state blocks finds them.
+        actorState.register(vm, {getLocale: options?.getLocale ?? (() => options?.locale)});
         return installExtensionHost(vm, options);
     },
     /**
@@ -198,6 +202,9 @@ export const createPlusIntegration = ({
         // stage instead of sitting in the bar.
         attached.push(installControlsDock(hostDocument, stageControls(vm)));
         attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly}));
+        // The actor-state blocks are in every palette, in the editor's language; the package owns them.
+        // With Scratch Blocks, a hat it writes into the shown workspace can be undone.
+        actorState.attach(vm, {locale, getBlockly}).catch(error => console.error(error));
         attached.push(attachAssetContextMenuIcons(hostDocument, getMessages));
         // Breakpoints marked on blocks; the debugger add-on does the pausing.
         attached.push(attachBreakpointMenu({vm, getBlockly, getLocale: () => locale}));

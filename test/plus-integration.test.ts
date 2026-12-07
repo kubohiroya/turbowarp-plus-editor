@@ -24,7 +24,8 @@ const fixture = () => {
             mounted.push(options);
             return {dispose: () => disposals.push('editor')};
         },
-        stageControls: () => service()
+        stageControls: () => service(),
+        actorState: {register: () => null, attach: async () => null}
     });
     return {integration, mounted, disposals};
 };
@@ -62,17 +63,39 @@ test('Guide receives the existing workspace context and is disposed with the att
     assert.equal(disposed, 1);
 });
 
-test('Guide is registered before the extension host can start loading a project', () => {
+test('Guide and actor state are registered before the extension host can start loading a project', () => {
     const calls: string[] = [];
     const vm = {};
     const host = {dispose() {}};
+    let getLocale: (() => string | undefined) | undefined;
     const integration = createPlusIntegration({
         mountEditor: () => null,
         registerGuide: received => {assert.equal(received, vm); calls.push('guide'); return true;},
+        actorState: {
+            register: (received, options) => {
+                assert.equal(received, vm); calls.push('actor-state'); getLocale = options.getLocale; return null;
+            },
+            attach: async () => null
+        },
         installExtensionHost: received => {assert.equal(received, vm); calls.push('host'); return host;}
     });
-    assert.equal(integration.installExtensionHost(vm, {}), host);
-    assert.deepEqual(calls, ['guide', 'host']);
+    let locale = 'en';
+    assert.equal(integration.installExtensionHost(vm, {getLocale: () => locale}), host);
+    assert.deepEqual(calls, ['guide', 'actor-state', 'host']);
+    locale = 'ja';
+    assert.equal(getLocale?.(), 'ja');
+});
+
+test('the actor-state blocks are attached with the VM, the locale and the Scratch Blocks of the workspace', () => {
+    const attached: unknown[][] = [];
+    const integration = createPlusIntegration({
+        mountEditor: () => ({dispose() {}}),
+        stageControls: () => service(),
+        actorState: {register: () => null, attach: async (vm, options) => {attached.push([vm, options]); return null;}}
+    });
+    const options = context();
+    integration.attachToWorkspace(options).dispose();
+    assert.deepEqual(attached, [[options.vm, {locale: 'ja', getBlockly: options.getBlockly}]]);
 });
 
 // There is no startup switch: the editor is always mounted, next to the dock. Whether a hat gets
