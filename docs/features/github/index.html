@@ -232,12 +232,12 @@ git config --local user.email "you@example.com"</code></pre>
 <p>「Check project」など必要な検査とレビューが済んだら、対象ブランチと最新の差分を確かめ、GitHubで選べる方式でマージします。「Squash and merge」は変更を1つのコミットにまとめます。</p>
 <h3 id="after-merge">マージ後に作品を開き直す</h3>
 <ol>
-<li>EditorまたはGitHubでマージしたPRを、ローカルGitの「マージ」で開きます。必要に応じて「GitHubからPR情報を読み直す」を押し、右側の「マージ後の反映」で取り込み先のブランチとマージコミットを確認します。</li>
+<li>Plus EditorまたはGitHubでマージしたPRを、ローカルGitの「マージ」で開きます。必要に応じて「GitHubからPR情報を読み直す」を押し、右側の「マージ後の反映」で取り込み先のブランチとマージコミットを確認します。</li>
 <li>作品を停止し、作業中の変更を保存してコミットします。メニューバーで取り込み先に切り替え、<a href="#push">fetchとpull</a>で更新します。履歴の分岐などでpullできない場合は、表示された理由を確認してください。</li>
-<li>「作品を再読込」を押し、「Editor で開いた版」のブランチ名とコミットIDを確かめます。取り込み先がマージ後に更新されていれば「マージを含む後続版」と表示されます。さらにpullすると「手元のブランチ」が進むため、作品に反映するには再度開き直します。</li>
+<li>「作品を再読込」を押し、「Plus Editor で開いた版」のブランチ名とコミットIDを確かめます。取り込み先がマージ後に更新されていれば「マージを含む後続版」と表示されます。さらにpullすると「手元のブランチ」が進むため、作品に反映するには再度開き直します。</li>
 </ol>
 <figure>
-<a href="../images/current-git-after-merge.png"><img src="../images/current-git-after-merge.png" width="356" height="397" alt="マージ後の反映。マージコミット、手元のブランチ、Editorで開いた版のコミットIDが一致している。" loading="lazy"></a>
+<a href="../images/current-git-after-merge.png"><img src="../images/current-git-after-merge.png" width="356" height="397" alt="マージ後の反映。マージコミット、手元のブランチ、Plus Editorで開いた版のコミットIDが一致している。" loading="lazy"></a>
 <figcaption>テスト用のGitHub応答を使った例。「作品を再読込」で開いた版がマージコミットと一致しています。</figcaption>
 </figure>
 <p>「ブランチを整理する」からGitHubのPRを開き、変更が取り込まれ、ほかの作業で使われていないPR用ブランチを確認します。不要であればGitHubの「Delete branch」で削除できます。ローカルの作業ブランチと<code>pr/番号</code>の確認用ブランチは、それぞれの変更を確認してからCLIなどで整理します。</p>

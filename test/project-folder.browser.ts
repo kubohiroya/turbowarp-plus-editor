@@ -936,7 +936,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     const savedDiff = savedPane.getByRole('region', {name: 'Project changes', exact: true});
     await savedDiff.locator('.twgit-review-script summary').first().click();
     await expect(savedDiff.locator('svg.blocklySvg').last()).toBeVisible();
-    await savedDiff.getByRole('button', {name: 'After · Highlight in Editor', exact: true}).click();
+    await savedDiff.getByRole('button', {name: 'After · Highlight in Plus Editor', exact: true}).click();
     await expect.poll(() => page.evaluate(() => (window as any).ScratchBlocks.getMainWorkspace().getAllBlocks(false)
         .some(block => block.getSvgRoot()?.classList.contains('twgit-changed-block')))).toBe(true);
     await page.getByRole('tab', {name: 'Local Git', exact: true}).click();
