@@ -41,6 +41,8 @@
 
 パレットの検索は表示中の全カテゴリを横断します。使うブロックグループはスプライト・背景ごとに選べ、グループをピンで広げたり並べ替えたりできます。表示設定と順序は作品と一緒に保存されます。[ブロックを探して整理する](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/)
 
+パレットのカテゴリを右クリックすると、縦表示と横表示を切り替えられます。初期表示は Scratch 配置では縦、Plus 配置では横です。
+
 ### Z配置・N配置でスクリプトを順に読む
 
 コードの背景を右クリックし、**コードの並びの見え方を変更する**からZ配置・N配置を選ぶと、スクリプトを間隔のある縦一列で読めます。ミニマップも表示中の配置に追従します。スクリプトをクリックすると、自由配置での位置を保ったまま内容を編集できます。左縁の▼／▶で個別に折りたたみを切り替え、背景の右クリックでは**すべて折りたたむ**／**折りたたみをすべて解除**を選べます。矢印は右へ張り出して大きく曲がり、左から入る矢印のための余白も確保します。[コードの並びの見え方](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/#arrange)
@@ -232,6 +234,7 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
 | `twPlusWorkspaceMinimap=0` | コード領域のミニマップを隠す |
 | `twPlusSaveWorkspace=0` | 画面（ドロワー・タブ・ペイン）を SB3 や作品フォルダに保存しない |
 | `twPlusPaletteCategoryReorder=0` | パレットのカテゴリを長押しで並べ替えない |
+| `twPlusHorizontalBlockPalette=0` | パレットの右クリックメニューから縦・横の切り替えを外す |
 | `twPlusPaletteDeletePreview=0` | ブロックをパレットへドラッグしたときのごみ箱表示を出さない |
 | `twPlusContextMenuIcons=0` | コンテキストメニューのアイコンを出さない |
 | `twPlusDockview=0` | 組み込み文書をDockviewのタブではなく以前のモーダルで開く |
