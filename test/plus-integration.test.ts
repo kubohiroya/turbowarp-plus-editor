@@ -86,7 +86,7 @@ test('Guide and actor state are registered before the extension host can start l
     assert.equal(getLocale?.(), 'ja');
 });
 
-test('the actor-state blocks are attached with the VM and the locale of the workspace', () => {
+test('the actor-state blocks are attached with the VM, the locale and the Scratch Blocks of the workspace', () => {
     const attached: unknown[][] = [];
     const integration = createPlusIntegration({
         mountEditor: () => ({dispose() {}}),
@@ -95,7 +95,7 @@ test('the actor-state blocks are attached with the VM and the locale of the work
     });
     const options = context();
     integration.attachToWorkspace(options).dispose();
-    assert.deepEqual(attached, [[options.vm, {locale: 'ja'}]]);
+    assert.deepEqual(attached, [[options.vm, {locale: 'ja', getBlockly: options.getBlockly}]]);
 });
 
 // There is no startup switch: the editor is always mounted, next to the dock. Whether a hat gets

@@ -203,7 +203,8 @@ export const createPlusIntegration = ({
         attached.push(installControlsDock(hostDocument, stageControls(vm)));
         attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly}));
         // The actor-state blocks are in every palette, in the editor's language; the package owns them.
-        actorState.attach(vm, {locale}).catch(error => console.error(error));
+        // With Scratch Blocks, a hat it writes into the shown workspace can be undone.
+        actorState.attach(vm, {locale, getBlockly}).catch(error => console.error(error));
         attached.push(attachAssetContextMenuIcons(hostDocument, getMessages));
         // Breakpoints marked on blocks; the debugger add-on does the pausing.
         attached.push(attachBreakpointMenu({vm, getBlockly, getLocale: () => locale}));
