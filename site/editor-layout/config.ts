@@ -18,13 +18,15 @@ export const dockviewSpriteTabsEnabled = layoutFlags.standardLayout &&
 const desktopHost = typeof window !== 'undefined' && (window as Window & {
     EditorPreload?: {
         externalYaml?: ExternalYamlFilePort;
+        localGitAuthor?(): Promise<unknown>;
         /** The key the Dockview layout of an opened SB3 is kept under. */
         workspaceProjectKey?(fileId: string): string | null;
         workspaceLayouts?: DesktopWorkspaceLayouts | null;
     };
 }).EditorPreload;
+// The Git workspace uses document tabs in the Desktop editor even without external YAML access.
 export const dockviewMultiViewEnabled = dockviewSpriteTabsEnabled && startupParams.get('twPlusDockview') !== '0' &&
-    (typeof EditorPreload === 'undefined' || Boolean(desktopHost && desktopHost.externalYaml));
+    (!desktopHost || Boolean(desktopHost.externalYaml) || typeof desktopHost.localGitAuthor === 'function');
 export const externalYamlPort = dockviewMultiViewEnabled && desktopHost && desktopHost.externalYaml;
 export const desktopProjectKey = desktopHost && desktopHost.workspaceProjectKey;
 export const desktopWorkspaceLayoutStore = desktopHost?.workspaceLayouts ?
