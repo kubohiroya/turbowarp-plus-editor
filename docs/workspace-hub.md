@@ -1,6 +1,6 @@
 # 複数プロジェクトの編集状態の共有（workspace-hub）
 
-基準：2026-12-08。設計が済み、実装はまだ（段階1のテストを作成中）。
+基準：2026-12-08。設計と段階1のテストが済み、実装はまだ。
 
 同じブラウザーで開いた複数のプロジェクトの編集状態を SharedWorker にまとめ、各タブをその状態を操作する UI にする。エピックは [#992](https://github.com/kubohiroya/turbowarp-plus-editor/issues/992)、構想は [#986](https://github.com/kubohiroya/turbowarp-plus-editor/issues/986)。
 
@@ -17,7 +17,7 @@
 | 実現可能性の検証（[#987](https://github.com/kubohiroya/turbowarp-plus-editor/issues/987)） | [検証の記録](https://github.com/kubohiroya/turbowarp-plus-editor-workspace-hub/blob/main/docs/feasibility.ja.md)、[検証の結論](https://github.com/kubohiroya/turbowarp-plus-editor/issues/987#issuecomment-7499016007) |
 | 基本設計（[#988](https://github.com/kubohiroya/turbowarp-plus-editor/issues/988)） | [basic-design.ja.md](https://github.com/kubohiroya/turbowarp-plus-editor-workspace-hub/blob/main/docs/basic-design.ja.md)、[合意](https://github.com/kubohiroya/turbowarp-plus-editor/issues/988#issuecomment-7499283816) |
 | 詳細設計（[#989](https://github.com/kubohiroya/turbowarp-plus-editor/issues/989)） | [detailed-design.ja.md](https://github.com/kubohiroya/turbowarp-plus-editor-workspace-hub/blob/main/docs/detailed-design.ja.md)、型は [src/types.ts](https://github.com/kubohiroya/turbowarp-plus-editor-workspace-hub/blob/main/src/types.ts) |
-| テストの作成（[#990](https://github.com/kubohiroya/turbowarp-plus-editor/issues/990)） | 作成中 |
+| テストの作成（[#990](https://github.com/kubohiroya/turbowarp-plus-editor/issues/990)） | 段階1のテストを [test/](https://github.com/kubohiroya/turbowarp-plus-editor-workspace-hub/tree/main/test) に置いた。実装の前なので、CI は全件が `NotImplementedError` で失敗していることを確かめる。本リポジトリの PE-01〜08 は todo として記録し、実装（#991）のときに移す |
 | 実装（[#991](https://github.com/kubohiroya/turbowarp-plus-editor/issues/991)） | 未着手 |
 
 ## 本リポジトリに関わる決定
