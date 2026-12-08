@@ -1166,6 +1166,63 @@
       ],
       "method": "New figure, not a retake. The published Editor was opened with an empty project, the new layout was enabled from the logo menu, the アクターの状態 / Actor state category was opened, and the palette popup was made larger by dragging its bottom-right handle. The image is a viewport clip of the popup; no UI text or image pixels were altered, and the site revision was checked before and after the run.",
       "note": "First figure for the actor-state blocks pinned in #996 (@kubohiroya/turbowarp-plus-editor-actor-state 0.1.3). The popup is cut off below ドラッグ / draggable, because the palette scrolls. The palette figures listed in the 2026-11-30 entry still wait for Plus Editor Guide 0.2.1; they now also lack this アクターの状態 / Actor state category."
+    },
+    {
+      "date": "2026-12-08",
+      "site": "https://kubohiroya.github.io/turbowarp-plus-editor/",
+      "url": "https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&twPlusStandardLayout=1 and ?lang=en&twPlusStandardLayout=1",
+      "siteRevision": "6cde17ee782804d3d667f72069aaf80eadab2792",
+      "guiRevision": "ee8b44bfc8a40aa9afd62e459c6801216d7d01eb",
+      "editorVersion": "0.4.8",
+      "guideVersion": "0.2.1",
+      "actorStateVersion": "0.1.3",
+      "workbenchVersion": "0.59.0",
+      "codeViewsVersion": "0.36.0",
+      "browser": "Playwright 1.64.1 Chromium, headless, ja-JP and en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 940
+      },
+      "deviceScaleFactor": 1,
+      "images": [
+        "code-menu.png",
+        "edit-menu.png",
+        "file-open-submenu.png",
+        "file-settings-submenu.png",
+        "editor-workspace-current.png",
+        "en/code-menu.png",
+        "en/edit-menu.png",
+        "en/file-open-submenu.png",
+        "en/file-settings-submenu.png",
+        "en/editor-workspace-current.png"
+      ],
+      "method": "Retake of the palette figures deferred in the 2026-11-30 entry. The published Editor was opened with twPlusStandardLayout=1 so the Plus file menu and the horizontal palette are in place, Ball Demo Plus was loaded through project_url, and each menu was opened by clicking the menu bar after a click on empty canvas closed the previous one. For editor-workspace-current the pointer was left over the code area so the minimap is visible. The images are viewport clips; no UI text or image pixels were altered, and the site revision was checked before and after the run.",
+      "note": "Taken once Plus Editor Guide 0.2.1 was pinned (#998), so the palette category reads Plus Editor 案内 / Plus Editor Guide and the アクターの状態 / Actor state category from #996 is present. code-menu and edit-menu are a little wider than before (627 and 727 px); the other sizes are unchanged. editor-workspace-current now also shows the zoom buttons, which the pointer position brings up together with the minimap. git-folder-menu-current.png and en/git-folder-menu-current.png are still not retaken: they need a project folder with Git set up, which the headless run cannot create."
+    },
+    {
+      "date": "2026-12-08",
+      "site": "https://kubohiroya.github.io/turbowarp-plus-editor/",
+      "url": "https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&twPlusStandardLayout=1 and ?lang=en&twPlusStandardLayout=1",
+      "siteRevision": "f904c8746a0a91dea0f669c0c0c2eaa8958ac6c3",
+      "guiRevision": "ee8b44bfc8a40aa9afd62e459c6801216d7d01eb",
+      "editorVersion": "0.4.8",
+      "guideVersion": "0.2.1",
+      "actorStateVersion": "0.1.3",
+      "projectFolderVersion": "0.24.1",
+      "gitVersion": "0.37.3",
+      "starterVersion": "0.4.6",
+      "browser": "Playwright 1.64.1 Chromium, headless, ja-JP and en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 940
+      },
+      "deviceScaleFactor": 1,
+      "images": [
+        "git-folder-menu-current.png",
+        "en/git-folder-menu-current.png"
+      ],
+      "method": "The last figure deferred in the 2026-11-30 entry. A project folder was built locally from docs/features/ball-demo/Ball Demo.sb3 with Project Folder Starter 0.4.6 init, which also makes the Git repository and the import commit. The folder was written into the browser storage of the published Editor (the origin private file system under turbowarp-plus/projects, with the matching entry under turbowarp-plus/project-info), and then opened through the normal commands: File > Open from Another Location > Open Folder Saved in This Browser, and Open on the Ball-Demo entry, which the Editor shows as Local Git on main. The File menu was then opened and the viewport clipped. No UI text or image pixels were altered, no GitHub sign-in or remote access took place, and the site revision was checked before and after the run.",
+      "note": "Replaces the figures taken on 2026-12-01, which still showed the old エディター案内 / Editor Guide category and lacked アクターの状態 / Actor state. The English figure is now 904 px wide so the Actor state category fits; the Japanese one stays 870 px. The example project is Ball Demo, so its sprite keeps its Japanese name ボール in both languages, as in the other Ball Demo figures. The 2026-11-30 entry has no deferred figures left."
     }
   ]
 }
