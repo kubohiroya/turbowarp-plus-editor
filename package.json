@@ -97,6 +97,7 @@
     "@kubohiroya/turbowarp-plus-editor-test": "0.6.3",
     "@kubohiroya/turbowarp-plus-editor-windows": "0.3.0",
     "@kubohiroya/turbowarp-plus-editor-workbench": "0.59.0",
+    "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.1.0",
     "@kubohiroya/turbowarp-plus-project-folder-starter": "0.4.6",
     "@kubohiroya/turbowarp-structured-data": "0.12.2",
     "@kubohiroya/turbowarp-yaml-json": "0.12.2",
@@ -123,7 +124,7 @@
     "@kubohiroya/turbowarp-document-editor": "0.4.0",
     "@kubohiroya/turbowarp-plus-editor-guide": "0.2.1",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.3",
-    "@kubohiroya/turbowarp-script-transfer": "0.3.1",
+    "@kubohiroya/turbowarp-script-transfer": "0.4.0",
     "@turbowarp/jszip": "^3.12.0"
   },
   "bin": {

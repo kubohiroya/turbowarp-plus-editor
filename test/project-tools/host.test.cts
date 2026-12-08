@@ -138,14 +138,17 @@ test('real VM streams Standard and Plus saves from a verified snapshot', async (
     } finally { await host.dispose(); vm.runtime.dispose(); }
 });
 
-test('the pinned GUI prepares a save before opening its writable and honors an explicit save override', async () => {
+test('the pinned GUI prepares a save before opening its writable, names where it saves and honors an explicit save override', async () => {
     const patch = require('../../scripts/site/connect-project-save.cts');
     const source = readFileSync(join(root, 'src/containers/sb3-downloader.jsx'), 'utf8');
     const {code} = transformSync(patch(source), {loader: 'jsx', format: 'cjs'});
     const steps = [];
     const digestError = new Error('Extension digest mismatch');
     let valid = false;
-    const prepare = async () => {
+    const targets = [];
+    // The fourth argument names where the save goes, for the workspace hub's arbitration (PE-08).
+    const prepare = async (_vm, _serialize, _current, target) => {
+        targets.push(target);
         steps.push('verify');
         if (!valid) throw digestError;
         return {
@@ -192,6 +195,7 @@ test('the pinned GUI prepares a save before opening its writable and honors an e
     await storage.download('target.sb3', serialize, current);
     assert.deepEqual(steps, ['verify', 'open', 'prepared', 'stream', 'write', 'close', 'commit',
         'verify', 'prepared', 'blob', 'download', 'commit']);
+    assert.deepEqual(targets.slice(-2), [{kind: 'handle', handle}, {kind: 'download', filename: 'target.sb3'}]);
 });
 
 test('normal startup removes the corner log and opens failed-load diagnostics with metadata editing disabled', async () => {

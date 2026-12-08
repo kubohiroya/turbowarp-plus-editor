@@ -3,7 +3,7 @@ import ts from 'typescript';
 /** Additional checks for feature facades. Native host adapters remain explicitly inventoried. */
 export const strictFeatureFacades = [
     'site/packager/page.ts', 'site/packager/handoff.ts', 'site/trusted-extensions.ts',
-    'site/project-folder-host.ts', 'site/test-run/editor.ts', 'site/test-run/frame.ts'
+    'site/project-folder-host.ts', 'site/test-run/editor.ts', 'site/test-run/frame.ts', 'site/workspace-hub.ts'
 ];
 
 export function featureFacadeViolations(filename: string, text: string): string[] {

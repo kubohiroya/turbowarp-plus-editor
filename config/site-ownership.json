@@ -5,7 +5,8 @@
     "site/project-folder-host.ts",
     "site/test-run/editor.ts",
     "site/test-run/frame.ts",
-    "site/trusted-extensions.ts"
+    "site/trusted-extensions.ts",
+    "site/workspace-hub.ts"
   ],
   "native-gui-adapter": [
     "site/context-menu-icons/index.ts",

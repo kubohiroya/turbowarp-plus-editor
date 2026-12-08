@@ -32,7 +32,8 @@ import {createPlusLibrary} from './extension-library/plus-library.tsx';
 import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
-import {attachProjectFolder} from './project-folder-host.ts';
+import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
+import {connectWorkspaceHub, sharedScriptClipboard} from './workspace-hub.ts';
 import {webFontOwnsKeyEvent} from '@kubohiroya/turbowarp-plus-editor-fonts/web-fonts';
 import getStageControls from '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls';
 import {installImeKeyInput} from '@kubohiroya/turbowarp-plus-editor-workbench/ime-key';
@@ -87,10 +88,12 @@ export const createPlusIntegration = ({
     projectPackager = plusProjectPackager,
     securityReview = plusSecurityReview,
     scriptTransfer = {
-        attach: context => attachScriptTransfer({...context, projectTransfer: desktopProjectTransfer(context.document, 'script')}),
+        attach: context => attachScriptTransfer({...context, projectTransfer: desktopProjectTransfer(context.document, 'script'),
+            sharedClipboard: sharedScriptClipboard(context.document)}),
         stageMenu: stageTransferMenu, finalizeMenu: items => finalizeTransferMenu(items, {addonMessages})
     },
-    blockEditor = plusBlockEditor
+    blockEditor = plusBlockEditor,
+    workspaceHub = connectWorkspaceHub
 }) => ({
     // Transfer is always supplied: there is no startup switch, and rollback reverts the integration.
     scriptTransfer,
@@ -110,7 +113,12 @@ export const createPlusIntegration = ({
         registerGuide(vm);
         // Registered before a project loads, so a project that uses the actor-state blocks finds them.
         actorState.register(vm, {getLocale: options?.getLocale ?? (() => options?.locale)});
-        return installExtensionHost(vm, options);
+        const host = installExtensionHost(vm, options);
+        // The tab joins the workspace hub with the VM; where it works alone, the host is returned unchanged.
+        const hub = workspaceHub(vm, {document: options?.document ?? globalThis.document,
+            getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en',
+            readFolderHandle: () => projectFolderDirectory(vm) ?? null});
+        return hub ? {...host, dispose() { hub.dispose(); return host.dispose(); }} : host;
     },
     /**
      * The tab this distribution adds to the extension library: its tag, its icon and what to

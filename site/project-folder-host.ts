@@ -6,6 +6,7 @@ import {hasProjectVersionValidator, validateProjectVersion, packProjectVersion,
     openProjectVersionPreview, openProjectVersionEditor} from './git-project-preview.ts';
 import * as tools from './project-tools/index.ts';
 import {runSavedGenerationTests} from './test-run/editor.ts';
+import {withFolderSaveArbitration} from './workspace-hub.ts';
 export type {ProjectFolderWorkflows} from '@kubohiroya/turbowarp-plus-editor-workbench/project-folder-workflows';
 
 type Services = Parameters<typeof createProjectFolderIntegration>[0];
@@ -64,7 +65,8 @@ const integration = createProjectFolderIntegration({
     unpackProject: typeof __TW_PLUS_UNPACK_PROJECT_FOLDER__ === 'function' ? __TW_PLUS_UNPACK_PROJECT_FOLDER__ : undefined,
     createCommitQueue: typeof __TW_PLUS_CREATE_SAVE_COMMIT_QUEUE__ === 'function' ? __TW_PLUS_CREATE_SAVE_COMMIT_QUEUE__ : undefined,
     createCommitJournal: typeof __TW_PLUS_CREATE_SAVE_COMMIT_JOURNAL__ === 'function' ? __TW_PLUS_CREATE_SAVE_COMMIT_JOURNAL__ : undefined,
-    saveWithLock: typeof __TW_PLUS_PROJECT_SAVE_LOCK__ === 'function' ? __TW_PLUS_PROJECT_SAVE_LOCK__ : undefined,
+    // A folder save asks the workspace hub first, outside the save lock; alone, it is the lock as before.
+    saveWithLock: withFolderSaveArbitration(typeof __TW_PLUS_PROJECT_SAVE_LOCK__ === 'function' ? __TW_PLUS_PROJECT_SAVE_LOCK__ : undefined),
     versions: {available: hasProjectVersionValidator, validate: validateProjectVersion, pack: packProjectVersion,
         preview: openProjectVersionPreview, edit: openProjectVersionEditor},
     runSavedGenerationTests,

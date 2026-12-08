@@ -84,6 +84,13 @@ config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [{
     transform: (source, file) => rootRequire('esbuild').transformSync(source.toString(),
         {loader: 'ts', target: 'es2017', sourcefile: file}).code
 }]}));
+// The workspace hub's SharedWorker (site/workspace-hub.ts): one script, served from this origin at a path
+// that names the pinned version, so a tab of a newer build does not join an older build's worker.
+const workspaceHubWorker = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workspace-hub/hub-worker.js');
+const workspaceHubVersion = JSON.parse(fs.readFileSync(path.join(path.dirname(workspaceHubWorker), '..', 'package.json'), 'utf8')).version;
+config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [{
+    from: workspaceHubWorker, to: `static/workspace-hub/${workspaceHubVersion}/hub-worker.js`
+}]}));
 const bffOrigin = process.env.TW_PLUS_GIT_BFF_ORIGIN;
 const proxyOrigin = process.env.TW_PLUS_GIT_PROXY_ORIGIN;
 const cloudflareGit = bffOrigin || proxyOrigin ? {bffOrigin, proxyOrigin} : null;
@@ -93,6 +100,7 @@ if (cloudflareGit && ![bffOrigin, proxyOrigin].every(value => {
 })) throw new Error('Cloudflare Git requires both exact HTTPS origins');
 config.plugins.push(new (hostRequire('webpack').DefinePlugin)({
     __TW_PLUS_EDITOR_VERSION__: JSON.stringify(rootRequire('./package.json').version),
+    __TW_PLUS_WORKSPACE_HUB_VERSION__: JSON.stringify(workspaceHubVersion),
     __TW_PLUS_LOCAL_CATALOG__: JSON.stringify(localCatalog),
     __TW_PLUS_GIT_CLOUDFLARE__: JSON.stringify(cloudflareGit),
     __TW_PLUS_REPOSITORY_LICENSES__: JSON.stringify(repositoryLicenses),
@@ -234,6 +242,10 @@ for (const name of ['react', 'react-dom', 'prop-types', 'lodash.bindall', '@turb
 // say is this distribution's rather than part of the editor's translations. CSS and images need no
 // rule of their own: the host's rules for those match by extension alone, so a stylesheet imported
 // from here becomes a CSS module exactly as one of its own does.
+// The workspace hub's tab side (site/workspace-hub.ts). Webpack 4 does not read package exports, so the entry
+// needs an alias, and its modules need the transpilation below.
+const workspaceHubSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workspace-hub'));
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workspace-hub$'] = path.join(workspaceHubSource, 'index.js');
 const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-script-transfer'));
 config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(transferSource, 'index.js');
 const workbenchEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
@@ -426,7 +438,7 @@ config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.r
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
-    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource,
+    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource, workspaceHubSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
     ...(repositoryCreation ? [path.dirname(repositorySeedEntry)] : [])
 ],
