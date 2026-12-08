@@ -21,6 +21,7 @@
 | [project-tools.md](project-tools.md) | 作品のプロパティと診断 | 2026-11-19 |
 | [sb3-save-format.md](sb3-save-format.md) | SB3 の保存形式の指定と読み込み | 2026-11-16 |
 | [script-stage-transfer.md](script-stage-transfer.md) | スクリプトとステージの転送。仕様の正本は script-transfer リポジトリ | 2026-11-25 |
+| [workspace-hub.md](workspace-hub.md) | 複数プロジェクトの編集状態の共有（SharedWorker）。設計の正本は workspace-hub リポジトリ | 2026-12-08 |
 | [local-catalog-preview.md](local-catalog-preview.md) | ローカルのカタログ表示差分を確認する | 2026-11-16 |
 | [resource-declarations.ja.md](resource-declarations.ja.md) | リソース利用宣言の接続と検証 | 2026-11-21 |
 | [preview-reload-overlay.ja.md](preview-reload-overlay.ja.md) | 紙芝居プレビューのリロード状態 UI。CSS は `site/source.json` のコミットと SHA-256 で固定 | 2026-11-10 |
