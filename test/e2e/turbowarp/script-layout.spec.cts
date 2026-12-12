@@ -277,7 +277,7 @@ test('code view order and rearrangement preview preserve script connections and 
     await page.getByRole('button', {name: '繰り返し', exact: true}).click();
     await expect.poll(positions).toEqual(moved);
 
-    await page.getByRole('tab', {name: 'コスチューム', exact: true}).click();
+    await page.getByRole('tab', {name: 'コスチューム画像', exact: true}).click();
     await code.click();
     await expect(rearrange).toBeDisabled();
     await code.click();
