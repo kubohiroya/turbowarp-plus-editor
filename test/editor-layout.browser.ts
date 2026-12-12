@@ -2214,16 +2214,16 @@ test('sprite and backdrop menus open and select numbered Dockview tabs', {timeou
     await expect(page.getByRole('dialog', {name: rename})).toBeVisible();
     await page.keyboard.press('Escape');
 
-    await section('コスチューム').click();
+    await section('コスチューム画像').click();
     await clone('Pane sprite');
     await expect(tab('Pane sprite(3)')).toHaveAttribute('aria-selected', 'true');
-    await expect(section('コスチューム')).toHaveAttribute('aria-selected', 'true');
+    await expect(section('コスチューム画像')).toHaveAttribute('aria-selected', 'true');
     await clone('Pane sprite(3)');
     await expect(tab('Pane sprite(4)')).toHaveAttribute('aria-selected', 'true');
     await expect(groups).toHaveCount(1);
     await section('自由配置').click();
     await chooseView(tile, 'Pane sprite(3)');
-    await expect(section('コスチューム')).toHaveAttribute('aria-selected', 'true');
+    await expect(section('コスチューム画像')).toHaveAttribute('aria-selected', 'true');
     await tile.click();
     await expect(tab('Pane sprite')).toHaveAttribute('aria-selected', 'true');
 
@@ -2935,7 +2935,7 @@ test('editor pane headings and message diagrams follow the active target', {time
     const section = (name: string) => toolbar.getByRole('tab', {name, exact: true});
     await expect(heading).toHaveCount(0);
     await section('変数').hover();
-    await expect(toolbar.locator('.tw-plus-sprite-toolbar-tooltip')).toHaveText('スプライトのプロパティと変数');
+    await expect(toolbar.getByRole('menuitemradio', {name: 'スプライトのプロパティと変数', exact: true})).toHaveText('スプライトのプロパティと変数');
     await section('変数').click();
     const visibility = page.getByRole('radiogroup', {name: '表示', exact: true});
     for (const [label, visible] of [['表示しない', false], ['表示する', true]] as const) {
@@ -2944,7 +2944,7 @@ test('editor pane headings and message diagrams follow the active target', {time
         await expect(choice).toBeChecked();
         await expect.poll(() => page.evaluate(() => vm.editingTarget.visible)).toBe(visible);
     }
-    for (const [tab, title] of [['コスチューム', 'コスチューム'], ['音', '音'],
+    for (const [tab, title] of [['コスチューム画像', 'コスチューム画像'], ['音', '音'],
         ['変数', 'スプライトのプロパティと変数'], ['メッセージ', 'メッセージ']]) {
         await section(tab).click();
         await expect(heading).toHaveText(title);
@@ -2994,8 +2994,8 @@ test('editor pane headings and message diagrams follow the active target', {time
     await expect(heading).toHaveCount(0);
     await section('グローバル変数').click();
     await expect(heading).toHaveText('グローバル変数');
-    await section('背景').click();
-    await expect(heading).toHaveText('背景');
+    await section('背景画像').click();
+    await expect(heading).toHaveText('背景画像');
     await section('メッセージ').click();
     // The stage only receives the message, so the pane opens on what it receives.
     await expect(sides).toHaveText(['送信0', '受信1']);
@@ -3098,7 +3098,7 @@ test('the hats and functions list and the calls section show each script alone i
     // The sprite's own view keeps its section buttons; the view of one script has none.
     const toolbar = page.locator('.tw-plus-sprite-toolbar');
     await expect.poll(() => toolbar.first().getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.getAttribute('aria-label'))))
-        .toEqual(['自由配置', 'ハット・関数一覧', '呼び出し関係', 'コスチューム', '音', '変数', 'メッセージ']);
+        .toEqual(['自由配置', 'ハット・関数一覧', '呼び出し関係', 'コスチューム画像', '音', '変数', 'メッセージ']);
     // A body block opens its own script, with the list beside the individual editor.
     const body = page.locator('.dv-active-group .blocklyBlockCanvas [data-id="layout-steps"] > .blocklyBlockBackground');
     await body.click({button: 'right', position: {x: 12, y: 16}});
