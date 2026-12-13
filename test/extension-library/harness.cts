@@ -28,6 +28,9 @@ const saveFormatEntry = path.resolve(path.dirname(saveFormatManifest), require(s
 const previousLoad = Module._load;
 Module._load = function (request, ...rest) {
     if (request === saveFormat) return previousLoad.call(this, saveFormatEntry, ...rest);
+    if (request === '@tw-plus/gui-mode') {
+        return previousLoad.call(this, path.join(root, 'src/reducers/mode.js'), ...rest);
+    }
     // Resolved to a path first: requiring through the host's own require would come back here and
     // ask for the same name again.
     const redirected = shared.has(request) || request.startsWith('react-dom/');
