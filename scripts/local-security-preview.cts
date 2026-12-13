@@ -88,6 +88,7 @@ interface PreviewManifest {
     iframeWorkerAsset?: string;
     securityPreview?: Record<string, unknown>;
     projectOpenTabsPreview?: Record<string, unknown>;
+    guidePreview?: Record<string, unknown>;
     commit?: string;
     dirty?: boolean;
     hostCommit?: string;
@@ -180,6 +181,24 @@ async function buildSnapshot (port) {
             revision: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: workbenchRoot, encoding: 'utf8'}).trim(),
             dirty: Boolean(execFileSync('git', ['status', '--porcelain'], {cwd: workbenchRoot, encoding: 'utf8'}).trim())};
     }
+    const guideRoot = process.env.TW_PLUS_GUIDE_PREVIEW_ROOT;
+    let guidePreview;
+    if (guideRoot) {
+        if (!path.isAbsolute(guideRoot)) throw new Error('TW_PLUS_GUIDE_PREVIEW_ROOT must be absolute');
+        const pkg = JSON.parse(await fs.readFile(path.join(guideRoot, 'package.json'), 'utf8'));
+        if (pkg.name !== '@kubohiroya/turbowarp-plus-editor-guide') throw new Error('Unexpected guide preview package');
+        const entries = {};
+        for (const [entry, value] of Object.entries(pkg.exports)) {
+            const file = (value as {require?: string}).require;
+            if (!file) continue;
+            const target = path.join(guideRoot, file);
+            entries[entry] = digest(await fs.readFile(target));
+            config.resolve.alias[pkg.name + (entry === '.' ? '' : entry.slice(1)) + '$'] = target;
+        }
+        guidePreview = {root: guideRoot, entries,
+            revision: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: guideRoot, encoding: 'utf8'}).trim(),
+            dirty: Boolean(execFileSync('git', ['status', '--porcelain'], {cwd: guideRoot, encoding: 'utf8'}).trim())};
+    }
     // Keep the site's companion pages and entries so editor windows can complete their handshake.
     config.output.path = directory;
     console.log('エディターと全ワーカーを専用ディレクトリへビルドしています…');
@@ -192,6 +211,26 @@ async function buildSnapshot (port) {
     });
     if (stats.hasWarnings()) console.warn(stats.toString({all: false, warnings: true}));
     await createFixture(directory, port);
+    const lessonAssets = process.env.TW_PLUS_LESSONS_PREVIEW_DIR;
+    if (lessonAssets) {
+        if (!path.isAbsolute(lessonAssets)) throw new Error('TW_PLUS_LESSONS_PREVIEW_DIR must be absolute');
+        await fs.cp(lessonAssets, path.join(directory, 'lessons'), {recursive: true});
+    }
+    const guideDocs = process.env.TW_PLUS_GUIDE_DOCS_PREVIEW_DIR;
+    if (guideDocs) {
+        if (!path.isAbsolute(guideDocs)) throw new Error('TW_PLUS_GUIDE_DOCS_PREVIEW_DIR must be absolute');
+        await fs.cp(guideDocs, path.join(directory, 'features'), {recursive: true});
+    }
+    const specialistRoot = process.env.TW_PLUS_SPECIALIST_PREVIEW_ROOT;
+    if (specialistRoot) {
+        if (!path.isAbsolute(specialistRoot)) throw new Error('TW_PLUS_SPECIALIST_PREVIEW_ROOT must be absolute');
+        for (const entry of await fs.readdir(specialistRoot, {withFileTypes: true})) {
+            if (!entry.isDirectory()) continue;
+            const docs = path.join(specialistRoot, entry.name, 'docs');
+            if (!await fs.stat(path.join(docs, 'talk-lessons/index.json')).catch(() => null)) continue;
+            await fs.cp(docs, path.join(directory, 'specialists', entry.name), {recursive: true});
+        }
+    }
     const manifest = await createManifest(directory, port);
     const iframeWorker = stats.compilation.modules.find(module => module.resource &&
         module.resource.endsWith('/extension-support/tw-iframe-extension-worker.js'));
@@ -201,6 +240,7 @@ async function buildSnapshot (port) {
     if (workerAsset) manifest.iframeWorkerAsset = workerAsset;
     if (securityPreview) manifest.securityPreview = securityPreview;
     if (projectOpenTabsPreview) manifest.projectOpenTabsPreview = projectOpenTabsPreview;
+    if (guidePreview) manifest.guidePreview = guidePreview;
     manifest.commit = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: repo, encoding: 'utf8'}).trim();
     manifest.dirty = Boolean(execFileSync('git', ['status', '--porcelain'], {cwd: repo, encoding: 'utf8'}).trim());
     manifest.hostCommit = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: hostRoot, encoding: 'utf8'}).trim();
@@ -230,7 +270,8 @@ function createServer (directory, manifest) {
         response.setHeader('Cache-Control', 'no-store');
         response.setHeader('X-Content-Type-Options', 'nosniff');
         try {
-            const name = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1) || 'editor.html';
+            let name = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1) || 'editor.html';
+            if (name.endsWith('/')) name += 'index.html';
             const listed = Object.prototype.hasOwnProperty.call(manifest.files, name);
             if (!listed && name !== 'preview-manifest.json') {
                 response.writeHead(404).end('Not found');
