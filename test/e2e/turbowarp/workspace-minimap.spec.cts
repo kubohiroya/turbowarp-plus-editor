@@ -61,7 +61,7 @@ test('the sprite costume stays aligned above the minimap when its code is undock
 test('the workspace minimap follows blocks, viewport and code tab visibility', async ({page, evidence}) => {
     const minimap = page.locator('[data-workspace-minimap]');
     const paths = minimap.locator('path');
-    const viewport = minimap.locator('rect');
+    const viewport = minimap.locator('.tw-workspace-overview-viewport');
     const viewportCenter = () => viewport.evaluate((element: SVGRectElement) => {
         const x = element.x.baseVal.value + element.width.baseVal.value / 2;
         const y = element.y.baseVal.value + element.height.baseVal.value / 2;
@@ -140,7 +140,7 @@ test('the workspace minimap follows blocks, viewport and code tab visibility', a
     });
     const viewportFits = () => minimap.evaluate((element: SVGSVGElement) => {
         const map = element.viewBox.baseVal;
-        const box = element.querySelector('rect').getBBox();
+        const box = element.querySelector<SVGRectElement>('.tw-workspace-overview-viewport').getBBox();
         return box.x >= map.x - 1 && box.y >= map.y - 1 &&
             box.x + box.width <= map.x + map.width + 1 && box.y + box.height <= map.y + map.height + 1;
     });
