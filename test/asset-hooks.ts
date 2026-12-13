@@ -45,6 +45,11 @@ const shared = /^(?:react|react-dom|prop-types|lodash\.bindall|scratch-vm|react-
 
 registerHooks({
     resolve (specifier, context, nextResolve) {
+        if (specifier === '@tw-plus/gui-mode') {
+            // Wiring-only tests may load the socket; executing GUI actions needs the host harness.
+            const source = 'export function setFullScreen () { throw new Error("GUI mode actions require the host harness"); } export const setPlayer = setFullScreen;';
+            return {url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true};
+        }
         if (/^\.\.?\//.test(specifier)) {
             try { nextResolve(specifier, context); } catch (error) {
                 if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;

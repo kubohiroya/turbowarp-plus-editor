@@ -37,6 +37,7 @@ declare module '@tw-plus/gui-stage-exit-fullscreen-icon' {
 }
 declare module '@tw-plus/gui-mode' {
     export function setFullScreen(isFullScreen: boolean): {type: string; isFullScreen: boolean};
+    export function setPlayer(isPlayerOnly: boolean): {type: string; isPlayerOnly: boolean};
 }
 declare module '@tw-plus/gui-block-category-artwork' {
     export const resources: Readonly<Record<string, string>>;
