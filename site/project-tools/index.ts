@@ -7,6 +7,7 @@ import {MANUAL_PROJECT_URI_ENABLED, PROJECT_TOOLS_ENABLED} from './config.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
 import {installProjectOpenTabs} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 import {extensionLoadErrors} from '../extension-host/load-errors.ts';
+import {setFullScreen, setPlayer} from '@tw-plus/gui-mode';
 import '@kubohiroya/turbowarp-plus-editor-workbench/project-catalog.css';
 
 const tools = createProjectTools({
@@ -24,13 +25,19 @@ const tools = createProjectTools({
     },
     projectLoadState(document) {
         const store = (document?.defaultView as Window & {ReduxStore?: {
-            getState(): {scratchGui: {projectState: {loadingState: string}}};
+            getState(): {scratchGui: {projectState: {loadingState: string}; mode: {isEmbedded: boolean}}};
             subscribe(listener: () => void): () => void;
+            dispatch(action: unknown): void;
         }})?.ReduxStore;
         return store && {
             current: () => store.getState().scratchGui.projectState.loadingState,
             isShown: () => store.getState().scratchGui.projectState.loadingState === 'SHOWING_WITHOUT_ID',
-            subscribe: listener => store.subscribe(listener)
+            subscribe: listener => store.subscribe(listener),
+            isEmbedded: () => store.getState().scratchGui.mode.isEmbedded,
+            setScreenMode: mode => {
+                store.dispatch(setPlayer(mode === 'player'));
+                store.dispatch(setFullScreen(mode === 'fullscreen'));
+            }
         };
     }
 });

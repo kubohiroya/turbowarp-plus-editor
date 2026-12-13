@@ -221,6 +221,11 @@ async function buildSnapshot (port) {
         if (!path.isAbsolute(guideDocs)) throw new Error('TW_PLUS_GUIDE_DOCS_PREVIEW_DIR must be absolute');
         await fs.cp(guideDocs, path.join(directory, 'features'), {recursive: true});
     }
+    const guideWork = process.env.TW_PLUS_GUIDE_WORK_PREVIEW_DIR;
+    if (guideWork) {
+        if (!path.isAbsolute(guideWork)) throw new Error('TW_PLUS_GUIDE_WORK_PREVIEW_DIR must be absolute');
+        await fs.cp(guideWork, path.join(directory, 'work'), {recursive: true});
+    }
     const specialistRoot = process.env.TW_PLUS_SPECIALIST_PREVIEW_ROOT;
     if (specialistRoot) {
         if (!path.isAbsolute(specialistRoot)) throw new Error('TW_PLUS_SPECIALIST_PREVIEW_ROOT must be absolute');
