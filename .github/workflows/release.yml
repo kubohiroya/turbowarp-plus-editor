@@ -92,18 +92,31 @@ jobs:
           name="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json')).name")"
           version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json')).version")"
           want="$(sha1sum "$ARCHIVE" | cut -d' ' -f1)"
+          # The registry's archive may be byte-different and still hold the same files: a version
+          # published by hand is packed by another npm, which compresses differently.
+          # So compare the unpacked files, and accept a differing archive only when they match.
+          same_files_as_registry() {
+            local dir
+            dir="$(mktemp -d)"
+            mkdir "$dir/packed" "$dir/registry" "$dir/download"
+            tar -xzf "$ARCHIVE" -C "$dir/packed"
+            (cd "$dir/download" && npm pack "$name@$version" --prefer-online --silent > /dev/null)
+            tar -xzf "$dir"/download/*.tgz -C "$dir/registry"
+            diff -r "$dir/packed" "$dir/registry"
+          }
           have="$(npm view "$name@$version" dist.shasum --prefer-online 2>/dev/null || true)"
           if [ -n "$have" ]; then
-            [ "$have" = "$want" ] || { echo 'Existing npm version has different content.' >&2; exit 1; }
+            [ "$have" = "$want" ] || same_files_as_registry || { echo 'Existing npm version has different content.' >&2; exit 1; }
           else
             npm publish "$ARCHIVE" --access public --provenance
           fi
           for attempt in $(seq 1 30); do
             have="$(npm view "$name@$version" dist.shasum --prefer-online 2>/dev/null || true)"
-            [ "$have" = "$want" ] && break
+            [ -n "$have" ] && break
             sleep 5
           done
-          [ "$have" = "$want" ] || { echo 'The registry does not serve the verified archive.' >&2; exit 1; }
+          [ -n "$have" ] && { [ "$have" = "$want" ] || same_files_as_registry; } ||
+            { echo 'The registry does not serve the verified files.' >&2; exit 1; }
           for tag in latest next; do
             if [ "$(npm view "$name" "dist-tags.$tag" --prefer-online 2>/dev/null || true)" != "$version" ]; then
               npm dist-tag add "$name@$version" "$tag"
