@@ -224,6 +224,41 @@ It also installs two commands:
   npx --package=@kubohiroya/turbowarp-plus-editor turbowarp-plus-editor-yaml --site-dir /absolute/path/to/editor/build --data-dir /absolute/path/to/work-files
   ```
 
+### `turbowarp-plus-editor-sb3-format` options
+
+`--input IN.sb3` and `--output OUT.sb3` are required. An option left unset keeps that payload as it is, and the command prints what it converted (and, on stderr, notes such as the one about `remote-cacheable`).
+
+| Option | Meaning |
+| --- | --- |
+| `--extensions FORMAT` | The form to store every extension in: `remote-non-cacheable`, `remote-cacheable`, `embedded-file` or `embedded-data`. The old spellings `embedded`, `remote` and `cached` are refused |
+| `--keep-embedded-data` | Also keep the `data:` carrier beside a form that is not already `embedded-data`, so the same SB3 loads in a standard TurboWarp host. Only `embedded-data`, or this option, does |
+| `--extension-urls URLS.json` | A JSON object mapping extension IDs to HTTPS URLs. Required for a remote form unless the project already records the URL |
+| `--skip-url-check` | By default, the command fetches every recorded URL (redirects are refused) and fails unless it serves the pinned bytes. This skips that check |
+| `--unsandboxed-extensions ID,ID` | Legacy `data:` extensions that may request unsandboxed execution. All others are requested sandboxed; an existing Plus Manifest entry keeps the mode it already requested |
+| `--max-input-bytes N` | Refuse an input larger than N bytes (default 536870912, that is 512 MiB) |
+| `-h`, `--help` | Print the usage |
+
+The command rewrites extensions only. Going from a remote form to `embedded-file` or `embedded-data` fetches the URL and refuses anything but the pinned bytes. The output SB3 uses fixed ZIP timestamps, so running the command again on the same input writes the same bytes.
+
+### Loading the extension loader from your own host
+
+`bootstrapExtensionLoader(options)` from `@kubohiroya/turbowarp-plus-editor/extension-loader` connects trusted modules that the host supplies, and returns `{enabled, dispose()}`.
+
+```ts
+import {bootstrapExtensionLoader} from '@kubohiroya/turbowarp-plus-editor/extension-loader';
+
+const handle = await bootstrapExtensionLoader({
+    startupSearch: location.search,
+    loaderModule,   // {createExtensionLoader(ports?, options?)}
+    integration,    // {installExtensionLoader(host, loader)} returning an uninstall function
+    host, ports, loaderOptions
+});
+// handle.enabled is false when the URL has twPlusExtensionLoader=0; nothing is created then.
+await handle.dispose();
+```
+
+`loaderModule` and `integration` are required when the loader is enabled; a missing one throws a `TypeError`. If installing fails, the loader is unloaded before the error is thrown. `dispose()` uninstalls the GUI integration and then unloads the loader, and it runs once however often it is called.
+
 ## URL switches
 
 Everything below is on by default. Add the parameter to Plus Editor URL and reload to change it.

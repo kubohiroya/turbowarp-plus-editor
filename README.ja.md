@@ -228,6 +228,41 @@ const html = renderEditButton({size: 'small', language: 'ja', projectURL: 'https
   npx --package=@kubohiroya/turbowarp-plus-editor turbowarp-plus-editor-yaml --site-dir /absolute/path/to/editor/build --data-dir /absolute/path/to/work-files
   ```
 
+### `turbowarp-plus-editor-sb3-format` のオプション
+
+`--input IN.sb3` と `--output OUT.sb3` は必須です。指定しなかった項目はそのまま残り、コマンドは変換した内容を表示します（`remote-cacheable` の注意などは標準エラー出力に出ます）。
+
+| オプション | 意味 |
+| --- | --- |
+| `--extensions FORMAT` | すべての拡張を保存する形式。`remote-non-cacheable`・`remote-cacheable`・`embedded-file`・`embedded-data`。旧表記の `embedded`・`remote`・`cached` は受け付けません |
+| `--keep-embedded-data` | `embedded-data` でない形式の隣にも `data:` のキャリアを残し、同じ SB3 を標準の TurboWarp でも読み込めるようにする。標準ホストで読めるのは `embedded-data` かこのオプションを付けたときだけです |
+| `--extension-urls URLS.json` | 拡張 ID から HTTPS URL への JSON オブジェクト。作品がすでに URL を記録していない限り、リモート形式では必須 |
+| `--skip-url-check` | 既定では、記録されたすべての URL を取得し（リダイレクトは拒否）、固定されたバイト列と一致しなければ失敗します。この確認を省く |
+| `--unsandboxed-extensions ID,ID` | unsandboxed 実行を要求してよい、古い `data:` 形式の拡張。ほかはサンドボックスで要求します。既存の Plus Manifest の項目は、すでに要求していた実行モードを保ちます |
+| `--max-input-bytes N` | N バイトより大きい入力を拒否する（既定は 536870912、つまり 512 MiB） |
+| `-h`、`--help` | 使い方を表示する |
+
+このコマンドが書き換えるのは拡張だけです。リモート形式から `embedded-file` や `embedded-data` にするときは URL を取得し、固定したバイト列以外は拒否します。出力の SB3 は ZIP の日時を固定するので、同じ入力に再実行すると同じバイト列になります。
+
+### 自分のホストから拡張ローダーを起動する
+
+`@kubohiroya/turbowarp-plus-editor/extension-loader` の `bootstrapExtensionLoader(options)` は、ホストが渡す信頼できるモジュールをつなぎ、`{enabled, dispose()}` を返します。
+
+```ts
+import {bootstrapExtensionLoader} from '@kubohiroya/turbowarp-plus-editor/extension-loader';
+
+const handle = await bootstrapExtensionLoader({
+    startupSearch: location.search,
+    loaderModule,   // {createExtensionLoader(ports?, options?)}
+    integration,    // {installExtensionLoader(host, loader)}。解除する関数を返す
+    host, ports, loaderOptions
+});
+// URL に twPlusExtensionLoader=0 があると handle.enabled は false で、何も作りません。
+await handle.dispose();
+```
+
+ローダーが有効なとき `loaderModule` と `integration` は必須で、欠けると `TypeError` になります。取り付けに失敗したときは、エラーを投げる前にローダーを unload します。`dispose()` は GUI との接続を解除してからローダーを unload し、何度呼んでも1回だけ実行します。
+
 ## URLの切り替え
 
 以下はすべて既定で有効です。Plus EditorのURLにパラメーターを加えて再読込すると変わります。
