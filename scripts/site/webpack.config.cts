@@ -247,6 +247,18 @@ const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-a
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-actor-state$'] = actorStateEntry;
 const actorStateSource = path.dirname(actorStateEntry);
 const workbenchSource = path.dirname(workbenchEntry);
+// The workspace hub (turbowarp-plus-editor#991). Its tab side is bundled through the alias and the
+// transpilation below. Its SharedWorker script is copied as it is, under the pinned version, to the path
+// site/plus-integration.ts names; only browsers that have SharedWorker run it.
+const workspaceHubEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workspace-hub');
+const workspaceHubSource = path.dirname(workspaceHubEntry);
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workspace-hub$'] = workspaceHubEntry;
+config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [{
+    from: rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workspace-hub/hub-worker.js'),
+    to: `static/workspace-hub/${rootRequire('@kubohiroya/turbowarp-plus-editor-workspace-hub/package.json').version}/hub-worker.js`,
+    // Served byte for byte as npm published it: the minifier would rewrite it and move its notices.
+    info: {minimized: true}
+}]}));
 // The layout and the project search read projects through this package. Webpack 4 does not read
 // package exports, so each subpath needs an alias, and its modules need the transpilation below. The
 // subpaths are read from the manifest, as for the windows below, so a new one cannot be left out.
@@ -434,6 +446,14 @@ config.module.rules.push({test: /\.jsx?$/, include: [
     options: {babelrc: false, configFile: false,
         presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}],
             hostRequire.resolve('@babel/preset-react')]}});
+// The workspace hub talks to its SharedWorker through Comlink, which converts each top-level argument
+// (a callback marked with Comlink.proxy becomes a port). The IE 11 target above rewrites a spread call
+// on the remote into `.apply(remote, args)`, which Comlink sends as one array whose callbacks cannot be
+// cloned, so the tab would give up on the hub. Only what webpack 4 cannot parse is transpiled here.
+config.module.rules.push({test: /\.js$/, include: [workspaceHubSource],
+    loader: hostRequire.resolve('babel-loader'),
+    options: {babelrc: false, configFile: false,
+        presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {chrome: '71'}, modules: false}]]}});
 // Also transpile a local VM source checkout used by integration previews.
 const vmSource = fs.realpathSync(path.join(path.dirname(hostRequire.resolve('scratch-vm/package.json')), 'src'));
 const paintSource = path.join(path.dirname(hostRequire.resolve('scratch-paint/package.json')), 'src');

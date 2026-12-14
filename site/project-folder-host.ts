@@ -1,4 +1,5 @@
 import {createProjectFolderIntegration} from '@kubohiroya/turbowarp-plus-editor-workbench/project-folder-integration';
+import {withFolderSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 import type {ProjectRepositoryHostServices} from '@kubohiroya/turbowarp-plus-editor-git/project-repository-host';
 import type {EditorHost} from '@kubohiroya/turbowarp-plus-editor-host';
 import type {GitAuthor} from '@kubohiroya/turbowarp-plus-editor-git';
@@ -64,7 +65,8 @@ const integration = createProjectFolderIntegration({
     unpackProject: typeof __TW_PLUS_UNPACK_PROJECT_FOLDER__ === 'function' ? __TW_PLUS_UNPACK_PROJECT_FOLDER__ : undefined,
     createCommitQueue: typeof __TW_PLUS_CREATE_SAVE_COMMIT_QUEUE__ === 'function' ? __TW_PLUS_CREATE_SAVE_COMMIT_QUEUE__ : undefined,
     createCommitJournal: typeof __TW_PLUS_CREATE_SAVE_COMMIT_JOURNAL__ === 'function' ? __TW_PLUS_CREATE_SAVE_COMMIT_JOURNAL__ : undefined,
-    saveWithLock: typeof __TW_PLUS_PROJECT_SAVE_LOCK__ === 'function' ? __TW_PLUS_PROJECT_SAVE_LOCK__ : undefined,
+    // The workspace hub arbitrates a folder save between tabs (turbowarp-plus-editor#991) around the Git lock.
+    saveWithLock: withFolderSaveArbitration(typeof __TW_PLUS_PROJECT_SAVE_LOCK__ === 'function' ? __TW_PLUS_PROJECT_SAVE_LOCK__ : undefined),
     versions: {available: hasProjectVersionValidator, validate: validateProjectVersion, pack: packProjectVersion,
         preview: openProjectVersionPreview, edit: openProjectVersionEditor},
     runSavedGenerationTests,
