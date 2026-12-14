@@ -247,6 +247,18 @@ const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-a
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-actor-state$'] = actorStateEntry;
 const actorStateSource = path.dirname(actorStateEntry);
 const workbenchSource = path.dirname(workbenchEntry);
+// The workspace hub (turbowarp-plus-editor#991). Its tab side is bundled through the alias and the
+// transpilation below. Its SharedWorker script is copied as it is, under the pinned version, to the path
+// site/plus-integration.ts names; only browsers that have SharedWorker run it.
+const workspaceHubEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workspace-hub');
+const workspaceHubSource = path.dirname(workspaceHubEntry);
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workspace-hub$'] = workspaceHubEntry;
+config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [{
+    from: rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workspace-hub/hub-worker.js'),
+    to: `static/workspace-hub/${rootRequire('@kubohiroya/turbowarp-plus-editor-workspace-hub/package.json').version}/hub-worker.js`,
+    // Served byte for byte as npm published it: the minifier would rewrite it and move its notices.
+    info: {minimized: true}
+}]}));
 // The layout and the project search read projects through this package. Webpack 4 does not read
 // package exports, so each subpath needs an alias, and its modules need the transpilation below. The
 // subpaths are read from the manifest, as for the windows below, so a new one cannot be left out.
@@ -426,7 +438,7 @@ config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.r
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
-    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource,
+    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource, workspaceHubSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
     ...(repositoryCreation ? [path.dirname(repositorySeedEntry)] : [])
 ],

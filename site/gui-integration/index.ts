@@ -12,8 +12,12 @@ import {stageLauncherSlot, stageLauncherSlotClass} from '../editor-layout/contex
 import {createSpriteInfoAdapter} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 import '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties.css';
 import {createFileMenuItem as createIconFileMenuItem, renderExtensionFileMenu} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
-import {projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, renderFileMenu as renderProjectFileMenu} from '../project-tools/index.ts';
-export {prepareProjectSb3Save, projectFileOpened} from '../project-tools/index.ts';
+import {projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, renderFileMenu as renderProjectFileMenu,
+    prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
+import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
+export {projectFileOpened} from '../project-tools/index.ts';
+// The workspace hub asks the other tabs first (turbowarp-plus-editor#991); without a hub it is the tools' own preparation.
+export const prepareProjectSb3Save = withSaveArbitration(prepareToolsSave);
 import {projectFolderOpenRemote, projectFolderWorkflows} from '../project-folder-host.ts';
 import {renderBranchButton} from '@kubohiroya/turbowarp-plus-editor-git';
 import '@kubohiroya/turbowarp-plus-editor-git/style.css';

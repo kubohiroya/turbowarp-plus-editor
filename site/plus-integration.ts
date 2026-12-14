@@ -15,6 +15,7 @@ import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-pl
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-script-transfer';
+import {installWorkspaceHub, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 
 import {createPlusBlockEditor, plusBlockEditorTranslations as blockEditorTranslations} from '@kubohiroya/turbowarp-extension-data-editor/plus';
 import blockEditorStyles from '@kubohiroya/turbowarp-extension-data-editor/react/styles.css';
@@ -32,7 +33,7 @@ import {createPlusLibrary} from './extension-library/plus-library.tsx';
 import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
-import {attachProjectFolder} from './project-folder-host.ts';
+import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
 import {webFontOwnsKeyEvent} from '@kubohiroya/turbowarp-plus-editor-fonts/web-fonts';
 import getStageControls from '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls';
 import {installImeKeyInput} from '@kubohiroya/turbowarp-plus-editor-workbench/ime-key';
@@ -66,6 +67,41 @@ const desktopProjectTransfer = (document: Document, kind: 'script' | 'yaml') => 
     return host?.EditorPreload?.projectJSONTransfer === true ? createProjectJSONTransfer(host, kind) : undefined;
 };
 
+type HubStore = {
+    getState(): {scratchGui: {tw: {fileHandle?: FileSystemFileHandle | null}; projectTitle: string;
+        projectState: {projectId: string | null}}};
+    subscribe(listener: () => void): () => void;
+};
+
+/**
+ * Connect one editing VM to the workspace hub (turbowarp-plus-editor#991). The package owns the hub,
+ * the arbitration and its dialogs; this only hands it the GUI's reads. Without the GUI's store
+ * (a page that is not the editor) nothing is connected and the tab works alone, as before.
+ * @param {object} vm The VM `installExtensionHost` was called for.
+ * @param {object} options The options the GUI passed to `installExtensionHost`.
+ * @returns {object|undefined} What to dispose with the extension host.
+ */
+export const plusWorkspaceHub = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    const store = (document?.defaultView as {ReduxStore?: HubStore} | null)?.ReduxStore;
+    if (!document || !store) return undefined;
+    const gui = () => store.getState().scratchGui;
+    return installWorkspaceHub(vm, {
+        document,
+        // scripts/site/webpack.config.cts copies the pinned worker to this path.
+        workerUrl: new URL(`static/workspace-hub/${WORKSPACE_HUB_VERSION}/hub-worker.js`, document.baseURI),
+        readFileHandle: () => gui().tw.fileHandle ?? null,
+        readFolderHandle: () => projectFolderDirectory(vm) ?? null,
+        readUrlProjectId: () => {
+            const id = gui().projectState.projectId;
+            return id && id !== '0' ? id : null;
+        },
+        readTitle: () => gui().projectTitle || undefined,
+        subscribe: listener => store.subscribe(listener),
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+    });
+};
+
 /**
  * Build the integration from what it depends on, so a test can hand in its own. The exported
  * `plusIntegration` is this applied to the real package.
@@ -81,13 +117,15 @@ export const createPlusIntegration = ({
     actorState = {register: registerActorStateExtension, attach: attachActorStateExtension},
     trustedExtensions = plusTrustedExtensions,
     installExtensionHost = installProjectToolsHost,
+    workspaceHub = plusWorkspaceHub,
     libraryTab = createPlusLibraryTab({
         view: createPlusLibrary((vm, extensionIds) => suggestPaletteReplacements(vm, extensionIds))
     }),
     projectPackager = plusProjectPackager,
     securityReview = plusSecurityReview,
     scriptTransfer = {
-        attach: context => attachScriptTransfer({...context, projectTransfer: desktopProjectTransfer(context.document, 'script')}),
+        attach: context => attachScriptTransfer({...context, projectTransfer: desktopProjectTransfer(context.document, 'script'),
+            sharedClipboard: sharedScriptClipboard(context.document)}),
         stageMenu: stageTransferMenu, finalizeMenu: items => finalizeTransferMenu(items, {addonMessages})
     },
     blockEditor = plusBlockEditor
@@ -110,7 +148,12 @@ export const createPlusIntegration = ({
         registerGuide(vm);
         // Registered before a project loads, so a project that uses the actor-state blocks finds them.
         actorState.register(vm, {getLocale: options?.getLocale ?? (() => options?.locale)});
-        return installExtensionHost(vm, options);
+        const host = installExtensionHost(vm, options);
+        const hub = workspaceHub(vm, options);
+        return hub ? {...host, dispose () {
+            hub.dispose();
+            return host.dispose();
+        }} : host;
     },
     /**
      * The tab this distribution adds to the extension library: its tag, its icon and what to

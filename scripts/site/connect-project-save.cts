@@ -1,3 +1,5 @@
+// The fourth argument names where the project goes, so the workspace hub can tell Save As from an overwrite
+// (turbowarp-plus-editor#991). A preparation that does not read it is unaffected.
 module.exports = (source: string) => {
     const download = `        this.startedSaving();
         this.props.saveProjectSb3().then(content => {
@@ -44,7 +46,7 @@ import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-c
     async downloadSb3 (filename, serialize, current, useProjectFormat = true) {
         await withWaitCursor([document], async () => {
             const prepare = useProjectFormat ? getHostIntegration()?.prepareProjectSb3Save : undefined;
-            const prepared = prepare ? await prepare(this.props.vm, serialize, current) : undefined;
+            const prepared = prepare ? await prepare(this.props.vm, serialize, current, {kind: 'download', filename}) : undefined;
             if (!current()) throw new DOMException('The project changed', 'AbortError');
             this.startedSaving();
             const content = await (prepared?.serialize ?? serialize)(() => this.props.saveProjectSb3());
@@ -54,7 +56,7 @@ import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-c
             prepared?.commit();
         });`)
         .replace(start, `        const prepare = useProjectFormat ? getHostIntegration()?.prepareProjectSb3Save : undefined;
-        const prepared = prepare ? await withWaitCursor([document], () => prepare(this.props.vm, serialize, current)) : undefined;
+        const prepared = prepare ? await withWaitCursor([document], () => prepare(this.props.vm, serialize, current, {kind: 'handle', handle})) : undefined;
         if (!current()) throw new DOMException('The project changed', 'AbortError');
         prepared?.assertCurrent();
 ${start.replace('await new Promise', 'await withWaitCursor([document], () => new Promise')}`)

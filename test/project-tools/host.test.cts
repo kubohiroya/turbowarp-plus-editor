@@ -145,7 +145,9 @@ test('the pinned GUI prepares a save before opening its writable and honors an e
     const steps = [];
     const digestError = new Error('Extension digest mismatch');
     let valid = false;
-    const prepare = async () => {
+    const targets = [];
+    const prepare = async (_vm, _serialize, _current, target) => {
+        targets.push(target);
         steps.push('verify');
         if (!valid) throw digestError;
         return {
@@ -192,6 +194,8 @@ test('the pinned GUI prepares a save before opening its writable and honors an e
     await storage.download('target.sb3', serialize, current);
     assert.deepEqual(steps, ['verify', 'open', 'prepared', 'stream', 'write', 'close', 'commit',
         'verify', 'prepared', 'blob', 'download', 'commit']);
+    // PE-08: the workspace hub tells an overwrite or Save As from a download by the fourth argument.
+    assert.deepEqual(targets.slice(-2), [{kind: 'handle', handle}, {kind: 'download', filename: 'target.sb3'}]);
 });
 
 test('normal startup removes the corner log and opens failed-load diagnostics with metadata editing disabled', async () => {

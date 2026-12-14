@@ -86,6 +86,32 @@ test('Guide and actor state are registered before the extension host can start l
     assert.equal(getLocale?.(), 'ja');
 });
 
+test('PE-02: the workspace hub is installed with the extension host for the same VM and disposed with it', () => {
+    const calls: string[] = [];
+    const vm = {};
+    const options = {getLocale: () => 'ja'};
+    const integration = createPlusIntegration({
+        mountEditor: () => null,
+        registerGuide: () => true,
+        actorState: {register: () => null, attach: async () => null},
+        installExtensionHost: () => ({loaded: true, dispose: () => calls.push('host')}),
+        workspaceHub: (received, given) => {
+            assert.equal(received, vm);
+            assert.equal(given, options);
+            return {dispose: () => calls.push('hub')};
+        }
+    });
+    const host = integration.installExtensionHost(vm, options) as {loaded: boolean; dispose(): void};
+    assert.equal(host.loaded, true);
+    host.dispose();
+    assert.deepEqual(calls, ['hub', 'host']);
+});
+
+test('PE-06: a page without the GUI store connects nothing and the extension host is returned as it is', async () => {
+    const {plusWorkspaceHub} = await import('../site/plus-integration.ts');
+    assert.equal(plusWorkspaceHub({}, {document: {defaultView: {}} as unknown as Document}), undefined);
+});
+
 test('the actor-state blocks are attached with the VM, the locale and the Scratch Blocks of the workspace', () => {
     const attached: unknown[][] = [];
     const integration = createPlusIntegration({
