@@ -438,7 +438,7 @@ config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.r
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
-    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource,
+    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource, workspaceHubSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
     ...(repositoryCreation ? [path.dirname(repositorySeedEntry)] : [])
 ],
@@ -446,14 +446,6 @@ config.module.rules.push({test: /\.jsx?$/, include: [
     options: {babelrc: false, configFile: false,
         presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}],
             hostRequire.resolve('@babel/preset-react')]}});
-// The workspace hub talks to its SharedWorker through Comlink, which converts each top-level argument
-// (a callback marked with Comlink.proxy becomes a port). The IE 11 target above rewrites a spread call
-// on the remote into `.apply(remote, args)`, which Comlink sends as one array whose callbacks cannot be
-// cloned, so the tab would give up on the hub. Only what webpack 4 cannot parse is transpiled here.
-config.module.rules.push({test: /\.js$/, include: [workspaceHubSource],
-    loader: hostRequire.resolve('babel-loader'),
-    options: {babelrc: false, configFile: false,
-        presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {chrome: '71'}, modules: false}]]}});
 // Also transpile a local VM source checkout used by integration previews.
 const vmSource = fs.realpathSync(path.join(path.dirname(hostRequire.resolve('scratch-vm/package.json')), 'src'));
 const paintSource = path.join(path.dirname(hostRequire.resolve('scratch-paint/package.json')), 'src');
