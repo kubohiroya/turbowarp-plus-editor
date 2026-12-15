@@ -112,6 +112,7 @@ const injections: Record<string, string | string[]> = {
     __TW_GUI_ADDON_MESSAGES__: path.join(gui, 'src', 'addons', 'addons-l10n', 'en.json'),
     __TW_PLUS_PROJECT_FOLDER_SET_FILE_HANDLE__: [path.join(gui, 'src', 'reducers', 'tw.js'), 'setFileHandle'],
     __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__: [path.join(gui, 'src', 'reducers', 'project-changed.js'), 'setProjectUnchanged'],
+    __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: [path.join(gui, 'src', 'reducers', 'project-changed.js'), 'setProjectChanged'],
     __TW_PLUS_PROJECT_FOLDER_SET_TITLE__: [path.join(gui, 'src', 'reducers', 'project-title.js'), 'setProjectTitle'],
     __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__: [hostRequire.resolve('scratch-vm/src/import/load-costume.js'), 'loadCostume'],
     __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__: [hostRequire.resolve('scratch-vm/src/import/load-sound.js'), 'loadSound']

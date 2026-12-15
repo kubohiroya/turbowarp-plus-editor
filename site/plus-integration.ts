@@ -15,7 +15,13 @@ import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-pl
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-script-transfer';
-import {installWorkspaceHub, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
+import {attachWindow, attachWorkspaceHub, installWorkspaceHub, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
+
+// The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.
+declare const __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: () => {type: string};
+declare const __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__: () => {type: string};
+declare const __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__: (...args: unknown[]) => Promise<unknown>;
+declare const __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__: (...args: unknown[]) => Promise<unknown>;
 
 import {createPlusBlockEditor, plusBlockEditorTranslations as blockEditorTranslations} from '@kubohiroya/turbowarp-extension-data-editor/plus';
 import blockEditorStyles from '@kubohiroya/turbowarp-extension-data-editor/react/styles.css';
@@ -55,6 +61,7 @@ import {installBlockNumberInput} from '@kubohiroya/turbowarp-plus-editor-code-vi
 import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/turbowarp-plus-editor-workbench/workspace-navigation';
 
 import {layoutFlags, layoutPreference} from './editor-layout/config.ts';
+import {listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
 
 const {standardLayout, workspaceMinimap} = layoutFlags;
 const {paletteDeletePreview, paletteCategoryReorder, horizontalBlockPalette, localGit, gitRestoreVersion} =
@@ -71,7 +78,9 @@ type HubStore = {
     getState(): {scratchGui: {tw: {fileHandle?: FileSystemFileHandle | null}; projectTitle: string;
         projectState: {projectId: string | null}}};
     subscribe(listener: () => void): () => void;
+    dispatch(action: {type: string}): unknown;
 };
+type HubVm = {quit(): void; loadProject(json: string): Promise<unknown>; renderer?: {draw(): void} | null};
 
 /**
  * Connect one editing VM to the workspace hub (turbowarp-plus-editor#991). The package owns the hub,
@@ -98,7 +107,17 @@ export const plusWorkspaceHub = (vm, options) => {
         },
         readTitle: () => gui().projectTitle || undefined,
         subscribe: listener => store.subscribe(listener),
-        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en',
+        // Stage 2: tabs on the same project share its edits. The canon is loaded the way the GUI
+        // loads a restore point, keeping the file handle and the title; the package owns the rest.
+        vmModules: {loadCostume: __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__, loadSound: __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__},
+        replaceProject: async (json: string) => {
+            const target = vm as HubVm;
+            target.quit();
+            await target.loadProject(json);
+            setTimeout(() => target.renderer?.draw());
+        },
+        setProjectChanged: (changed: boolean) => store.dispatch(changed ? __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__() : __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__())
     });
 };
 
@@ -255,6 +274,10 @@ export const createPlusIntegration = ({
         attached.push({dispose: connectPaletteVisibility(vm, () => projectScreenState(vm))});
         // Each sprite keeps its own undo history, and Restore Sprite goes back through recent deletions.
         attached.push(attachTargetUndoHistory({vm, getBlockly}));
+        // Stage 2 of the workspace hub: capture and replay edits between tabs on the same project.
+        attached.push(attachWorkspaceHub({vm, getBlockly, document: hostDocument}));
+        // The panels this tab opens in their own windows are part of the tab for the hub's edit gate.
+        attached.push({dispose: listenPanelWindows(panelWindow => attachWindow(vm, panelWindow))});
         const store = (hostDocument.defaultView as {ReduxStore?: Parameters<typeof attachSpriteRestoreHistory>[0]['store']} | null)?.ReduxStore;
         if (store) attached.push(attachSpriteRestoreHistory({store, vm}));
         // A script dropped on the sprite list says where it was copied, with Undo.
