@@ -15,7 +15,7 @@ import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-pl
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-script-transfer';
-import {attachWorkspaceHub, installWorkspaceHub, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
+import {attachWindow, attachWorkspaceHub, installWorkspaceHub, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 
 // The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.
 declare const __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: () => {type: string};
@@ -61,6 +61,7 @@ import {installBlockNumberInput} from '@kubohiroya/turbowarp-plus-editor-code-vi
 import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/turbowarp-plus-editor-workbench/workspace-navigation';
 
 import {layoutFlags, layoutPreference} from './editor-layout/config.ts';
+import {listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
 
 const {standardLayout, workspaceMinimap} = layoutFlags;
 const {paletteDeletePreview, paletteCategoryReorder, horizontalBlockPalette, localGit, gitRestoreVersion} =
@@ -275,6 +276,8 @@ export const createPlusIntegration = ({
         attached.push(attachTargetUndoHistory({vm, getBlockly}));
         // Stage 2 of the workspace hub: capture and replay edits between tabs on the same project.
         attached.push(attachWorkspaceHub({vm, getBlockly, document: hostDocument}));
+        // The panels this tab opens in their own windows are part of the tab for the hub's edit gate.
+        attached.push({dispose: listenPanelWindows(panelWindow => attachWindow(vm, panelWindow))});
         const store = (hostDocument.defaultView as {ReduxStore?: Parameters<typeof attachSpriteRestoreHistory>[0]['store']} | null)?.ReduxStore;
         if (store) attached.push(attachSpriteRestoreHistory({store, vm}));
         // A script dropped on the sprite list says where it was copied, with Undo.
