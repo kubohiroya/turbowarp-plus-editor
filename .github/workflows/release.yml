@@ -110,7 +110,9 @@ jobs:
           else
             npm publish "$ARCHIVE" --access public --provenance
           fi
-          for attempt in $(seq 1 30); do
+          # npm may take minutes to serve a new version ("Your package is being processed").
+          # 0.5.1 took about 4 minutes, past the former 150 seconds, so wait up to 10 minutes.
+          for attempt in $(seq 1 120); do
             have="$(npm view "$name@$version" dist.shasum --prefer-online 2>/dev/null || true)"
             [ -n "$have" ] && break
             sleep 5
