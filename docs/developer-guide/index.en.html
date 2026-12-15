@@ -1277,10 +1277,18 @@ if (controls) {
 
   <h3 id="howto-4">4. UI conventions</h3>
   <div class="prose">
-    <p>Dialogs and panels shown by added features follow these conventions.</p>
+    <p>Dialogs and panels shown by added features follow these conventions. Dialogs look like the Scratch GUI's modals, so the whole app has one form.</p>
     <ul>
-      <li><strong>Action buttons at the bottom:</strong> group them at the bottom right, with Cancel to the left of the primary action such as Save or Apply. Use the shared <code>tw-plus-dialog-actions</code> and set each button's <code>data-dialog-action</code> to <code>cancel</code>, <code>close</code>, <code>confirm</code> or <code>delete</code>. Keep the text labels and pair them with an X for Cancel and Close, a check for Save and confirmation, or a trash can for Delete.</li>
-      <li><strong>Close button next to the title:</strong> the close button at the top right of a panel or dialog shows no "Close" text, only an X icon. Name it with a translated <code>title</code> and <code>aria-label</code>.</li>
+      <li><strong>Dialog frame:</strong> build it with <code>createPlusDialog</code> from <code>turbowarp-plus-editor-windows</code> (<code>PlusDialogFrame</code> in React). The frame has a header bar in the same colour as the GUI's modals, a body and the action buttons at the bottom. The header bar puts the title in the centre and a round X at the right end. Pick the size from <code>small</code>, <code>medium</code>, <code>large</code> and <code>full</code>; features do not override the frame's colours, corners, padding or backdrop.</li>
+      <li><strong>Closing:</strong> the X in the header bar is the one way to close. It shows no "Close" text; name it with a translated <code>title</code> and <code>aria-label</code>. Esc works like the X. Clicking the backdrop does not close the dialog. A dialog that must not be closed (while loading, for example) sets <code>dismissible: false</code>, which hides the X and ignores Esc.</li>
+      <li><strong>Action buttons at the bottom:</strong> group them at the bottom right, with Cancel to the left of the primary action such as Save or Apply. Use the shared <code>tw-plus-dialog-actions</code> and set each button's <code>data-dialog-action</code> to <code>cancel</code>, <code>confirm</code> or <code>delete</code>. Keep the text labels and pair them with an X for Cancel, a check for Save and confirmation, or a trash can for Delete. Fill the primary action. Do not use <code>close</code>, which puts a lone X at the bottom. Buttons that move to another screen go in the body, not in the action row.</li>
+      <li><strong>Confirmation:</strong> do not use <code>window.confirm</code>, <code>alert</code> or <code>prompt</code>; ask with <code>confirmDialog</code> in the same frame.</li>
+      <li><strong>Exceptions:</strong> the following do not use the shared frame. Every other dialog follows the conventions above. Add any new exception to this list.
+        <ul>
+          <li>Git's "New branch" and "Create branch here": they stay popovers that open next to their button. They still follow the action-button convention (Cancel on the left, Create on the right).</li>
+          <li>The Scratch GUI's modals (libraries, advanced settings, making a variable and so on): they stay as the GUI has them, because the fork is not changed.</li>
+        </ul></li>
+      <li><strong>Panel close button:</strong> outside dialogs too, the close button at the top right of a panel shows only an X icon, named with a translated <code>title</code> and <code>aria-label</code>.</li>
       <li><strong>Strings:</strong> displayed strings have <code>ja</code> and <code>en</code> translations (plus <code>ja-hira</code> where hiragana display is needed).</li>
     </ul>
   </div>
