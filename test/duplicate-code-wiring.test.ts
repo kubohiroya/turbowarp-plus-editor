@@ -15,15 +15,15 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.61.3 and the project model 0.4.0 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.61.3');
-    assert.equal(pinned[projectModel], '0.4.0');
+test('Workbench 0.62.1 and the project model 0.4.1 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.62.1');
+    assert.equal(pinned[projectModel], '0.4.1');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
         .filter(([key]) => key.endsWith(`node_modules/${projectModel}`))
         .map(([key, entry]) => [key, entry.version]);
     // A second copy would hold its own connections, and the search would not find the editor's navigation.
-    assert.deepEqual(copies, [[`node_modules/${projectModel}`, '0.4.0']]);
+    assert.deepEqual(copies, [[`node_modules/${projectModel}`, '0.4.1']]);
 });
 
 test('the menu bar shows the Workbench Code menu and hands it the VM, so Find Duplicate Code opens for that project', async () => {
@@ -44,5 +44,6 @@ test('Code Views is pinned to the version the pinned Workbench builds and tests 
     // The Code menu calls the code area's methods (`unattachedBlocks`, ...). An older Code Views inside the
     // peer range lacked them, and opening the menu crashed the editor (#971).
     const workbenchManifest = JSON.parse(fs.readFileSync(`node_modules/${workbench}/package.json`, 'utf8'));
-    assert.equal(pinned[codeViews], workbenchManifest.devDependencies[codeViews]);
+    // Workbench 0.62 names it as a caret range whose floor is the version it builds with.
+    assert.equal(pinned[codeViews], workbenchManifest.devDependencies[codeViews].replace(/^\^/, ''));
 });
