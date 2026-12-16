@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-plus-editor",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Distribution, brand assets and the project edit button for TurboWarp Plus Editor",
   "type": "module",
   "license": "(GPL-3.0-or-later AND MPL-2.0)",
@@ -120,8 +120,8 @@
   },
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.8.2",
-    "@kubohiroya/turbowarp-document-editor": "0.4.2",
-    "@kubohiroya/turbowarp-plus-editor-guide": "0.3.1",
+    "@kubohiroya/turbowarp-document-editor": "0.4.6",
+    "@kubohiroya/turbowarp-plus-editor-guide": "0.4.1",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.1",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
     "@kubohiroya/turbowarp-script-transfer": "0.4.2",
