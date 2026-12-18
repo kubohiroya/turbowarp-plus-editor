@@ -26,22 +26,12 @@ export const listenPanelWindows = (listener: (panelWindow: Window) => () => void
         if (panelWindowListener === listener) panelWindowListener = null;
     };
 };
-const announcePanelWindows = host => ({
-    open(request) {
-        const connection = host.open(request);
-        connection?.ready.then(({mount}) => {
-            const panelWindow = mount.ownerDocument.defaultView;
-            if (!panelWindow || !panelWindowListener || connection.disconnected.aborted) return;
-            const detach = panelWindowListener(panelWindow);
-            connection.disconnected.addEventListener('abort', () => detach(), {once: true});
-        }, () => undefined);
-        return connection;
-    }
-});
+// Windows calls this once a panel window is ready, and the returned cleanup once it closes.
+const announcePanelWindow = (panelWindow: Window) => panelWindowListener?.(panelWindow) ?? (() => undefined);
 
 export function createWebPanelHost(kind, width, height) {
     if (typeof EditorPreload !== 'undefined' || typeof window === 'undefined') return null;
-    return announcePanelWindows(createBrowserHost(window, (url, ticket) => window.open(
+    return createBrowserHost(window, (url, ticket) => window.open(
         url.href, `tw-plus-${kind}-${ticket}`, `popup,width=${width},height=${height}`
-    ), 'stage-popout.html', true, true));
+    ), 'stage-popout.html', true, true, announcePanelWindow);
 }
