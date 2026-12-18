@@ -10,6 +10,7 @@ import './styles/preview-reload.css';
 import {
     mountDocumentEditor, registerDocumentSourceRootHatShape
 } from '@kubohiroya/turbowarp-document-editor';
+import {stageRuntime} from './extension-host/builtins.ts';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-plus-editor-guide/host';
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
@@ -167,6 +168,7 @@ export const createPlusIntegration = ({
      */
     installExtensionHost: (vm, options) => {
         registerGuide(vm);
+        stageRuntime?.registerStage(vm, options?.getLocale ?? (() => options?.locale));
         // Registered before a project loads, so a project that uses the actor-state blocks finds them.
         actorState.register(vm, {getLocale: options?.getLocale ?? (() => options?.locale)});
         const host = installExtensionHost(vm, options);
@@ -268,6 +270,7 @@ export const createPlusIntegration = ({
         attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly,
             requestTutorialLayout: isCurrent => requestTutorialLayout(layoutPreference, hostDocument, locale,
                 enabled => prepareLayoutChange(vm, enabled, locale, hostDocument), isCurrent)}));
+        stageRuntime?.stageController(vm)?.attach(locale).catch(error => console.error(error));
         // The actor-state blocks are in every palette, in the editor's language; the package owns them.
         // With Scratch Blocks, a hat it writes into the shown workspace can be undone.
         actorState.attach(vm, {locale, getBlockly}).catch(error => console.error(error));
