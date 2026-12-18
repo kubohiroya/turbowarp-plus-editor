@@ -1,3 +1,4 @@
+import {layoutPreference} from '../editor-layout/config.ts';
 import {createProjectTools} from '@kubohiroya/turbowarp-plus-editor-workbench/project-tools';
 import {installProjectProperties} from './properties.ts';
 import {createProjectDialogs} from './dialog.ts';
@@ -11,6 +12,7 @@ import {setFullScreen, setPlayer} from '@tw-plus/gui-mode';
 import '@kubohiroya/turbowarp-plus-editor-workbench/project-catalog.css';
 
 const tools = createProjectTools({
+    layoutPreference,
     installEditorExtensionHost, installProjectProperties, createProjectDialogs, editorProjectArchives,
     projectToolsEnabled: PROJECT_TOOLS_ENABLED, manualProjectURIEnabled: MANUAL_PROJECT_URI_ENABLED,
     readStartupFlags: readWebStartupFeatureFlags,

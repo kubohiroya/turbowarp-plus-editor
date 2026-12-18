@@ -61,6 +61,7 @@ import {attachVariableMerge} from '@kubohiroya/turbowarp-plus-editor-code-views/
 import {installBlockNumberInput} from '@kubohiroya/turbowarp-plus-editor-code-views/block-number-input';
 import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/turbowarp-plus-editor-workbench/workspace-navigation';
 
+import {prepareLayoutChange, requestTutorialLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
 import {layoutFlags, layoutPreference} from './editor-layout/config.ts';
 import {listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
 
@@ -264,7 +265,9 @@ export const createPlusIntegration = ({
         // app-shell builds a floating one and a control registered through it would hover over the
         // stage instead of sitting in the bar.
         attached.push(installControlsDock(hostDocument, stageControls(vm)));
-        attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly}));
+        attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly,
+            requestTutorialLayout: isCurrent => requestTutorialLayout(layoutPreference, hostDocument, locale,
+                enabled => prepareLayoutChange(vm, enabled, locale, hostDocument), isCurrent)}));
         // The actor-state blocks are in every palette, in the editor's language; the package owns them.
         // With Scratch Blocks, a hat it writes into the shown workspace can be undone.
         actorState.attach(vm, {locale, getBlockly}).catch(error => console.error(error));
