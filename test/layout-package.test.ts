@@ -77,7 +77,7 @@ test('Desktop reports when a project layout last changed, so a newer one wins ov
 test('the site connects the saved preference without adding browser dependencies to the distributed flags', async t => {
     const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
     Object.defineProperty(globalThis, 'window', {configurable: true, value: {
-        localStorage: {getItem: () => '1'}
+        localStorage: {getItem: () => '0'}
     }});
     t.after(() => {
         if (previous) Object.defineProperty(globalThis, 'window', previous);
@@ -85,6 +85,7 @@ test('the site connects the saved preference without adding browser dependencies
     });
     const {readWebStartupFeatureFlags: readSiteFlags} = await import('../site/startup-feature-flags.ts');
     const {readWebStartupFeatureFlags: readDistributedFlags} = await import('../config/web-startup-feature-flags.ts');
-    assert.equal(readSiteFlags().standardLayout, true);
-    assert.equal(readDistributedFlags().standardLayout, false);
+    assert.equal(readSiteFlags().standardLayout, false);
+    assert.equal(readDistributedFlags().standardLayout, true);
+    assert.equal(readDistributedFlags('?newbie=1').standardLayout, false);
 });
