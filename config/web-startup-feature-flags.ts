@@ -4,7 +4,7 @@ export function readWebStartupFeatureFlags(search = '', newLayout = null) {
     const params = new URLSearchParams(search);
     const urlLayout = params.get('newbie') !== '1' &&
         (!params.has('twPlusStandardLayout') || params.get('twPlusStandardLayout') === '1');
-    const standardLayout = (newLayout ?? urlLayout) ? '1' : '0';
+    const standardLayout = (newLayout === null ? urlLayout : newLayout) ? '1' : '0';
     const stageDisplayMenu = params.get('twPlusStageDisplayMenu');
     return readStartupFeatureFlags({
         twPlusExtensionLoader: params.get('twPlusExtensionLoader'),
