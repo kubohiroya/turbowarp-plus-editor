@@ -28,7 +28,7 @@ Section numbers match the "page.section" numbers of the [feature guide](index.en
 | [2.3 The File menu](screen/index.en.html#file-menu) | Yes | Yes | Creating and opening (SB3, project folder, repository), releases, saving and exporting, and project settings. |
 | [2.4 The Edit menu and shortcuts](screen/index.en.html#edit-menu) | Yes | Yes | Restore, Undo, Redo, Cut, Copy, Paste, Find and Replace. |
 | [2.5 Extension buttons and the debugger at the top right](screen/index.en.html#extension-controls) | No | No | Shown when a supported extension (unsandboxed) that registers buttons is loaded. The debugger is a TurboWarp feature. |
-| [2.6 Choose between the Plus layout and the Scratch layout](screen/index.en.html#layout) | Yes | Yes | The public web editor starts in the Scratch layout on first use. Choose "Enable new layout" from the logo menu. |
+| [2.6 Choose between the Plus layout and the Scratch layout](screen/index.en.html#layout) | Yes | Yes | The Plus layout is the default. Switch from the logo menu. Use `?newbie=1` for the Scratch layout without changing the saved preference. |
 
 ## 3. [Edit sprites and the Stage](sprites/index.en.html)
 
