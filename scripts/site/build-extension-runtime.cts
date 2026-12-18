@@ -22,6 +22,7 @@ const loaderRoot = path.resolve(path.dirname(rootRequire.resolve('@kubohiroya/tu
 const output = path.resolve(process.env.TW_PLUS_RUNTIME_OUTPUT || '.host/issue-4-artifacts/extension-runtime.js');
 // The built-in extensions a built HTML registers (site/extension-host/builtins.ts). Webpack 4 does not
 // read package exports, and the actor-state modules need the transpilation below.
+const stageEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/stage-controls');
 const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-actor-state');
 const guideExtensionEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
 // The YAML reader the actor-state blocks use is published as ES2022 modules.
@@ -42,14 +43,15 @@ const config = withExtensionLoaderWebpack4({
         {test: /\.tsx?$/, include: path.resolve('site'),
             loader: path.join(__dirname, 'transpile-local-typescript.cts')},
         {test: /\.js$/, include: [path.join(gui, 'src'), vmSource, path.resolve('site'),
-            path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')), path.dirname(actorStateEntry), yamlSource],
+            path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')), path.dirname(actorStateEntry),
+            path.dirname(stageEntry), yamlSource],
         loader: hostRequire.resolve('babel-loader'), options: {babelrc: false, configFile: false,
             presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]}}]}
 }, {hostRoot: gui});
 const {installPackageExports} = require('./package-exports.cts');
 installPackageExports(config, rootRequire, [
     '@kubohiroya/turbowarp-extension-loader', '@kubohiroya/turbowarp-extension-security-dialog',
-    '@kubohiroya/turbowarp-sb3-save-format'
+    '@kubohiroya/turbowarp-sb3-save-format', '@kubohiroya/turbowarp-plus-editor-workbench'
 ]);
 webpack(config, (error, stats) => {
     if (error || stats.hasErrors()) {

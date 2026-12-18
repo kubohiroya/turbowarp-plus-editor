@@ -78,7 +78,7 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
     React.useLayoutEffect(() => targetSwitch.cancel, [targetSwitch]);
     const stage = useDockviewStage(dockviewMultiViewEnabled && layoutFlags.stageDisplayMenu, props.locale, newLayoutEnabled);
     const launcher = React.useMemo(() => stageLauncherEnabled && newLayoutEnabled ?
-        {mount: stageLauncherSlot(vm), styles, MenuButton: IconMenuButton, menuItems: testRunMenuItems} : undefined, [vm, newLayoutEnabled]);
+        {vm, mount: stageLauncherSlot(vm), styles, MenuButton: IconMenuButton, menuItems: testRunMenuItems} : undefined, [vm, newLayoutEnabled]);
     // The project folder and the local Git panel need a folder picker, or the browser's own storage (OPFS) where there is
     // none, as in Safari and Firefox (#660); both views show what those already hold. The AI agent menu needs neither.
     const drawerViews = React.useMemo(() => {
@@ -148,7 +148,7 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
         />
     );
     return <TargetSwitchContext.Provider value={targetSwitch}>
-        <StageDisplayMenuContext.Provider value={{dockAction, setDockAction, stage, resizeStage, launcher, openDrawer, closeDrawer}}>
+        <StageDisplayMenuContext.Provider value={{vm, dockAction, setDockAction, stage, resizeStage, launcher, openDrawer, closeDrawer}}>
             {layout}
         </StageDisplayMenuContext.Provider>
     </TargetSwitchContext.Provider>;
