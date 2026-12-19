@@ -3,7 +3,7 @@
 /**
  * The extension catalog this distribution ships.
  *
- * Which catalog a build trusts is a distribution decision: the address, whether a locally built
+ * Which catalogs a build reads is a distribution decision: the address, whether a locally built
  * one replaces it while previewing, and which display images may be shown. The GUI fork asks for
  * this through its integration socket and parses the document itself, so nothing of the review UI
  * is needed here.
@@ -14,10 +14,12 @@
  */
 
 export const CATALOG_URL = 'https://kubohiroya.github.io/turbowarp-plus-packages/extensions-v1.json';
+export const TRUST_URL = 'https://kubohiroya.github.io/turbowarp-plus-packages/extension-trust-v1.json';
 
 // Set by the site build only for an explicit local preview; absent in a normal distribution.
 interface LocalCatalog {
     catalog: {extensions?: {id: string}[]};
+    trust?: LocalCatalog['catalog'];
     icons?: Record<string, unknown>;
 }
 const preview: LocalCatalog | null = typeof __TW_PLUS_LOCAL_CATALOG__ === 'undefined' ? null : __TW_PLUS_LOCAL_CATALOG__ as LocalCatalog;
@@ -46,10 +48,11 @@ const checkedIcons = (catalog, icons) => {
  * Fetch the distributed catalog. Credentials are omitted: this is public metadata, and sending any
  * would make the request depend on whoever is signed in.
  * @param {AbortSignal} signal Cancels the request.
+ * @param {string} url The distribution's catalog or trust history.
  * @returns {Promise<object>} The catalog document.
  */
-const fetchCatalog = async signal => {
-    const response = await fetch(CATALOG_URL, {signal, credentials: 'omit'});
+const fetchCatalog = async (signal, url) => {
+    const response = await fetch(url, {signal, credentials: 'omit'});
     if (!response.ok) throw new Error(`The TurboWarp Plus catalog returned HTTP ${response.status}`);
     return response.json();
 };
@@ -59,11 +62,11 @@ const fetchCatalog = async signal => {
  * @param {object} [options] `localCatalog` and `fetch` for tests; the defaults are the real ones.
  * @returns {object} `url` and `read(signal)`.
  */
-export const createPlusCatalog = ({localCatalog = preview, fetchDocument = fetchCatalog} = {}) => ({
+export const createPlusCatalog = ({localCatalog = preview, url = CATALOG_URL, fetchDocument = fetchCatalog} = {}) => ({
     // Null while previewing, because the document then comes from the build rather than an address.
-    url: localCatalog ? null : CATALOG_URL,
+    url: localCatalog ? null : url,
     async read (signal) {
-        if (!localCatalog) return {catalog: await fetchDocument(signal), icons: {}};
+        if (!localCatalog) return {catalog: await fetchDocument(signal, url), icons: {}};
         if (signal?.aborted) {
             throw Object.assign(new Error('Catalog loading cancelled'), {code: 'CANCELLED'});
         }
@@ -72,3 +75,7 @@ export const createPlusCatalog = ({localCatalog = preview, fetchDocument = fetch
 });
 
 export const plusCatalog = createPlusCatalog();
+export const plusTrustHistory = createPlusCatalog({
+    url: TRUST_URL,
+    localCatalog: preview && {catalog: preview.trust ?? preview.catalog}
+});

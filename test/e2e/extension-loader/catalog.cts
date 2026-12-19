@@ -3,7 +3,7 @@ const {createHash} = require('node:crypto');
 const {readFile} = require('node:fs/promises');
 
 // The catalog the add screen reads, answered from fixtures so no test reaches the network.
-const catalogURL = 'https://kubohiroya.github.io/turbowarp-plus-packages/extensions-v1.json';
+const catalogURL = 'https://kubohiroya.github.io/turbowarp-plus-packages/{extensions,extension-trust}-v1.json';
 
 // A catalog extension is trusted like TurboWarp's own gallery, so it always runs without the
 // sandbox and the screen states that instead of asking. What the author chooses is how it loads,

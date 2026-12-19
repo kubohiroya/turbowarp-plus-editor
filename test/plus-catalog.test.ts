@@ -4,7 +4,8 @@ import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 
-import {CATALOG_URL, createPlusCatalog} from '../site/plus-catalog.ts';
+import {CATALOG_URL, TRUST_URL, createPlusCatalog, plusCatalog} from '../site/plus-catalog.ts';
+import {createPlusTrustedCatalog} from '../site/trusted-extensions.ts';
 import {createPlusIntegration} from '../site/plus-integration.ts';
 import {prepareLocalCatalogPreview} from '../scripts/site/local-catalog-preview.ts';
 
@@ -27,6 +28,23 @@ test('the preview uses the Editor catalog dependency with a clean GUI checkout',
     const info = await prepareLocalCatalogPreview(catalog, gui, output);
     assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), {catalog: input, icons: {}});
     assert.equal(info.published, false);
+    const history = {schemaVersion: 1, extensions: []};
+    await writeFile(path.join(catalog, 'site/extension-trust-v1.json'), JSON.stringify(history));
+    await prepareLocalCatalogPreview(catalog, gui, output);
+    assert.deepEqual(JSON.parse(await readFile(output, 'utf8')), {catalog: input, icons: {}, trust: history});
+});
+
+test('the library and the trust reader use independent distribution endpoints', async t => {
+    const url = 'https://example.test/previous.js';
+    const sha256 = 'b'.repeat(64);
+    const fetch = t.mock.method(globalThis, 'fetch', async address => Response.json(
+        address === TRUST_URL ? {schemaVersion: 1, extensions: [{id: 'old', url, sha256}]} : document
+    ));
+    const trusted = createPlusTrustedCatalog();
+    assert.equal(await trusted.isTrustedURL(url), true);
+    assert.equal(await trusted.isTrustedURL(document.extensions[0].url), false);
+    assert.deepEqual((await plusCatalog.read(undefined)).catalog, document);
+    assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]), [TRUST_URL, CATALOG_URL]);
 });
 
 test('a normal distribution reads the published catalog without credentials', async () => {
