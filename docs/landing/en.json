@@ -93,6 +93,7 @@
   "workflowReloadLink": "How external changes are loaded",
   "editorAction": "Open the editor",
   "tutorialHeading": "Pura and Moko tutorials (in Japanese)",
+  "tutorialDescription": "Follow Pura and Moko’s illustrated chat and try out blocks in Plus Editor.",
   "tutorialStart": "Start lesson 1",
   "tutorialIndex": "Browse lessons",
   "projectAction": "Open the linked project",

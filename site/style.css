@@ -31,9 +31,10 @@ h2 { font-size:1.35rem; line-height:1.45; margin:0 0 12px; } input { width:100%;
   border:1px solid var(--line);
   border-radius:18px;
 }
-.tutorial-pair { display:flex; grid-row:span 2; }
+.tutorial-pair { display:flex; grid-row:span 3; }
 .tutorial-pair img { width:64px; height:auto; }
 .tutorial h2 { margin:0; font-size:1.125rem; text-wrap:balance; }
+.tutorial p { margin:0; color:var(--muted); font-size:.9375rem; text-wrap:balance; }
 .tutorial-links { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
 .tutorial-links a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.9375rem; text-underline-offset:4px; }
 .tutorial-start { background:#5344b5; color:white; border-radius:10px; padding:8px 14px; text-decoration:none; font-weight:650; }
@@ -43,7 +44,7 @@ h2 { font-size:1.35rem; line-height:1.45; margin:0 0 12px; } input { width:100%;
   .tutorial { padding:14px; gap:10px; }
   .tutorial-pair { grid-row:auto; }
   .tutorial-pair img { width:44px; }
-  .tutorial-links { grid-column:1 / -1; }
+  .tutorial p, .tutorial-links { grid-column:1 / -1; }
 }
 
 /* Real screenshots on the top page */

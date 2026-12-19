@@ -93,6 +93,7 @@
   "workflowReloadLink": "外部変更の取り込み方",
   "editorAction": "エディターを開く",
   "tutorialHeading": "プラとモコのチュートリアル",
+  "tutorialDescription": "プラとモコの会話や図解をヒントに、ブロックを動かして操作を学べます。",
   "tutorialStart": "最初の単元を始める",
   "tutorialIndex": "図解目次から選ぶ",
   "projectAction": "指定された作品を開く",
