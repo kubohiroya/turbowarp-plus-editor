@@ -112,6 +112,22 @@ test('PE-06: a page without the GUI store connects nothing and the extension hos
     assert.equal(plusWorkspaceHub({}, {document: {defaultView: {}} as unknown as Document}), undefined);
 });
 
+test('Git version archive pages never connect their VM to the workspace hub (#1052)', async () => {
+    const {plusWorkspaceHub, isIsolatedGitVersionDocument} = await import('../site/plus-integration.ts');
+    const isolated = {
+        location: new URL('https://example.invalid/turbowarp-plus-editor/git-project-preview.html?lang=ja'),
+        defaultView: {get ReduxStore() {throw new Error('An isolated VM must not read the live GUI store');}}
+    } as unknown as Document;
+    assert.equal(isIsolatedGitVersionDocument(isolated), true);
+    assert.equal(plusWorkspaceHub({}, {document: isolated}), undefined);
+    // Normal editor URLs (including embeds and lookalike query values) retain the hub.
+    for (const pathname of ['editor.html', 'player.html', 'editor.html?next=git-project-preview.html']) {
+        assert.equal(isIsolatedGitVersionDocument({
+            location: new URL(pathname, 'https://example.invalid/')
+        } as unknown as Document), false);
+    }
+});
+
 test('the actor-state blocks are attached with the VM, the locale and the Scratch Blocks of the workspace', () => {
     const attached: unknown[][] = [];
     const integration = createPlusIntegration({
