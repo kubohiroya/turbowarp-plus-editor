@@ -96,7 +96,7 @@
     "@kubohiroya/turbowarp-plus-editor-sprite-panes": "0.14.2",
     "@kubohiroya/turbowarp-plus-editor-test": "0.6.4",
     "@kubohiroya/turbowarp-plus-editor-windows": "0.3.4",
-    "@kubohiroya/turbowarp-plus-editor-workbench": "0.69.0",
+    "@kubohiroya/turbowarp-plus-editor-workbench": "0.70.0",
     "@kubohiroya/turbowarp-plus-project-folder-starter": "0.4.10",
     "@kubohiroya/turbowarp-structured-data": "0.13.0",
     "@kubohiroya/turbowarp-yaml-json": "0.12.5",
@@ -121,7 +121,7 @@
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.9.0",
     "@kubohiroya/turbowarp-document-editor": "0.4.6",
-    "@kubohiroya/turbowarp-plus-editor-guide": "0.8.0",
+    "@kubohiroya/turbowarp-plus-editor-guide": "0.9.0",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.2",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
     "@kubohiroya/turbowarp-script-transfer": "0.4.2",
