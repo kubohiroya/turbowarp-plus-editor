@@ -85,6 +85,12 @@ type HubStore = {
 };
 type HubVm = {quit(): void; loadProject(json: string): Promise<unknown>; renderer?: {draw(): void} | null};
 
+// The dedicated Git version page owns an isolated archive, not a live document.
+// All its modes (player, observed playtest and temporary merge editor) exchange
+// snapshots with the parent through the Git package, never through the hub.
+export const isIsolatedGitVersionDocument = (document?: Document) =>
+    document?.location?.pathname.split('/').pop() === 'git-project-preview.html';
+
 /**
  * Connect one editing VM to the workspace hub (turbowarp-plus-editor#991). The package owns the hub,
  * the arbitration and its dialogs; this only hands it the GUI's reads. Without the GUI's store
@@ -95,8 +101,9 @@ type HubVm = {quit(): void; loadProject(json: string): Promise<unknown>; rendere
  */
 export const plusWorkspaceHub = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
-    const store = (document?.defaultView as {ReduxStore?: HubStore} | null)?.ReduxStore;
-    if (!document || !store) return undefined;
+    if (!document || isIsolatedGitVersionDocument(document)) return undefined;
+    const store = (document.defaultView as {ReduxStore?: HubStore} | null)?.ReduxStore;
+    if (!store) return undefined;
     const gui = () => store.getState().scratchGui;
     return installWorkspaceHub(vm, {
         document,
@@ -286,9 +293,11 @@ export const createPlusIntegration = ({
             canUndo: (target, targetId, redo) => workspaceHubUndo(target)?.canUndo(target, targetId, redo) ?? false
         }}));
         // Stage 2 of the workspace hub: capture and replay edits between tabs on the same project.
-        attached.push(attachWorkspaceHub({vm, getBlockly, document: hostDocument, isCodeWorkspace}));
-        // The panels this tab opens in their own windows are part of the tab for the hub's edit gate.
-        attached.push({dispose: listenPanelWindows(panelWindow => attachWindow(vm, panelWindow))});
+        if (!isIsolatedGitVersionDocument(hostDocument)) {
+            attached.push(attachWorkspaceHub({vm, getBlockly, document: hostDocument, isCodeWorkspace}));
+            // The panels this tab opens in their own windows are part of the tab for the hub's edit gate.
+            attached.push({dispose: listenPanelWindows(panelWindow => attachWindow(vm, panelWindow))});
+        }
         const store = (hostDocument.defaultView as {ReduxStore?: Parameters<typeof attachSpriteRestoreHistory>[0]['store']} | null)?.ReduxStore;
         if (store) attached.push(attachSpriteRestoreHistory({store, vm}));
         // A script dropped on the sprite list says where it was copied, with Undo.
