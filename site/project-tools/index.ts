@@ -45,7 +45,8 @@ const tools = createProjectTools({
     }
 });
 
-export const {projectScreenState, canStartSpriteDrag, loadedProjectTitle, restoreProjectTitle, isProjectLoading, subscribeProjectLoad,
+export const {projectScreenState, canStartSpriteDrag, canSelectStageSprite, loadedProjectTitle, restoreProjectTitle,
+    isProjectLoading, subscribeProjectLoad,
     projectSaveName, setProjectSaveName, createFolderFromCurrentProject, projectFileActions, projectCreation,
     renderFileMenu, projectToolsOwnKeyEvent, bindProjectCatalogFolder, projectCatalog, projectFileOpened, cacheManagerProject,
     projectFormatSource, prepareProjectSb3Save, bindAssetPublication} = tools;
