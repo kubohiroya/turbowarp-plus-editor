@@ -15,7 +15,7 @@ import {createFileMenuItem as createIconFileMenuItem, renderExtensionFileMenu} f
 import {projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, renderFileMenu as renderProjectFileMenu,
     prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
-export {projectFileOpened} from '../project-tools/index.ts';
+export {canStartSpriteDrag, projectFileOpened} from '../project-tools/index.ts';
 // The workspace hub asks the other tabs first (turbowarp-plus-editor#991); without a hub it is the tools' own preparation.
 export const prepareProjectSb3Save = withSaveArbitration(prepareToolsSave);
 import {projectFolderOpenRemote, projectFolderWorkflows} from '../project-folder-host.ts';

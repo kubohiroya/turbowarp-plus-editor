@@ -27,7 +27,7 @@ const tools = createProjectTools({
     },
     projectLoadState(document) {
         const store = (document?.defaultView as Window & {ReduxStore?: {
-            getState(): {scratchGui: {projectState: {loadingState: string}; mode: {isEmbedded: boolean}}};
+            getState(): {scratchGui: {projectState: {loadingState: string}; mode: {isEmbedded: boolean}; vmStatus: {running: boolean}}};
             subscribe(listener: () => void): () => void;
             dispatch(action: unknown): void;
         }})?.ReduxStore;
@@ -36,6 +36,7 @@ const tools = createProjectTools({
             isShown: () => store.getState().scratchGui.projectState.loadingState === 'SHOWING_WITHOUT_ID',
             subscribe: listener => store.subscribe(listener),
             isEmbedded: () => store.getState().scratchGui.mode.isEmbedded,
+            isRunning: () => store.getState().scratchGui.vmStatus.running,
             setScreenMode: mode => {
                 store.dispatch(setPlayer(mode === 'player'));
                 store.dispatch(setFullScreen(mode === 'fullscreen'));
@@ -44,7 +45,7 @@ const tools = createProjectTools({
     }
 });
 
-export const {projectScreenState, loadedProjectTitle, restoreProjectTitle, isProjectLoading, subscribeProjectLoad,
+export const {projectScreenState, canStartSpriteDrag, loadedProjectTitle, restoreProjectTitle, isProjectLoading, subscribeProjectLoad,
     projectSaveName, setProjectSaveName, createFolderFromCurrentProject, projectFileActions, projectCreation,
     renderFileMenu, projectToolsOwnKeyEvent, bindProjectCatalogFolder, projectCatalog, projectFileOpened, cacheManagerProject,
     projectFormatSource, prepareProjectSb3Save, bindAssetPublication} = tools;
