@@ -33,6 +33,7 @@
 
 | 文書 | 内容 | 宣言された基準 |
 | --- | --- | --- |
+| [issue-1050-stage-presentation.md](issue-1050-stage-presentation.md) | 教材のステージ・会話設定と旧版 SB3 の統合検証 | 2026-12-19、Plus Editor `dcc2baf` とローカル開発版 |
 | [upstream-feature-ownership.md](upstream-feature-ownership.md) | 機能実装を上流パッケージへ移した記録。所有者の表、MPL-2.0 での提供承認（2026-11-19）、公開版の固定 | Plus Editor `fd11930f` 調査・GUI `97b876ac` |
 | [remaining-feature-boundaries.md](remaining-feature-boundaries.md) | 残存していた画面・状態・照合・更新処理の責務移管。管理先は Issue #875 | Plus Editor `6d2c7319` |
 | [issue-823-loader-final-audit.md](issue-823-loader-final-audit.md) | #823 Loader 全体 12 spec・60 ケースの最終照合 | 2026-11-26・main `70d4aefb` |
