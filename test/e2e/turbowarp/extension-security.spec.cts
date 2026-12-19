@@ -5,7 +5,7 @@ const {test, expect} = require('./fixtures.cts');
 // These custom fixture IDs are deliberately outside the trusted catalog. Keep that precondition
 // deterministic instead of waiting for the public catalog's 15-second network timeout in CI.
 const useFixtureCatalog = context => context.route(
-    'https://kubohiroya.github.io/turbowarp-plus-packages/extensions-v1.json',
+    'https://kubohiroya.github.io/turbowarp-plus-packages/{extensions,extension-trust}-v1.json',
     route => route.fulfill({json: {schemaVersion: 1, extensions: []}})
 );
 test.beforeEach(async ({context}) => { await useFixtureCatalog(context); });

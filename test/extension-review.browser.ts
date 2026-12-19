@@ -47,7 +47,7 @@ after(async () => {await browser?.close();});
 const contextFor = async () => {
     const context = await browser.newContext({viewport: {width: 1280, height: 900}, locale: 'ja-JP'});
     await context.addInitScript(() => {delete window.showOpenFilePicker;});
-    await context.route('https://kubohiroya.github.io/turbowarp-plus-packages/extensions-v1.json',
+    await context.route('https://kubohiroya.github.io/turbowarp-plus-packages/{extensions,extension-trust}-v1.json',
         route => route.fulfill({json: {schemaVersion: 1, extensions: []}}));
     return context;
 };
