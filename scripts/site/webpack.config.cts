@@ -188,6 +188,9 @@ config.module.rules.push({
     enforce: 'pre',
     use: path.join(__dirname, 'connect-stage-fullscreen-routing.cts')
 });
+const workbenchEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
+const workbenchSource = path.dirname(workbenchEntry);
+const workbenchExports = JSON.parse(fs.readFileSync(path.join(workbenchSource, '..', 'package.json'), 'utf8')).exports;
 if (!process.env.TW_PLUS_DESKTOP_SOURCE) {
     // Give only the GUI project URL fetcher the browser host's URL resolution.
     config.module.rules.push({
@@ -199,7 +202,8 @@ if (!process.env.TW_PLUS_DESKTOP_SOURCE) {
     config.module.rules.push({
         include: fs.realpathSync(path.join(gui, 'src/playground/editor.jsx')),
         enforce: 'pre',
-        use: path.join(__dirname, 'connect-editor-tab-title.cts')
+        use: {loader: path.join(__dirname, 'connect-editor-tab-title.cts'),
+            options: {projectView: Boolean(workbenchExports['./project-view'])}}
     });
 }
 // Resolve shared packages to the host's copies, once.
@@ -237,7 +241,6 @@ for (const name of ['react', 'react-dom', 'prop-types', 'lodash.bindall', '@turb
 // from here becomes a CSS module exactly as one of its own does.
 const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-script-transfer'));
 config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(transferSource, 'index.js');
-const workbenchEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/host');
 // The guide's block class alone, for the IDs the Packager hands to this build's page (site/extension-host/builtins.ts).
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/extension$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
@@ -247,7 +250,6 @@ config.resolve.alias['@kubohiroya/turbowarp-plus-editor-workbench$'] = workbench
 const actorStateEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-actor-state');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-actor-state$'] = actorStateEntry;
 const actorStateSource = path.dirname(actorStateEntry);
-const workbenchSource = path.dirname(workbenchEntry);
 // The workspace hub (turbowarp-plus-editor#991). Its tab side is bundled through the alias and the
 // transpilation below. Its SharedWorker script is copied as it is, under the pinned version, to the path
 // site/plus-integration.ts names; only browsers that have SharedWorker run it.
@@ -317,7 +319,6 @@ const layoutGlobalStyleEntries = ['sprite-layout-menu.css', 'debugger-panel.css'
     'project-file-menu.css', 'project-catalog.css', 'project-load-progress.css', 'project-search.css', 'stage-controls.css'];
 // Every subpath the package exports, read from its manifest so a new one cannot be left out. The package does not
 // export its manifest; it sits beside the `dist` its entries are in.
-const workbenchExports = JSON.parse(fs.readFileSync(path.join(workbenchSource, '..', 'package.json'), 'utf8')).exports;
 for (const entry of Object.keys(workbenchExports).filter(key => key.startsWith('./'))) {
     const specifier = `@kubohiroya/turbowarp-plus-editor-workbench/${entry.slice(2)}`;
     config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
