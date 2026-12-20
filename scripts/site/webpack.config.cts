@@ -188,7 +188,11 @@ config.module.rules.push({
     enforce: 'pre',
     use: path.join(__dirname, 'connect-stage-fullscreen-routing.cts')
 });
-const workbenchEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
+// Local integration tests can use a built Workbench checkout before its npm release.
+const localWorkbench = process.env.TW_PLUS_WORKBENCH_PREVIEW_ROOT;
+if (localWorkbench && !path.isAbsolute(localWorkbench)) throw new Error('Expected an absolute Workbench path');
+const workbenchPackage = localWorkbench ? createRequire(path.join(localWorkbench, 'package.json')) : rootRequire;
+const workbenchEntry = workbenchPackage.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
 const workbenchSource = path.dirname(workbenchEntry);
 const workbenchExports = JSON.parse(fs.readFileSync(path.join(workbenchSource, '..', 'package.json'), 'utf8')).exports;
 if (!process.env.TW_PLUS_DESKTOP_SOURCE) {
@@ -321,10 +325,10 @@ const layoutGlobalStyleEntries = ['sprite-layout-menu.css', 'debugger-panel.css'
 // export its manifest; it sits beside the `dist` its entries are in.
 for (const entry of Object.keys(workbenchExports).filter(key => key.startsWith('./'))) {
     const specifier = `@kubohiroya/turbowarp-plus-editor-workbench/${entry.slice(2)}`;
-    config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
+    config.resolve.alias[`${specifier}$`] = workbenchPackage.resolve(specifier);
 }
 config.module.rules.push({
-    include: fs.realpathSync(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs')),
+    include: fs.realpathSync(workbenchPackage.resolve('@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs')),
     enforce: 'pre',
     use: path.join(__dirname, 'connect-sprite-tabs.cts')
 });
@@ -360,7 +364,7 @@ config.resolve.alias['@tw-plus/upstream-addon-manifests$'] =
     path.join(gui, 'src', 'addons', 'generated', 'addon-manifests.js');
 const backpackSurface = path.join(siteSource, 'editor-backpack');
 config.resolve.alias['@tw-plus/backpack-window-host$'] = path.join(backpackSurface, 'window-host.ts');
-const layoutRequire = createRequire(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench'));
+const layoutRequire = createRequire(workbenchEntry);
 const dockviewEntry = layoutRequire.resolve('dockview');
 const dockviewRequire = createRequire(dockviewEntry);
 config.resolve.alias['dockview$'] = dockviewEntry;
@@ -504,7 +508,7 @@ installPackageExports(config, rootRequire, [
 ]);
 // The cache management screen the Workbench opens (issue #902), and the menu module its entry re-exports.
 // Both export only `import` entries, so they are found from the Workbench's install and transpiled.
-const workbenchRequire = createRequire(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench'));
+const workbenchRequire = createRequire(workbenchEntry);
 const titleMenuSource = packageDirectory(workbenchRequire, '@kubohiroya/turbowarp-title-menu');
 const titleMenuRequire = createRequire(path.join(titleMenuSource, 'package.json'));
 const appShellSource = packageDirectory(titleMenuRequire, '@kubohiroya/turbowarp-app-shell');
