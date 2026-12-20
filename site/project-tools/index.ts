@@ -35,6 +35,7 @@ const tools = createProjectTools({
             current: () => store.getState().scratchGui.projectState.loadingState,
             isShown: () => store.getState().scratchGui.projectState.loadingState === 'SHOWING_WITHOUT_ID',
             subscribe: listener => store.subscribe(listener),
+            tutorialPlayer: 'embed.html',
             isEmbedded: () => store.getState().scratchGui.mode.isEmbedded,
             isRunning: () => store.getState().scratchGui.vmStatus.running,
             setScreenMode: mode => {
