@@ -1,0 +1,39 @@
+/**
+ * Upgrade Extensions belongs to Workbench (the File menu item, the dialog, its condition) and to sb3-toolchain
+ * (`planProjectExtensionUpgrades`); their own tests cover how it behaves. This checks only what the editor adds:
+ * the pins, and the File menu slot handing every entry from `projectFileActions` through to the menu.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {test} from 'node:test';
+
+const workbench = '@kubohiroya/turbowarp-plus-editor-workbench';
+const toolchain = '@kubohiroya/sb3-toolchain';
+const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const pinned = {...manifest.dependencies, ...manifest.devDependencies};
+const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+
+test('sb3-toolchain 0.36.0, which plans the upgrades, is pinned and is the only copy', () => {
+    assert.equal(pinned[toolchain], '0.36.0');
+    assert.equal(manifest.overrides[toolchain], `$${toolchain}`);
+    const copies = Object.entries(lock.packages as Record<string, {version: string}>)
+        .filter(([key]) => key.endsWith(`node_modules/${toolchain}`))
+        .map(([key, entry]) => [key, entry.version]);
+    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.36.0']]);
+});
+
+test('the File menu receives every action Workbench returns, so Upgrade Extensions is not dropped', () => {
+    // The slot spreads the whole `projectFileActions` result into the menu entries instead of picking keys.
+    const site = fs.readFileSync('site/gui-integration/index.ts', 'utf8');
+    assert.match(site, /const actions = projectFileActions\(vm, locale, storage, \(\) => folder\?\.detach\(\), addExtension, workflows\);/);
+    assert.match(site, /entries: \{\s*\.\.\.actions,/);
+    // The pinned Workbench returns the entry (only with the Extension Loader's authoring host) and lists it
+    // after Extensions….
+    const dist = `node_modules/${workbench}/dist`;
+    assert.ok(/upgradeExtensions: authoring \?/.test(fs.readFileSync(`${dist}/project-tools/integration.js`, 'utf8')),
+        'projectFileActions returns upgradeExtensions when the authoring host is present');
+    const menu = fs.readFileSync(`${dist}/project-file-menu.js`, 'utf8');
+    const extensions = menu.indexOf("'Extensions…'");
+    const upgrade = menu.indexOf("'Upgrade Extensions…'");
+    assert.ok(extensions >= 0 && upgrade > extensions, 'Upgrade Extensions… follows Extensions…');
+});
