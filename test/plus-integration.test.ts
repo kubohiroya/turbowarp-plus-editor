@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 
 import {createPlusIntegration, plusIntegration} from '../site/plus-integration.ts';
@@ -255,4 +256,12 @@ test('script transfer is always supplied and a host can supply its own entry poi
     const scriptTransfer = {attach: () => null, stageMenu: () => null, finalizeMenu: items => items};
     const integration = createPlusIntegration({mountEditor: () => null, scriptTransfer});
     assert.equal(integration.scriptTransfer, scriptTransfer);
+});
+
+test('block texts are measured on a canvas before any block shape is drawn', () => {
+    // Measured by SVG layout, the first opening of a stage of a few thousand blocks froze the page for
+    // about a minute. Code Views owns the measurement; this distribution only installs it first.
+    const site = fs.readFileSync('site/plus-integration.ts', 'utf8');
+    assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-code-views\/block-text-width'/);
+    assert.match(site, /registerBlockShapes \(ScratchBlocks\) \{\n(?:\s*\/\/.*\n)*\s*installCanvasTextWidth\(ScratchBlocks/);
 });
