@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {confirmedProjectArchiveOptions, extensionProjectArchiveOptions} from '../../site/extension-host/config.ts';
+import {installEditorExtensionHost} from '../../site/extension-host/editor-host.ts';
 import {installPlusExtensionHost} from '../../site/extension-host/host.ts';
 import {gateProjectSize} from '../../site/extension-host/project-size-gate.ts';
 
@@ -40,5 +41,34 @@ test('the Editor host asks before opening a project over 64 MiB and opens it on 
         await vm.loadProject(archive);
         assert.equal(bulk(vm), 70 * MiB);
         assert.equal(asked.length, 2);
+    } finally { await host.dispose(); vm.runtime.dispose(); }
+});
+
+test('the Editor runs the Workbench layout gate before replacing the open project', async () => {
+    const vm = new VM();
+    let asked = 0;
+    let accept = false;
+    const incoming = json(20);
+    const cancelled = Object.assign(new Error('Tutorial layout declined'), {code: 'CANCELLED'});
+    const host = installEditorExtensionHost(vm, {enabled: true, document: undefined, vmModules,
+        gateTutorialProject: io => ({...io, async prepare (input, options) {
+            const prepared = await io.prepare(input, options);
+            if (input === incoming && options?.shareArchive !== undefined) {
+                asked++;
+                assert.equal(bulk(vm), 10);
+                if (!accept) throw cancelled;
+            }
+            return prepared;
+        }})});
+    try {
+        await vm.loadProject(json(10));
+        assert.equal(asked, 0);
+        await assert.rejects(vm.loadProject(incoming), {code: 'CANCELLED'});
+        assert.equal(bulk(vm), 10);
+        assert.equal(asked, 1);
+        accept = true;
+        await vm.loadProject(incoming);
+        assert.equal(bulk(vm), 20);
+        assert.equal(asked, 2);
     } finally { await host.dispose(); vm.runtime.dispose(); }
 });
