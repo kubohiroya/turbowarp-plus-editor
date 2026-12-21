@@ -281,3 +281,10 @@ test('block texts are measured on a canvas before any block shape is drawn', () 
     assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-code-views\/block-text-width'/);
     assert.match(site, /registerBlockShapes \(ScratchBlocks\) \{\n(?:\s*\/\/.*\n)*\s*installCanvasTextWidth\(ScratchBlocks/);
 });
+
+test('the pinned Workbench calls the exercise beside a lesson by name', () => {
+    // Nothing on screen is marked ②, so a numbered hint would point at nothing.
+    const session = fs.readFileSync('node_modules/@kubohiroya/turbowarp-plus-editor-workbench/dist/tutorial-session.js', 'utf8');
+    assert.match(session, /左の画面は練習作品です。/);
+    assert.doesNotMatch(session, /[①②]/);
+});
