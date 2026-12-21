@@ -92,7 +92,7 @@
   "workflowReload": "外部編集前にPlus Editorで保存し、作品を止めます。未保存の編集がなければスクリプトの変更は自動反映されます。素材や変数などの変更は作品全体を再読み込みし、未保存の編集がある場合は比較して採用する内容を選びます。",
   "workflowReloadLink": "外部変更の取り込み方",
   "editorAction": "エディターを開く",
-  "tutorialHeading": "プラとモコのチュートリアル",
+  "tutorialHeading": "プラとモコの講座",
   "tutorialDescription": "プラとモコの会話や図解をヒントに、ブロックを動かして操作を学べます。",
   "tutorialStart": "最初の単元を始める",
   "tutorialIndex": "図解目次から選ぶ",
