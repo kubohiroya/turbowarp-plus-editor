@@ -47,3 +47,13 @@ test('the pinned Workbench requests a wider execution mode only for the IDs the 
     assert.match(form, /needsExecutionConfirmation/);
     assert.match(form, /allowExecutionChange: \[\.\.\.executionConfirmed\]/);
 });
+
+test('the pinned Workbench opens an upgrade that changes loaded code in a new tab', () => {
+    // TurboWarp cannot unload an extension, and the Kamishibai runtime's block editors stay registered,
+    // so new code under a loaded ID must open in a new page rather than reload this one.
+    const dist = `node_modules/${workbench}/dist/project-tools`;
+    assert.match(fs.readFileSync(`${dist}/extension-updates.js`, 'utf8'), /'NEW_PAGE_REQUIRED'/);
+    const integration = fs.readFileSync(`${dist}/integration.js`, 'utf8');
+    assert.match(integration, /openInNewPage: file => openProjectInNewTab\(vm, \{ ?kind: 'file', file ?\}\)/);
+    assert.match(integration, /loadedExtensions: \(\) => vm\.extensionManager\?\._loadedExtensions\?\.keys\(\)/);
+});
