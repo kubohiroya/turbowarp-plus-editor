@@ -57,3 +57,12 @@ test('the pinned Workbench opens an upgrade that changes loaded code in a new ta
     assert.match(integration, /openInNewPage: file => openProjectInNewTab\(vm, \{ ?kind: 'file', file ?\}\)/);
     assert.match(integration, /loadedExtensions: \(\) => vm\.extensionManager\?\._loadedExtensions\?\.keys\(\)/);
 });
+
+test('the pinned Workbench says an upgrade that opens a new tab leaves this tab as it is', () => {
+    // Without this, the dialog would say the project reloads and loses its undo history.
+    const dist = `node_modules/${workbench}/dist/project-tools`;
+    assert.match(fs.readFileSync(`${dist}/extension-updates.js`, 'utf8'), /opensInNewPage/);
+    const form = fs.readFileSync(`${dist}/extension-upgrade-form.js`, 'utf8');
+    assert.match(form, /updates\.opensInNewPage\(/);
+    assert.match(form, /新しいタブで開きます。このタブの作品は元のままです。/);
+});
