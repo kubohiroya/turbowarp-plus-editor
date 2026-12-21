@@ -288,3 +288,9 @@ test('the pinned Workbench calls the exercise beside a lesson by name', () => {
     assert.match(session, /左の画面は練習作品です。/);
     assert.doesNotMatch(session, /[①②]/);
 });
+
+test('the pinned Workbench shows the faces of SVG actors in a lesson chat', () => {
+    // The lessons ship Pura and Moko as SVG; a PNG-only Workbench hides their faces.
+    const chat = fs.readFileSync('node_modules/@kubohiroya/turbowarp-plus-editor-workbench/dist/tutorial-chat.js', 'utf8');
+    assert.match(chat, /\['png', 'svg'\]\.includes\(asset\?\.dataFormat\)/);
+});
