@@ -129,6 +129,22 @@ test('Git version archive pages never connect their VM to the workspace hub (#10
     }
 });
 
+test('the lesson panel never connects its VM to the workspace hub', async () => {
+    const {plusWorkspaceHub, isTutorialPanelDocument} = await import('../site/plus-integration.ts');
+    const page = (search: string, framed: boolean) => {
+        const view = {get ReduxStore() {throw new Error('The lesson panel must not read the GUI store');}} as Record<string, unknown>;
+        view.parent = framed ? {} : view;
+        return {location: new URL(`https://example.invalid/embed.html${search}`), defaultView: view} as unknown as Document;
+    };
+    const panel = page('?project_url=lesson.sb3&twPlusTutorialPanel=1', true);
+    assert.equal(isTutorialPanelDocument(panel), true);
+    assert.equal(plusWorkspaceHub({}, {document: panel}), undefined);
+    // The editor beside the panel, other embeds and a page opened on its own retain the hub.
+    assert.equal(isTutorialPanelDocument(page('?tutorial_url=lesson.sb3', false)), false);
+    assert.equal(isTutorialPanelDocument(page('?project_url=lesson.sb3', true)), false);
+    assert.equal(isTutorialPanelDocument(page('?twPlusTutorialPanel=1', false)), false);
+});
+
 test('the actor-state blocks are attached with the VM, the locale and the Scratch Blocks of the workspace', () => {
     const attached: unknown[][] = [];
     const integration = createPlusIntegration({

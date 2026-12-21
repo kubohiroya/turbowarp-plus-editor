@@ -92,6 +92,15 @@ type HubVm = {quit(): void; loadProject(json: string): Promise<unknown>; rendere
 export const isIsolatedGitVersionDocument = (document?: Document) =>
     document?.location?.pathname.split('/').pop() === 'git-project-preview.html';
 
+// The lesson panel is an iframe of the player that only plays its lesson, so there is nothing to
+// share. Its document has no focus while the exercise beside it is edited, which the hub's edit
+// gate would take for another tab editing. The workbench package sets the parameter.
+export const isTutorialPanelDocument = (document?: Document) => {
+    const view = document?.defaultView;
+    return !!view && view.parent !== view &&
+        new URLSearchParams(document.location?.search).get('twPlusTutorialPanel') === '1';
+};
+
 /**
  * Connect one editing VM to the workspace hub (turbowarp-plus-editor#991). The package owns the hub,
  * the arbitration and its dialogs; this only hands it the GUI's reads. Without the GUI's store
@@ -102,7 +111,7 @@ export const isIsolatedGitVersionDocument = (document?: Document) =>
  */
 export const plusWorkspaceHub = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
-    if (!document || isIsolatedGitVersionDocument(document)) return undefined;
+    if (!document || isIsolatedGitVersionDocument(document) || isTutorialPanelDocument(document)) return undefined;
     const store = (document.defaultView as {ReduxStore?: HubStore} | null)?.ReduxStore;
     if (!store) return undefined;
     const gui = () => store.getState().scratchGui;
