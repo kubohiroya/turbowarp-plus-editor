@@ -14,12 +14,10 @@
  */
 
 export const CATALOG_URL = 'https://kubohiroya.github.io/turbowarp-plus-packages/extensions-v1.json';
-export const TRUST_URL = 'https://kubohiroya.github.io/turbowarp-plus-packages/extension-trust-v1.json';
 
 // Set by the site build only for an explicit local preview; absent in a normal distribution.
 interface LocalCatalog {
     catalog: {extensions?: {id: string}[]};
-    trust?: LocalCatalog['catalog'];
     icons?: Record<string, unknown>;
 }
 const preview: LocalCatalog | null = typeof __TW_PLUS_LOCAL_CATALOG__ === 'undefined' ? null : __TW_PLUS_LOCAL_CATALOG__ as LocalCatalog;
@@ -48,7 +46,7 @@ const checkedIcons = (catalog, icons) => {
  * Fetch the distributed catalog. Credentials are omitted: this is public metadata, and sending any
  * would make the request depend on whoever is signed in.
  * @param {AbortSignal} signal Cancels the request.
- * @param {string} url The distribution's catalog or trust history.
+ * @param {string} url The distribution's catalog.
  * @returns {Promise<object>} The catalog document.
  */
 const fetchCatalog = async (signal, url) => {
@@ -75,7 +73,3 @@ export const createPlusCatalog = ({localCatalog = preview, url = CATALOG_URL, fe
 });
 
 export const plusCatalog = createPlusCatalog();
-export const plusTrustHistory = createPlusCatalog({
-    url: TRUST_URL,
-    localCatalog: preview && {catalog: preview.trust ?? preview.catalog}
-});

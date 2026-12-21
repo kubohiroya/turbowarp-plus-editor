@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import JSZip from '@turbowarp/jszip';
 import {installPlusExtensionHost} from '../../site/extension-host/host.ts';
+import {CATALOG_URL} from '../../site/plus-catalog.ts';
+import {createPlusTrustedCatalog} from '../../site/trusted-extensions.ts';
 import {createSecurityReview} from '../../site/extension-host/review.ts';
 
 import {guiRequire, vmModules} from './pinned-host.ts';
@@ -223,6 +225,41 @@ test('saying no on the screen cancels the whole load before the Loader fetches a
         await assert.rejects(vm.loadProject(JSON.stringify(project())), error => review.isCancelled(error));
         assert.equal(fetched, 0);
         assert.equal(vm.unifiedExecuted, undefined);
+    } finally {
+        await host.dispose();
+        restore();
+        vm.runtime.dispose();
+    }
+});
+
+test('a work pinned to an earlier npm release passes both review and VM without a history request', async t => {
+    const vm = new VM();
+    const pkg = '@kubohiroya/turbowarp-example';
+    const release = (version: string) => 'https://cdn.jsdelivr.net/npm/' + pkg + '@' + version + '/dist/example.js';
+    const catalog = {schemaVersion: 1, revoked: [], extensions: [{id: 'unifiedfixture', name: 'Example', dependencies: [],
+        package: pkg, unsandboxed: 'required', version: '1.1.0', url: release('1.1.0'), sha256: 'b'.repeat(64)}]};
+    const requests: string[] = [];
+    t.mock.method(globalThis, 'fetch', async address => {
+        if (address === CATALOG_URL) return Response.json(catalog);
+        requests.push(String(address));
+        assert.equal(address, release('1.0.0'));
+        return fetchImpl(address);
+    });
+    const trusted = createPlusTrustedCatalog();
+    const review = createSecurityReview({storage: null, identify: async () => null, trusted});
+    const restore = review.installBatchLoader({vm, defaultURLs: {}, isTrusted: () => false,
+        bannerFor: () => undefined, showReview: async () => assert.fail('unexpected extension review')});
+    const host = installPlusExtensionHost(vm, {enabled: true, document: null, vmModules, trustedCatalog: trusted,
+        fetchImpl, requestApproval: async () => assert.fail('unexpected permission prompt')});
+    try {
+        const work = project();
+        work.turboWarpPlus.extensions[0].source.url = release('1.0.0');
+        work.extensions = ['unifiedfixture'];
+        work.extensionURLs = {} as typeof work.extensionURLs;
+        work.targets[0].blocks = {} as typeof work.targets[0]['blocks'];
+        await vm.loadProject(JSON.stringify(work));
+        assert.equal(vm.unifiedExecuted, 1);
+        assert.deepEqual(requests, [release('1.0.0')]);
     } finally {
         await host.dispose();
         restore();
