@@ -60,6 +60,7 @@ import {attachTargetUndoHistory} from '@kubohiroya/turbowarp-plus-editor-code-vi
 import {isCodeWorkspace} from '@kubohiroya/turbowarp-plus-editor-code-views/code-workspace-registry';
 import {attachVariableMerge} from '@kubohiroya/turbowarp-plus-editor-code-views/variable-merge';
 import {installBlockNumberInput} from '@kubohiroya/turbowarp-plus-editor-code-views/block-number-input';
+import {installCanvasTextWidth, type TextWidthScratchBlocks} from '@kubohiroya/turbowarp-plus-editor-code-views/block-text-width';
 import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/turbowarp-plus-editor-workbench/workspace-navigation';
 
 import {prepareLayoutChange, requestTutorialLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
@@ -351,6 +352,8 @@ if (typeof document !== 'undefined') installImeKeyInput(document);
 const integration = createPlusIntegration({
     mountEditor: mountDocumentEditor,
     registerBlockShapes (ScratchBlocks) {
+        // The fork passes ScratchBlocks itself; the default above only types the part the YAML hat reads.
+        installCanvasTextWidth(ScratchBlocks as unknown as TextWidthScratchBlocks);
         registerDocumentSourceRootHatShape(ScratchBlocks);
         if (paletteDeletePreview) installPaletteDeletePreview(ScratchBlocks);
         if (horizontalBlockPalette || standardLayout || paletteCategoryReorder) {
