@@ -175,6 +175,10 @@ export const createPlusIntegration = ({
      * — and disposes of what comes back.
      */
     installExtensionHost: (vm, options) => {
+        // About a dozen of this distribution's packages each hold one targetsUpdate and one
+        // workspaceUpdate listener and remove it on dispose, which passes EventEmitter's default
+        // limit of 10 at startup. Raise it, but keep a finite limit so a real leak still warns.
+        vm.setMaxListeners?.(30);
         registerGuide(vm);
         stageRuntime?.registerStage(vm, options?.getLocale ?? (() => options?.locale));
         // Registered before a project loads, so a project that uses the actor-state blocks finds them.
