@@ -20,13 +20,6 @@ export async function prepareLocalCatalogPreview(directory, gui, output) {
     const require = createRequire(import.meta.url);
     const {parseExtensionCatalog} = require('@kubohiroya/turbowarp-extension-security-dialog');
     const entries = parseExtensionCatalog(catalog);
-    const trust = await fs.readFile(path.join(sourceRoot, 'site/extension-trust-v1.json'), 'utf8')
-        .catch(error => {
-            if (error.code !== 'ENOENT') throw error;
-            return undefined;
-        });
-    const history = trust === undefined ? undefined : JSON.parse(trust);
-    if (history !== undefined) parseExtensionCatalog(history);
     const icons = {};
     const assets = {};
     for (const entry of entries) {
@@ -45,7 +38,7 @@ export async function prepareLocalCatalogPreview(directory, gui, output) {
         icons[entry.id] = `data:image/svg+xml;base64,${icon.toString('base64')}`;
         assets[relative] = hash(icon);
     }
-    const input = {catalog, icons, trust: history};
+    const input = {catalog, icons};
     const serialized = `${JSON.stringify(input)}\n`;
     await fs.mkdir(path.dirname(output), {recursive: true});
     await fs.writeFile(output, serialized);
