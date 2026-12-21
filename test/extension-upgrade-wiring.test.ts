@@ -13,13 +13,13 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('sb3-toolchain 0.36.0, which plans the upgrades, is pinned and is the only copy', () => {
-    assert.equal(pinned[toolchain], '0.36.0');
+test('sb3-toolchain 0.37.0, which plans the upgrades, is pinned and is the only copy', () => {
+    assert.equal(pinned[toolchain], '0.37.0');
     assert.equal(manifest.overrides[toolchain], `$${toolchain}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
         .filter(([key]) => key.endsWith(`node_modules/${toolchain}`))
         .map(([key, entry]) => [key, entry.version]);
-    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.36.0']]);
+    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.37.0']]);
 });
 
 test('the File menu receives every action Workbench returns, so Upgrade Extensions is not dropped', () => {
@@ -36,4 +36,14 @@ test('the File menu receives every action Workbench returns, so Upgrade Extensio
     const extensions = menu.indexOf("'Extensions…'");
     const upgrade = menu.indexOf("'Upgrade Extensions…'");
     assert.ok(extensions >= 0 && upgrade > extensions, 'Upgrade Extensions… follows Extensions…');
+});
+
+test('the pinned Workbench requests a wider execution mode only for the IDs the person confirmed', () => {
+    // An old Kamishibai SB3 embeds the runtime as a sandboxed data: URL, and the published runtime runs
+    // unsandboxed, so upgrading it needs this confirmation (sb3-toolchain 0.37.0's allowExecutionChange).
+    const dist = `node_modules/${workbench}/dist/project-tools`;
+    assert.match(fs.readFileSync(`${dist}/extension-updates.js`, 'utf8'), /allowExecutionChange: \[\.\.\.choices\.allowExecutionChange\]/);
+    const form = fs.readFileSync(`${dist}/extension-upgrade-form.js`, 'utf8');
+    assert.match(form, /needsExecutionConfirmation/);
+    assert.match(form, /allowExecutionChange: \[\.\.\.executionConfirmed\]/);
 });
