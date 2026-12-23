@@ -8,6 +8,7 @@ import {connectionFor} from '@kubohiroya/turbowarp-plus-editor-project-model/pro
 
 declare const __TW_PLUS_HISTORY__: {
     connectOperationHistory(vm: object, doc: Document, ports: object): () => void;
+    connectUnavailableObservation(runtime: object, doc: Document, notify: (text: string, japanese: boolean) => void, search?: string): () => void;
     openInspector?(doc: Document, mode: 'tab' | 'window' | 'drawer'): void;
     openHistory(doc: Document): void;
     historyTitle(locale: string): string;
@@ -22,19 +23,8 @@ export function installHistory(vm, search?: string) {
     if (typeof document === 'undefined') return;
     const notify = (text: string, japanese: boolean) => typeof __TW_PLUS_PANEL_HOST__ !== 'undefined' &&
         __TW_PLUS_PANEL_HOST__.showPanelNotice?.(document, text, japanese);
-    // A lesson may still offer observation when this editor was opened with
-    // observation disabled. Acknowledge that action instead of silently ignoring it.
-    if (!enabled(search)) {
-        const unavailable = () => {
-            const locale = new URLSearchParams(search ?? globalThis.location?.search).get('lang') ||
-                document.documentElement.lang || navigator.language;
-            const ja = /^ja/.test(locale);
-            notify(ja ? 'このEditorでは観察機能を利用できません。対応するEditorで作品を開いてください。' :
-                'Observation is unavailable in this editor. Open the project in an editor with the inspector enabled.', ja);
-        };
-        vm.runtime?.on?.('TW_INSPECT_DATA', unavailable);
-        return () => vm.runtime?.off?.('TW_INSPECT_DATA', unavailable);
-    }
+    if (!enabled(search)) return typeof __TW_PLUS_HISTORY__ !== 'undefined' ?
+        __TW_PLUS_HISTORY__.connectUnavailableObservation(vm.runtime, document, notify, search) : undefined;
     return __TW_PLUS_HISTORY__.connectOperationHistory(vm, document, {
         panel: typeof __TW_PLUS_PANEL_HOST__ === 'undefined' ? undefined :
             __TW_PLUS_PANEL_HOST__.createPanelHost(vm, document, createWebPanelHost('inspector', 480, 680)),

@@ -94,7 +94,7 @@
     "@kubohiroya/turbowarp-plus-editor-pair-programming": "0.1.6",
     "@kubohiroya/turbowarp-plus-editor-project-folder": "0.25.1",
     "@kubohiroya/turbowarp-plus-editor-project-model": "0.4.1",
-    "@kubohiroya/turbowarp-plus-editor-sprite-panes": "0.19.1",
+    "@kubohiroya/turbowarp-plus-editor-sprite-panes": "0.19.2",
     "@kubohiroya/turbowarp-plus-editor-test": "0.6.4",
     "@kubohiroya/turbowarp-plus-editor-windows": "0.3.4",
     "@kubohiroya/turbowarp-plus-editor-workbench": "0.79.1",
