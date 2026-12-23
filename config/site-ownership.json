@@ -63,6 +63,7 @@
     "site/gui-integration/lib/tw-sprite-properties-panel.tsx",
     "site/horizontal-block-palette/index.ts",
     "site/palette-delete-preview/index.ts",
+    "site/operation-history.ts",
     "site/plus-integration.ts",
     "site/project-payloads/codec.ts",
     "site/project-payloads/form.ts",

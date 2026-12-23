@@ -23,6 +23,7 @@
 | [script-stage-transfer.md](script-stage-transfer.md) | スクリプトとステージの転送。仕様の正本は script-transfer リポジトリ | 2026-11-25 |
 | [workspace-hub.md](workspace-hub.md) | 複数プロジェクトの編集状態の共有（SharedWorker）。設計の正本は workspace-hub リポジトリ | 2026-12-08 |
 | [local-catalog-preview.md](local-catalog-preview.md) | ローカルのカタログ表示差分を確認する | 2026-11-16 |
+| [operation-history.md](operation-history.md) | 操作履歴パネルの開発ビルドと検証 | 2026-12-23 |
 | [resource-declarations.ja.md](resource-declarations.ja.md) | リソース利用宣言の接続と検証 | 2026-11-21 |
 | [preview-reload-overlay.ja.md](preview-reload-overlay.ja.md) | 紙芝居プレビューのリロード状態 UI。CSS は `site/source.json` のコミットと SHA-256 で固定 | 2026-11-10 |
 | [scratch-numeric-input-spec.md](scratch-numeric-input-spec.md) | Scratch 数値入力の仕様メモ。確認済みの挙動と**提案**を文中で区別している | 2026-11-19 |

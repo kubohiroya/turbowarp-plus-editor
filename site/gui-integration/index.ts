@@ -1,3 +1,4 @@
+import {historyButton} from '../operation-history.ts';
 import {extensionLoadErrors} from '../extension-host/load-errors.ts';
 import React from 'react';
 import {PairProgrammingControls} from './lib/tw-plus-pair-programming.ts';
@@ -102,6 +103,7 @@ const ExtensionControls = connect(({scratchGui: {mode}}) => ({
     const pair = menuLocale !== undefined &&
         React.createElement(PairProgrammingControls, {vm, locale: menuLocale, openFolder: openProjectFolder});
     return React.createElement(React.Fragment, null,
+        menuLocale !== undefined && historyButton(React.createElement, menuLocale),
         // The current branch, left of the stage launcher; it renders nothing while no Git panel is mounted (#478).
         menuLocale !== undefined && renderBranchButton(React.createElement, {vm, locale: menuLocale}),
         menuLocale !== undefined && stageLauncherEnabled &&
