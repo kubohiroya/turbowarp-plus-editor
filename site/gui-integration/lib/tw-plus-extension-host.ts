@@ -28,7 +28,7 @@ import dispatch from 'scratch-vm/src/dispatch/central-dispatch.js';
 import defaultExtensionURLs from 'scratch-vm/src/extension-support/tw-default-extension-urls.js';
 
 import {markExtensionLoadFailure} from './tw-plus-extension-load-failure.ts';
-import {setPlusHostPolicy} from './tw-plus-extension-permissions.ts';
+import {setPlusHostPolicy, setPlusOfficialTrust} from './tw-plus-extension-permissions.ts';
 import {
     hostExtensionLoadErrors, hostIntegration, hostSecurityReview, hostTrustedCatalog, installHostExtensionHost
 } from './tw-plus-integration-points.ts';
@@ -111,6 +111,11 @@ function attachSecurityHost (vm, {
     let disposeFonts;
     let host;
     setPlusHostPolicy(security, canLoadExtensionFromProject);
+    // A supplied policy keeps deciding for itself, as it does for a project's extensions.
+    if (!canLoadExtensionFromProject && !getSandboxMode && isTrusted) {
+        const catalog = hostTrustedCatalog(integration);
+        setPlusOfficialTrust(security, {isTrusted, isTrustedURL: url => catalog.isTrustedURL(url)});
+    }
     try {
         if (vm.runtime?.fontManager) {
             disposeFonts = installWebFonts(vm, families => {
@@ -146,6 +151,7 @@ function attachSecurityHost (vm, {
     } catch (error) {
         active = false;
         setPlusHostPolicy(security, null);
+        setPlusOfficialTrust(security, null);
         restoreBatchLoader?.();
         disposeFonts?.();
         throw error;
@@ -156,6 +162,7 @@ function attachSecurityHost (vm, {
         if (disposal) return disposal;
         active = false;
         setPlusHostPolicy(security, null);
+        setPlusOfficialTrust(security, null);
         disposal = (async () => {
             try {
                 // The project tools can be installed even with the Plus loader switched off.

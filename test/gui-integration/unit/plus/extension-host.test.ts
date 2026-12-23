@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
     installSecurityHost, isPlusPermissionDenied, startupPlusExtensionHost
 } from '../../../../site/gui-integration/lib/tw-plus-extension-host.ts';
-import {canLoadPlusExtension} from '../../../../site/gui-integration/lib/tw-plus-extension-permissions.ts';
+import {beginPlusReview, canLoadPlusExtension, getPlusReviewedMode} from '../../../../site/gui-integration/lib/tw-plus-extension-permissions.ts';
 
 const forbidden = () => new Proxy({}, {get () {
     throw new Error('A VM must not be touched when no host installs extension loading');
@@ -217,4 +217,40 @@ test('a locale remount keeps the VM host and routes reviews to the new view', as
     await unmountJapanese();
     assert.equal(disposals, 1);
     assert.equal(restore, 1);
+});
+
+test('an address added by hand runs unsandboxed only when the catalog names it as official', async () => {
+    const official = 'https://cdn.example.test/official@1.0.0/dist/official.js';
+    const gallery = 'https://extensions.turbowarp.org/text.js';
+    const asked = [];
+    const security = {};
+    const vm = {extensionManager: {securityManager: security}};
+    const mount = (securityManager = {}, isTrustedURL = async url => {
+        asked.push(url);
+        return url === official;
+    }) => installSecurityHost(vm, {
+        securityManager, locale: 'ja', projectState: undefined, extensionLibrary: [],
+        isTrusted: url => url === gallery, DialogFrame: undefined, requestModal: undefined
+    }, {trustedExtensions: {catalog: {isTrustedURL}}, installExtensionHost: () => ({enabled: true, dispose () {}})});
+    let dispose = mount();
+    assert.equal(await getPlusReviewedMode(security, official), 'unsandboxed');
+    assert.equal(await getPlusReviewedMode(security, 'https://cdn.example.test/other.js'), 'iframe');
+    assert.equal(asked.length, 2);
+    // The GUI answers for its own gallery, and a local or embedded address is no published release.
+    for (const url of [gallery, 'http://localhost:8000/a.js', 'data:text/javascript,1']) {
+        assert.equal(getPlusReviewedMode(security, url), undefined);
+    }
+    assert.equal(asked.length, 2);
+    // What a person answered on a review comes first.
+    const release = beginPlusReview(security, new Map([[official, 'iframe']]));
+    assert.equal(getPlusReviewedMode(security, official), 'iframe');
+    release();
+    await dispose();
+    assert.equal(getPlusReviewedMode(security, official), undefined);
+    dispose = mount({}, async () => { throw new Error('offline'); });
+    assert.equal(await getPlusReviewedMode(security, official), 'iframe');
+    await dispose();
+    dispose = mount({getSandboxMode: () => 'worker'});
+    assert.equal(getPlusReviewedMode(security, official), undefined);
+    await dispose();
 });
