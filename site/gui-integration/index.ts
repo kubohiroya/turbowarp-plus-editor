@@ -1,4 +1,4 @@
-import {historyButton} from '../operation-history.ts';
+import {historyButton, inspectorCommand} from '../operation-history.ts';
 import {extensionLoadErrors} from '../extension-host/load-errors.ts';
 import React from 'react';
 import {PairProgrammingControls} from './lib/tw-plus-pair-programming.ts';
@@ -65,7 +65,7 @@ export {flushPendingSurfaceEdits};
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
 // The Code menu runs its commands in the code area beside the menu bar.
-export const renderCodeMenu = props => renderCodeCommands({...props,
+export const renderCodeMenu = props => renderCodeCommands({...props, inspectData: inspectorCommand(),
     getCode: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon});
 export const renderEditMenuRestore = label => renderRestoreLabel(label, renderMenuIcon);
 export {loadedProjectTitle, restoreProjectTitle} from '../project-tools/index.ts';
