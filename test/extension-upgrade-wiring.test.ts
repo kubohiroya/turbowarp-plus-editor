@@ -13,13 +13,13 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('sb3-toolchain 0.37.0, which plans the upgrades, is pinned and is the only copy', () => {
-    assert.equal(pinned[toolchain], '0.37.0');
+test('sb3-toolchain 0.39.0, which plans the upgrades, is pinned and is the only copy', () => {
+    assert.equal(pinned[toolchain], '0.39.0');
     assert.equal(manifest.overrides[toolchain], `$${toolchain}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
         .filter(([key]) => key.endsWith(`node_modules/${toolchain}`))
         .map(([key, entry]) => [key, entry.version]);
-    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.37.0']]);
+    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.39.0']]);
 });
 
 test('the File menu receives every action Workbench returns, so Upgrade Extensions is not dropped', () => {
