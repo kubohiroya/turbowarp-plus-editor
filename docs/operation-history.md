@@ -75,4 +75,10 @@ python3 -m http.server 8741 --bind 127.0.0.1 --directory build
 
 ## 通常のビルド
 
-Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.3.0、sprite-panes 0.16.0、workbench 0.78.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
+Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.4.0、sprite-panes 0.18.0、workbench 0.78.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
+
+## 教材から開く
+
+紙芝居 App 4.0.125 の選択肢で「データ構造の観察」を開くと、教材が指定したスプライト、データ名、表示と注目箇所を確認できます。パネルを開いても記録開始や履歴消去は行いません。
+
+二分探索とバブルソートの例では「実習」の「数列」を選び、記録開始後に X キーを押します。記録を停止し、二分探索では読み取った位置、バブルソートでは交換前後の並びを見比べます。手動で開く場合も同じ対象を選びます。
