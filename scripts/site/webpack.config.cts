@@ -261,7 +261,9 @@ for (const name of ['react', 'react-dom', 'prop-types', 'lodash.bindall', '@turb
 // say is this distribution's rather than part of the editor's translations. CSS and images need no
 // rule of their own: the host's rules for those match by extension alone, so a stylesheet imported
 // from here becomes a CSS module exactly as one of its own does.
-const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-script-transfer'));
+const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-script-transfer'));
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-script-transfer$'] = path.join(transferSource, 'index.js');
+// Published Workbench and Code Views releases still import the former name.
 config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(transferSource, 'index.js');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/host');
 // The guide's block class alone, for the IDs the Packager hands to this build's page (site/extension-host/builtins.ts).
@@ -500,9 +502,9 @@ if (!vmSource.includes(`${path.sep}node_modules${path.sep}`)) {
 // package exports. The pinned GUI applied this helper while it still depended on the package; it
 // no longer does, so the side that imports the package is the side that configures it. The helper
 // resolves against the copy that provides it, which is this repository's install.
-const {withDocumentEditorWebpack4} = rootRequire('@kubohiroya/turbowarp-document-editor/webpack4');
+const {withDocumentEditorWebpack4} = rootRequire('@kubohiroya/turbowarp-plus-editor-document-editor/webpack4');
 config.module.rules.push({
-    include: fs.realpathSync(path.join(path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-document-editor/webpack4')), 'src/client.js')),
+    include: fs.realpathSync(path.join(path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-document-editor/webpack4')), 'src/client.js')),
     enforce: 'pre',
     use: path.join(__dirname, 'connect-document-edit-state.cts')
 });

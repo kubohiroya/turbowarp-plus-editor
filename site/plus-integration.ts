@@ -9,13 +9,13 @@ import './styles/preview-reload.css';
 
 import {
     mountDocumentEditor, registerDocumentSourceRootHatShape
-} from '@kubohiroya/turbowarp-document-editor';
+} from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {stageRuntime} from './extension-host/builtins.ts';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-plus-editor-guide/host';
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
-import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-script-transfer';
+import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
 import {attachWindow, attachWorkspaceHub, installWorkspaceHub, undoProvider as workspaceHubUndo, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 
 // The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.

@@ -22,7 +22,7 @@ async function packageMetadata(packageName, entryName = packageName) {
 export async function buildDocumentEditorMetadata(output, prefix = '/turbowarp-plus-editor/') {
     if (prefix !== '/turbowarp-plus-editor/') throw new TypeError('Use the canonical Editor prefix.');
     const packages = await Promise.all([
-        packageMetadata('@kubohiroya/turbowarp-document-editor'),
+        packageMetadata('@kubohiroya/turbowarp-plus-editor-document-editor'),
         packageMetadata('@kubohiroya/turbowarp-document-source'),
         packageMetadata('@kubohiroya/turbowarp-document-data', '@kubohiroya/turbowarp-document-data/composition')
     ]);

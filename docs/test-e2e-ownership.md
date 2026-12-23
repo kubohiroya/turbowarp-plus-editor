@@ -73,8 +73,8 @@ Desktop（アプリ起動）、macOS の実ファイルピッカー、OS クリ�
 | --- | --- |
 | Loader 0.16.1 | [Loader core](https://github.com/kubohiroya/turbowarp-extension-loader/actions/runs/45591120258)。Node 230件、ブラウザー5件成功。実 VM 登録、TLSリダイレクト、CORS、CSP を確認。 |
 | Security Dialog 0.14.0 | [Test](https://github.com/kubohiroya/turbowarp-extension-security-dialog/actions/runs/45555301122)。Node 151件、ブラウザー28件成功。 |
-| Document Editor 0.2.1 | [CI](https://github.com/kubohiroya/turbowarp-document-editor/actions/runs/45114921120)。Node 35件、ブラウザー44件成功。 |
-| Script Transfer 0.1.5 | [Test](https://github.com/kubohiroya/turbowarp-script-transfer/actions/runs/43695205955)。Node 15件成功。実 GUI のメニューや OS クリップボードの検証とは異なる。 |
+| Document Editor 0.2.1 | [CI](https://github.com/kubohiroya/turbowarp-plus-editor-document-editor/actions/runs/45114921120)。Node 35件、ブラウザー44件成功。 |
+| Script Transfer 0.1.5 | [Test](https://github.com/kubohiroya/turbowarp-plus-editor-script-transfer/actions/runs/43695205955)。Node 15件成功。実 GUI のメニューや OS クリップボードの検証とは異なる。 |
 | Extension Data Editor 0.11.5 | [CI](https://github.com/kubohiroya/turbowarp-extension-data-editor/actions/runs/45286526377)。78件成功、別の Node 行列は522件中468件成功、ブラウザーの別2バッチで4件と7件成功。未実行ケースは移管の証拠にしない。 |
 | Workbench 0.39.0 | [CI](https://github.com/kubohiroya/turbowarp-plus-editor-workbench/actions/runs/45503360028)。単体238件、ブラウザー／GUI 13件成功。固定 GUI を必要とする一部ケースの成立はこの実行からは判断しない。 |
 | Code Views 0.26.5 | [CI](https://github.com/kubohiroya/turbowarp-plus-editor-code-views/actions/runs/45495163888)。単体178件、ブラウザー87件成功。 |

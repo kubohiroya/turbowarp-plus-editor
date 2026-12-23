@@ -13,7 +13,7 @@ export const requiredFamilyPackages = [
     '@kubohiroya/turbowarp-extension-security-dialog',
     '@kubohiroya/turbowarp-extension-loader',
     '@kubohiroya/turbowarp-extension-data-editor',
-    '@kubohiroya/turbowarp-document-editor',
+    '@kubohiroya/turbowarp-plus-editor-document-editor',
     '@kubohiroya/turbowarp-document-data',
     'scratch-vm'
 ];

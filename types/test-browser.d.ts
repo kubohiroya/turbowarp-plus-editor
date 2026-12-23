@@ -62,7 +62,7 @@ interface Window {
     stage3Drop: DragEvidence;
     stage4Drops: DragEvidence[];
     stage6Snapshot: Blob;
-    stage6Receipts: (import('@kubohiroya/turbowarp-script-transfer').BlockImportReceipt | null)[];
+    stage6Receipts: (import('@kubohiroya/turbowarp-plus-editor-script-transfer').BlockImportReceipt | null)[];
     stage6Drop: {trusted: boolean; editingTarget: string} | null;
     stage6ReleaseDrop: () => void;
     nativeEvidence: (DragEvidence & {type: string; label?: string})[];

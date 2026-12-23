@@ -122,11 +122,11 @@
   },
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.9.1",
-    "@kubohiroya/turbowarp-document-editor": "0.4.6",
+    "@kubohiroya/turbowarp-plus-editor-document-editor": "0.4.7",
     "@kubohiroya/turbowarp-plus-editor-guide": "0.12.1",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.4",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
-    "@kubohiroya/turbowarp-script-transfer": "0.4.2",
+    "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.3",
     "@turbowarp/jszip": "^3.12.0"
   },
   "bin": {

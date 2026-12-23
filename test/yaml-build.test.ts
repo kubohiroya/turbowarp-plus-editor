@@ -21,12 +21,12 @@ test('distribution keeps licenses and provenance and records that it mounts the 
         assert.equal(await fs.readFile(path.join(directory, 'editor.html'), 'utf8'), html);
         assert.equal(built.mountOwner, 'turbowarp-plus-editor');
         assert.equal(built.packages.length, 3);
-        for (const name of ['document-editor', 'document-source', 'document-data']) {
+        for (const name of ['plus-editor-document-editor', 'document-source', 'document-data']) {
             const metadata = built.packages.find(item => item.package === `@kubohiroya/turbowarp-${name}`);
             assert.match(metadata.entrySha256, /^[a-f0-9]{64}$/u);
             assert(built.notices.includes(`notices/turbowarp-${name}-LICENSE`));
         }
-        const {withDocumentEditorWebpack4} = require('@kubohiroya/turbowarp-document-editor/webpack4');
+        const {withDocumentEditorWebpack4} = require('@kubohiroya/turbowarp-plus-editor-document-editor/webpack4');
         const data = '@kubohiroya/turbowarp-document-data';
         const entry = withDocumentEditorWebpack4({}).resolve.alias[`${data}/composition$`];
         const bundledHash = createHash('sha256').update(await fs.readFile(entry)).digest('hex');
