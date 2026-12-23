@@ -14,6 +14,7 @@ import {buildExtensionAssets} from './extension-assets.ts';
 import {buildFamilyNotices} from './family-notices.ts';
 
 export async function buildPages(pins = undefined) {
+    assert.ok(!process.env.TW_PLUS_HISTORY_PREVIEW_ROOT, 'Use local webpack for unpublished history packages');
     assert.ok(!process.env.TW_PLUS_WORKBENCH_PREVIEW_ROOT, 'Use the local webpack preview for an unpublished Workbench');
     assert.ok(!process.env.TW_PLUS_PROJECT_SAVE_PREVIEW_ROOT, 'Use the local webpack preview for unpublished project save dependencies');
     pins = pins || await readPins();

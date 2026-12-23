@@ -140,6 +140,19 @@ if (repositoryCreation) {
     injections.__TW_PLUS_PREPARE_INITIAL_REPOSITORY__ = [initialCommitEntry, 'prepareInitialRepository'];
     injections.__TW_PLUS_PUSH_INITIAL_REPOSITORY__ = [initialCommitEntry, 'pushInitialRepository'];
 }
+// Use one set of built modules for the menu, variable pane and function pane.
+const historyPreview = process.env.TW_PLUS_HISTORY_PREVIEW_ROOT;
+if (historyPreview && !path.isAbsolute(historyPreview)) throw new Error('Expected an absolute history preview root');
+const historyRequire = historyPreview ? createRequire(path.join(historyPreview, 'package.json')) : rootRequire;
+const historySources: string[] = [];
+if (historyPreview || rootRequire('./package.json').devDependencies['@kubohiroya/turbowarp-algorithm-trace']) {
+    injections.__TW_PLUS_HISTORY__ = historyRequire.resolve('@kubohiroya/turbowarp-plus-editor-sprite-panes/operation-history');
+    const traceEntry = historyRequire.resolve('@kubohiroya/turbowarp-algorithm-trace');
+    const playbackEntry = historyRequire.resolve('@kubohiroya/turbowarp-structured-data-visualizer/playback');
+    injections.__TW_PLUS_TRACE__ = traceEntry;
+    injections.__TW_PLUS_PLAYBACK__ = playbackEntry;
+    historySources.push(path.dirname(traceEntry), path.dirname(playbackEntry));
+}
 config.plugins.push(new (hostRequire('webpack').ProvidePlugin)(injections));
 config.module.rules.push({
     include: ['fonts-modal.jsx', 'manage-font.jsx'].map(file =>
@@ -291,7 +304,7 @@ const spritePanesSource = path.dirname([
     ...spritePanesGlobalStyleEntries
 ].map(entry => {
     const specifier = `@kubohiroya/turbowarp-plus-editor-sprite-panes/${entry}`;
-    return config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
+    return config.resolve.alias[`${specifier}$`] = historyRequire.resolve(specifier);
 })[0]);
 // The code views, split out in the same way: every export gets an alias, read from the manifest so a
 // new one cannot be left out. Their stylesheet is global.
@@ -444,7 +457,7 @@ config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.r
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
-    projectModelSource, windowsSource, spritePanesSource, testRunSource, actorStateSource, workspaceHubSource,
+    projectModelSource, windowsSource, spritePanesSource, ...historySources, testRunSource, actorStateSource, workspaceHubSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
     ...(repositoryCreation ? [path.dirname(repositorySeedEntry)] : [])
 ],

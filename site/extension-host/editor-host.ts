@@ -18,6 +18,7 @@
  */
 
 import {createIndexedDBContentCache} from '@kubohiroya/turbowarp-extension-loader/indexeddb-cache';
+import {installHistory} from '../operation-history.ts';
 import {connectExtensionIdentities} from './loader-connections.ts';
 
 import {readPlusFlags} from '../extension-library/flags.ts';
@@ -126,6 +127,7 @@ export const installEditorExtensionHost = (vm, settings: EditorHostOptions = {})
     });
     if (!('loader' in host)) return host;
     const {loader} = host;
+    const disconnectHistory = installHistory(vm, settings.search);
     const disconnectIdentities = connectExtensionIdentities(vm, loader);
     // Nothing is released here: a project's copies stay until the person removes them, and closing
     // the editor only closes the connection.
@@ -133,6 +135,7 @@ export const installEditorExtensionHost = (vm, settings: EditorHostOptions = {})
     return Object.freeze({
         ...host,
         dispose () {
+            disconnectHistory?.();
             disconnectIdentities();
             disposal ??= Promise.resolve(host.dispose()).finally(() => cache?.close());
             return disposal;
