@@ -37,6 +37,7 @@ import '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls.css';
 import {collectBeforeSaving, projectSaveShortcut} from '@kubohiroya/turbowarp-plus-editor-workbench/project-file-dialogs';
 import {GitFileMenu} from '@kubohiroya/turbowarp-plus-editor-git';
 import {projectFolderActions, renderProjectFolderMenu} from '@kubohiroya/turbowarp-plus-editor-project-folder';
+import {attachRestartIndicator} from '@kubohiroya/turbowarp-plus-editor-workbench/restart-indicator';
 import StageControlsView from '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls-view';
 import {attachBackpackDrop, receiveBackpackDrop} from '../editor-backpack/index.tsx';
 import {connectTestRun} from '../test-run/editor.ts';
@@ -110,7 +111,18 @@ const ExtensionControls = connect(({scratchGui: {mode}}) => ({
             React.createElement('div', {className: stageLauncherSlotClass, ref: mountStageLauncher}),
         service ? React.createElement(StageControlsView, {service, isSmall, menuLocale}, pair) : pair);
 });
-export const renderStageControls = props => React.createElement(ExtensionControls, props);
+// The menu bar calls this too, with its locale; only the GUI's own controls hold the green flag.
+const RestartIndicator = connect(({locales}) => ({locale: locales.locale}))(({vm, locale}) => {
+    const anchor = React.useRef<HTMLSpanElement>(null);
+    React.useEffect(() => {
+        const button = anchor.current?.parentElement?.querySelector<HTMLImageElement>('[class*="green-flag_green-flag_"]');
+        return button && attachRestartIndicator(button, {runtime: vm.runtime, locale});
+    }, [vm, locale]);
+    return React.createElement('span', {hidden: true, ref: anchor});
+});
+export const renderStageControls = props => React.createElement(React.Fragment, null,
+    React.createElement(ExtensionControls, props),
+    props.menuLocale === undefined && React.createElement(RestartIndicator, {vm: props.vm}));
 
 export const setDebuggerMenuButton = (vm: object, element: HTMLElement | null) => {
     if (isObservedProjectVersion(window)) return false;
