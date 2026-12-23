@@ -208,6 +208,11 @@ const workbenchPackage = localWorkbench ? createRequire(path.join(localWorkbench
 const workbenchEntry = workbenchPackage.resolve('@kubohiroya/turbowarp-plus-editor-workbench');
 const workbenchSource = path.dirname(workbenchEntry);
 const workbenchExports = JSON.parse(fs.readFileSync(path.join(workbenchSource, '..', 'package.json'), 'utf8')).exports;
+if (workbenchExports['./panel-host']) {
+    config.plugins.push(new (hostRequire('webpack').ProvidePlugin)({
+        __TW_PLUS_PANEL_HOST__: workbenchPackage.resolve('@kubohiroya/turbowarp-plus-editor-workbench/panel-host')
+    }));
+}
 if (!process.env.TW_PLUS_DESKTOP_SOURCE) {
     // Give only the GUI project URL fetcher the browser host's URL resolution.
     config.module.rules.push({
