@@ -1,6 +1,12 @@
-# 操作履歴パネルの開発ビルド
+# 操作履歴パネルの使い方と開発ビルド
 
-[親 Epic](https://github.com/kubohiroya/turbowarp-plus-packages/issues/245) と [Editor の結線](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1120) の検証用です。
+[親 Epic](https://github.com/kubohiroya/turbowarp-plus-packages/issues/245) と [Editor の結線](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1120) に基づく機能です。
+
+## 公開版で使う
+
+[TurboWarp Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja) で構造化データを使う作品を開きます。メニューの「操作履歴」で対象とデータ名を選び、「記録開始」を押してから緑の旗で実行します。通常の比較ブロックは自動集計しません。再生は記録した値の閲覧だけを行います。閉じる、対象を変える、次の実行を始める操作で履歴は消えます。
+
+[一時的に無効化する](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&twPlusHistory=0) には起動時に `twPlusHistory=0` を指定します。
 
 ## 構成
 
@@ -9,7 +15,7 @@
 - [sprite-panes #55](https://github.com/kubohiroya/turbowarp-plus-editor-sprite-panes/pull/55) が対象の選択、VMとの接続、強調と後片付けを担当します。
 - Editor はメニューへの配置、ワークスペースの受け渡し、依存解決だけを行います。Scratch GUI のソース変更は不要です。
 
-## ローカルで再現する
+## 未公開の変更をローカルで試す
 
 同じ親ディレクトリに editor、gui、panes、algorithm-trace、structured-data-visualizer の名前で各チェックアウトを用意します。gui は site/source.json の固定版を使います。各パッケージの依存をインストールし、それぞれの PR の先頭で以下を実行します。GUI の開発用出力先を使用します。
 
@@ -41,6 +47,6 @@ python3 -m http.server 8741 --bind 127.0.0.1 --directory build
 3. 4件目に戻ると [1,3,3,2] と最初の交換ブロックが強調され、作品の結果は [1,2,3,3] のままです。速度変更、一時停止、最新への移動、集計のみでの再実行、閉じた後の強調解除も確認します。
 4. [無効化](http://127.0.0.1:8741/editor.html?lang=ja&twPlusHistory=0) では入口が表示されません。記録は既定で停止し、履歴はプロジェクトに保存されません。
 
-## 正式版への切替
+## 通常のビルド
 
-開発用の環境変数を設定した Pages ビルドは拒否されます。3パッケージの npm 公開後、Editor の devDependencies とロックファイルで3つとも正式版に固定してください。algorithm-trace の依存追加で結線が有効になり、必要な export が不足するとビルドが失敗します。固定前の通常ビルドにはパネルを追加しません。
+Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.2.0、sprite-panes 0.15.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
