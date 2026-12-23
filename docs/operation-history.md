@@ -75,10 +75,22 @@ python3 -m http.server 8741 --bind 127.0.0.1 --directory build
 
 ## 通常のビルド
 
-Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.4.0、sprite-panes 0.18.0、workbench 0.78.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
+Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.5.0、sprite-panes 0.19.0、workbench 0.78.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
 
 ## 教材から開く
 
 紙芝居 App 4.0.125 の選択肢で「データ構造の観察」を開くと、教材が指定したスプライト、データ名、表示と注目箇所を確認できます。パネルを開いても記録開始や履歴消去は行いません。
 
 二分探索とバブルソートの例では「実習」の「数列」を選び、記録開始後に X キーを押します。記録を停止し、二分探索では読み取った位置、バブルソートでは交換前後の並びを見比べます。手動で開く場合も同じ対象を選びます。
+
+## ステージに配列を表示する
+
+「配列をステージにも表示」にチェックを入れると、ステージ上部で履歴を追えます。再生やスライダー移動で表示が変わります。作品の値は変わりません。パネルを閉じるかチェックを外すと図が消えます。配列以外や集計のみでは図が出ません。
+
+[観察用の4作品](https://github.com/kubohiroya/turbowarp-plus-guides-template/tree/76984c37925bb721dd13ad882f45a8d4f465dedd/story/inspector) で動きを確認できます。
+
+- 紙芝居の二分探索は初期化を含むため書込1回。2〜4件目の読取位置は3、5、4。灰色は探索の対象外です。
+- 単体版 prepared-9 と prepared-8 は先に緑の旗で初期化します。その後、実習の数列を記録し、X を押すと読取3回、書込0回。結果は4と−1です。
+- バブルソートは4件目で添字0と1を交換します。緑色は前の周までに確定した末尾です。出力を含め読取13回、書込1回、交換3回です。
+
+範囲表示は教材の変数ID lab_lo、lab_mid、lab_hi または lab_end がある場合に使えます。一般の配列ではアクセス位置を示します。問題があればチェックを外すか、URLの twPlusHistory=0 で観察機能を無効化します。
