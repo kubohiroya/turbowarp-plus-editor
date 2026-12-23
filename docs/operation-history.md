@@ -75,7 +75,7 @@ python3 -m http.server 8741 --bind 127.0.0.1 --directory build
 
 ## 通常のビルド
 
-Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.5.1、sprite-panes 0.19.2、workbench 0.79.3 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
+Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.6.0、sprite-panes 0.19.3、workbench 0.79.5 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
 
 ## 教材から開く
 
