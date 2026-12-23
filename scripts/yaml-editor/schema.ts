@@ -1,1 +1,1 @@
-export * from '@kubohiroya/turbowarp-document-editor/schema';
+export * from '@kubohiroya/turbowarp-plus-editor-document-editor/schema';

@@ -298,8 +298,8 @@ This repository holds no editor fork of its own. It builds Plus Editor from pinn
 | Plus Editor workbench | `turbowarp-plus-editor-workbench` (layout, sprite tabs, stage and its controls, menus, project dialogs, the backpack), `-windows` (in-page windows, menus, dialog actions, external surfaces and transfers), `-code-views` (code in tabs and windows, the detached palette, script layout, block field editing), `-sprite-panes` (assets, variables, messages, functions and the call graph, properties), `-fonts` (web fonts), `-host` (the host contract the family is written against), `-project-model` (UI-free project reads and edits, project-wide search and replace) |
 | Project folders and Git | `turbowarp-plus-editor-project-folder`, `turbowarp-plus-project-folder-starter` (move a project into a GitHub repository), `-git` (Local Git panel, publishing and repository creation), `-auth` (Git proxy sessions), and `sb3-toolchain` |
 | Extensions | `turbowarp-extension-loader` (verified loading), `turbowarp-extension-security-dialog` (review before running), `turbowarp-extension-data-editor` (form editing of extension data), `turbowarp-sb3-save-format` (storage-format vocabulary) |
-| Documents | `turbowarp-document-editor`, `turbowarp-document-data`, `turbowarp-document-source`, `turbowarp-structured-data`, `turbowarp-named-data`, `turbowarp-yaml-json`, `turbowarp-plus-editor-actor-state` (actor-state documents and blocks) |
-| Reuse | `turbowarp-script-transfer` (`.blocks3` / `.stage3`) |
+| Documents | `turbowarp-plus-editor-document-editor`, `turbowarp-document-data`, `turbowarp-document-source`, `turbowarp-structured-data`, `turbowarp-named-data`, `turbowarp-yaml-json`, `turbowarp-plus-editor-actor-state` (actor-state documents and blocks) |
+| Reuse | `turbowarp-plus-editor-script-transfer` (`.blocks3` / `.stage3`) |
 
 **What lives here.** This repository holds no implementation packages of its own: new features go into family packages, and this repository only pins their versions and wires their entry points into the GUI (see [`AGENTS.md`](AGENTS.md)). That wiring lives in [`site/`](site/).
 
@@ -350,7 +350,7 @@ To try unpublished dependencies, set the local webpack's `TW_PLUS_PROJECT_SAVE_P
 
 ### Embedded documents
 
-Document editing is owned by the packages, not by this repository: `turbowarp-document-editor` provides the dialogs, previews and external-editor bridge; `turbowarp-document-data` the persistence, references and provider registration; `turbowarp-document-source` the hats and shared YAML blocks; `turbowarp-yaml-json`, `turbowarp-named-data` and `turbowarp-structured-data` the parsing, schemas and projections. Each extension that owns documents supplies their validation, schemas and conversions. Plus Editor embeds no App and shows a document's file icon only when a registered provider owns it.
+Document editing is owned by the packages, not by this repository: `turbowarp-plus-editor-document-editor` provides the dialogs, previews and external-editor bridge; `turbowarp-document-data` the persistence, references and provider registration; `turbowarp-document-source` the hats and shared YAML blocks; `turbowarp-yaml-json`, `turbowarp-named-data` and `turbowarp-structured-data` the parsing, schemas and projections. Each extension that owns documents supplies their validation, schemas and conversions. Plus Editor embeds no App and shows a document's file icon only when a registered provider owns it.
 
 To add the YAML tools to an existing build (`build:pages` does this already) and serve it with the companion:
 

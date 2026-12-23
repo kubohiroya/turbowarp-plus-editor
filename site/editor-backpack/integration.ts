@@ -1,4 +1,4 @@
-import {importScript, importScriptWithReceipt} from '@kubohiroya/turbowarp-script-transfer';
+import {importScript, importScriptWithReceipt} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
 import {createBackpackIntegration} from '@kubohiroya/turbowarp-plus-editor-workbench/backpack';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
 import {decorateSurface} from './surface-styles.ts';

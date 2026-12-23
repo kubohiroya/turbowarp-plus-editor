@@ -4,7 +4,7 @@ import React from 'react';
 import {PairProgrammingControls} from './lib/tw-plus-pair-programming.ts';
 import '@kubohiroya/turbowarp-plus-editor-pair-programming/styles.css';
 import {connect} from 'react-redux';
-import {createExternalYamlMenuAction} from '@kubohiroya/turbowarp-document-editor';
+import {createExternalYamlMenuAction} from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachDebuggerPanel, type DebuggerInterface} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
 import '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel.css';

@@ -1,6 +1,6 @@
 # スクリプトとステージの転送
 
-実装は独立リポジトリの [`@kubohiroya/turbowarp-script-transfer`](https://github.com/kubohiroya/turbowarp-script-transfer) に置きます。ファイル形式・衝突解決・制限・APIの仕様は同リポジトリのREADMEを正本にします。Plus Editorはnpmの完全一致版を入れ、`site/source.json` に版・integrity・公開元のコミットを記録します。GUIフォークへは実装パッケージの依存を追加しません。
+実装は独立リポジトリの [`@kubohiroya/turbowarp-plus-editor-script-transfer`](https://github.com/kubohiroya/turbowarp-plus-editor-script-transfer) に置きます。ファイル形式・衝突解決・制限・APIの仕様は同リポジトリのREADMEを正本にします。Plus Editorはnpmの完全一致版を入れ、`site/source.json` に版・integrity・公開元のコミットを記録します。GUIフォークへは実装パッケージの依存を追加しません。
 
 ## 起動と操作
 
@@ -31,7 +31,7 @@ GUI内部の値を実装パッケージからimportせず、すべて引数で�
 
 ## 検証
 
-転送の機能テスト12件は [script-transfer PR #6](https://github.com/kubohiroya/turbowarp-script-transfer/pull/6) の `test/format.test.mjs` と `test/stage.test.mjs` へ移管します。パッケージの `npm test` が、Plus Editor と同じリビジョンに固定した VM で検証します。移管先の CI 成功とマージを確認してから Plus Editor 側の重複テストと `test:script-transfer` の CI 項目を削除します。テストだけの移管なので、製品パッケージの版の更新と npm 公開は不要です。
+転送の機能テスト12件は [script-transfer PR #6](https://github.com/kubohiroya/turbowarp-plus-editor-script-transfer/pull/6) の `test/format.test.mjs` と `test/stage.test.mjs` へ移管します。パッケージの `npm test` が、Plus Editor と同じリビジョンに固定した VM で検証します。移管先の CI 成功とマージを確認してから Plus Editor 側の重複テストと `test:script-transfer` の CI 項目を削除します。テストだけの移管なので、製品パッケージの版の更新と npm 公開は不要です。
 
 Plus Editor には `test/plus-integration.test.ts` の転送接続確認と `test/gui-integration/unit/plus/transfer.test.ts` を残します。前者は通常の `npm test`、後者は `npm run test:gui-integration` で、GUI に渡す接続口とその破棄を確認します。
 

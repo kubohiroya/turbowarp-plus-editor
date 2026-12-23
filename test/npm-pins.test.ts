@@ -13,8 +13,8 @@ const packages = {
     core: '@kubohiroya/turbowarp-extension-data-editor',
     security: '@kubohiroya/turbowarp-extension-security-dialog',
     loader: '@kubohiroya/turbowarp-extension-loader',
-    documentEditor: '@kubohiroya/turbowarp-document-editor',
-    scriptTransfer: '@kubohiroya/turbowarp-script-transfer',
+    documentEditor: '@kubohiroya/turbowarp-plus-editor-document-editor',
+    scriptTransfer: '@kubohiroya/turbowarp-plus-editor-script-transfer',
 };
 const integrity = (fill: number) => 'sha512-' + Buffer.alloc(64, fill).toString('base64');
 const tarball = (name: string, version: string) => `https://registry.npmjs.org/${name}/-/${name.split('/')[1]}-${version}.tgz`;

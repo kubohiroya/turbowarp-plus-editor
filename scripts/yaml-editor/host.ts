@@ -1,5 +1,5 @@
-import {startDocumentEditorHost} from '@kubohiroya/turbowarp-document-editor/host';
-export * from '@kubohiroya/turbowarp-document-editor/host';
+import {startDocumentEditorHost} from '@kubohiroya/turbowarp-plus-editor-document-editor/host';
+export * from '@kubohiroya/turbowarp-plus-editor-document-editor/host';
 
 // Keep the distribution-specific URL out of the shared bridge implementation.
 export function startYamlEditorHost(options: Parameters<typeof startDocumentEditorHost>[0]) {

@@ -21,8 +21,8 @@ const npmPackages: Record<string, {name: string; repository: string}> = {
     core: {name: '@kubohiroya/turbowarp-extension-data-editor', repository: 'kubohiroya/turbowarp-extension-data-editor'},
     security: {name: '@kubohiroya/turbowarp-extension-security-dialog', repository: 'kubohiroya/turbowarp-extension-security-dialog'},
     loader: {name: '@kubohiroya/turbowarp-extension-loader', repository: 'kubohiroya/turbowarp-extension-loader'},
-    documentEditor: {name: '@kubohiroya/turbowarp-document-editor', repository: 'kubohiroya/turbowarp-document-editor'},
-    scriptTransfer: {name: '@kubohiroya/turbowarp-script-transfer', repository: 'kubohiroya/turbowarp-script-transfer'},
+    documentEditor: {name: '@kubohiroya/turbowarp-plus-editor-document-editor', repository: 'kubohiroya/turbowarp-plus-editor-document-editor'},
+    scriptTransfer: {name: '@kubohiroya/turbowarp-plus-editor-script-transfer', repository: 'kubohiroya/turbowarp-plus-editor-script-transfer'},
 };
 
 function readJSON(file) {

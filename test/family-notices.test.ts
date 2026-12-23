@@ -11,8 +11,8 @@ const installed = [
     ['@kubohiroya/turbowarp-extension-security-dialog', '0.5.2', 'GPL-3.0-only', ['LICENSE', 'NOTICE']],
     ['@kubohiroya/turbowarp-extension-loader', '0.3.1', 'MPL-2.0', ['LICENSE']],
     ['@kubohiroya/turbowarp-extension-data-editor', '0.7.0', undefined, []],
-    ['@kubohiroya/turbowarp-document-editor', '0.1.0-rc.1', 'MPL-2.0', ['LICENSE', 'NOTICE']],
-    ['@kubohiroya/turbowarp-document-editor/node_modules/@kubohiroya/turbowarp-extension-data-editor', '0.7.0', undefined, []],
+    ['@kubohiroya/turbowarp-plus-editor-document-editor', '0.1.0-rc.1', 'MPL-2.0', ['LICENSE', 'NOTICE']],
+    ['@kubohiroya/turbowarp-plus-editor-document-editor/node_modules/@kubohiroya/turbowarp-extension-data-editor', '0.7.0', undefined, []],
     ['@kubohiroya/turbowarp-document-data', '0.5.0-rc.1', 'MPL-2.0', ['LICENSE', 'THIRD_PARTY_NOTICES.md']],
     ['scratch-vm', '2.1.46', 'MPL-2.0', ['LICENSE'], `git+ssh://git@github.com/kubohiroya/scratch-vm.git#${vmRevision}`],
     ['@kubohiroya/turbowarp-structured-data', '0.11.0-rc.0', 'MPL-2.0', [], undefined, true],
@@ -93,7 +93,7 @@ test('this repository records every family package it supplies, dev entries incl
     try {
         const built = await buildFamilyNotices(output,
             [{origin: 'turbowarp-plus-editor', directory: root, includeDev: true}], {
-                required: ['@kubohiroya/turbowarp-document-editor', '@kubohiroya/turbowarp-document-data',
+                required: ['@kubohiroya/turbowarp-plus-editor-document-editor', '@kubohiroya/turbowarp-document-data',
                     '@kubohiroya/turbowarp-extension-loader', '@kubohiroya/turbowarp-extension-security-dialog'],
                 warn: () => {}});
         const index = JSON.parse(await fs.readFile(path.join(output, built.index), 'utf8'));

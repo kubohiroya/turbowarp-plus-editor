@@ -1,1 +1,1 @@
-export * from '@kubohiroya/turbowarp-document-editor/vscode';
+export * from '@kubohiroya/turbowarp-plus-editor-document-editor/vscode';

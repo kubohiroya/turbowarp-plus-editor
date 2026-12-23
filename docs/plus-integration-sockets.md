@@ -276,7 +276,7 @@ vmModules: {ScratchCommon, createTranslate, staticFetch, dispatch}
 
 | 依存 | フォーク側の import 元 | 外せるか |
 | --- | --- | --- |
-| `turbowarp-document-editor` | `src/lib/blocks.js` の1行 | **外した** |
+| `turbowarp-plus-editor-document-editor` | `src/lib/blocks.js` の1行 | **外した** |
 | `turbowarp-extension-loader` | `lib/tw-plus-packager.js`、`playground/plus-packager.js`、`lib/tw-packager-integration-hoc.jsx` | Packager一式を移してから |
 | `turbowarp-extension-security-dialog` | `containers/tw-security-manager.jsx`、2つのHOC | レビューUIを移してから |
 | `turbowarp-extension-data-editor` | ブロックエディタ一式（7ファイル） | ブロックエディタを移してから |
