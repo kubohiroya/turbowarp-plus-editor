@@ -1,25 +1,32 @@
-# 操作履歴パネルの使い方と開発ビルド
+# データ構造の観察と操作履歴
 
 [親 Epic](https://github.com/kubohiroya/turbowarp-plus-packages/issues/245) と [Editor の結線](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1120) に基づく機能です。
 
-## 観察パネルを試す
+## 観察パネルを開く
 
-[共通表示](https://github.com/kubohiroya/turbowarp-plus-packages/issues/302) と [観察機能](https://github.com/kubohiroya/turbowarp-plus-packages/issues/303) の開発版では「コード → データ構造の観察」から表示先を選びます。左ツールバーの虫眼鏡付きの一覧アイコンは直前の表示先を使い、初回は引出しで開きます。変数一覧の構造化データ名から開くと対象も選べます。
+[共通表示](https://github.com/kubohiroya/turbowarp-plus-packages/issues/302) と [観察機能](https://github.com/kubohiroya/turbowarp-plus-packages/issues/303) では「コード → データ構造の観察」から表示先を選びます。左ツールバーの虫眼鏡付きの一覧アイコンは直前の表示先を使い、初回は引出しで開きます。変数一覧の構造化データ名から開くと対象も選べます。
 
-「データ」で配列の変化を確認し、「履歴」で交換を選び、「計測」でその時点までの操作回数を読み取ります。移動や引出しの非表示では記録が続きます。閉じると記録と再生が停止し、同じ対象で再表示すると履歴を読めます。消去、対象変更、次の実行、作品切替で破棄されます。
+パネル右上のレイアウトボタンで、ステージと同様に「別ウィンドウで表示」「タブで表示」「引出しで表示」を選びます。チェックが現在の表示先です。キーボードではボタンにフォーカスして ↓ で開き、上下キーで選び、Enter で決定します。Esc でボタンに戻ります。
 
-## 従来版で使う
+![観察パネルのレイアウトメニュー。引出しで表示を選択中](inspector-layout.png)
 
-[TurboWarp Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja) で構造化データを使う作品を開きます。メニューの「操作履歴」で対象とデータ名を選び、「記録開始」を押してから緑の旗で実行します。通常の比較ブロックは自動集計しません。再生は記録した値の閲覧だけを行います。閉じる、対象を変える、次の実行を始める操作で履歴は消えます。
+## 変化を追う
+
+1. [TurboWarp Plus Editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja) で構造化データを使う作品を開きます。観察パネルを開くだけでは記録は始まりません。
+2. 対象とデータ名を選び、「記録開始」を押してから緑の旗で実行します。通常の比較ブロックは自動集計しません。
+3. 「データ」で配列の変化を確認し、「履歴」で交換を選び、「計測」でその時点までの操作回数を読み取ります。再生は作品の値を変えません。「投影用に拡大」で操作部を隠し、「操作部を戻す」で元の表示に戻せます。
+
+表示先の変更や引出しの非表示では記録が続きます。閉じると記録と再生が停止し、同じ対象で再表示すると履歴を読めます。消去、対象変更、次の実行、作品切替で破棄されます。
 
 [一時的に無効化する](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&twPlusHistory=0) には起動時に `twPlusHistory=0` を指定します。
 
 ## 構成
 
 - [algorithm-trace #3](https://github.com/kubohiroya/turbowarp-algorithm-trace/pull/3) が購読・履歴保持・集計を担当します。
-- [structured-data-visualizer #3](https://github.com/kubohiroya/turbowarp-structured-data-visualizer/pull/3) が閲覧・再生を担当します。
-- [sprite-panes #55](https://github.com/kubohiroya/turbowarp-plus-editor-sprite-panes/pull/55) が対象の選択、VMとの接続、強調と後片付けを担当します。
-- Editor はメニューへの配置、ワークスペースの受け渡し、依存解決だけを行います。Scratch GUI のソース変更は不要です。
+- [structured-data-visualizer #7](https://github.com/kubohiroya/turbowarp-structured-data-visualizer/pull/7) が閲覧・再生を担当します。
+- [sprite-panes #58](https://github.com/kubohiroya/turbowarp-plus-editor-sprite-panes/pull/58) が対象の選択、VMとの接続、強調と後片付けを担当します。
+- [Workbench #304](https://github.com/kubohiroya/turbowarp-plus-editor-workbench/pull/304) が共通の表示先とレイアウトメニューを提供します。
+- Plus Editor はメニューへの配置、ワークスペースの受け渡し、依存解決だけを行います。Scratch GUI のソース変更は不要です。
 
 ## 未公開の変更をローカルで試す
 
@@ -60,4 +67,4 @@ python3 -m http.server 8741 --bind 127.0.0.1 --directory build
 
 ## 通常のビルド
 
-Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.2.0、sprite-panes 0.15.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
+Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.3.0、sprite-panes 0.16.0、workbench 0.78.0 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
