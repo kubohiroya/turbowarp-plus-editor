@@ -24,7 +24,9 @@ module.exports = (source: string) => {
     const legacyMountDocument = 'item.session = item.request.mount(element, () => api.close(), documentWorkspace?.notifySave);';
     const protectedMountDocument = `item.session = item.request.mount(element, () => { if (canCloseDocument(componentId))
                             api.close(); }, documentWorkspace?.notifySave);`;
-    const mountDocument = source.includes(protectedMountDocument) ? protectedMountDocument : legacyMountDocument;
+    // Since Workbench 0.79.3 the mount also learns that the tab strip has the layout menu and the close button.
+    const tabStripMountDocument = protectedMountDocument.replace('?.notifySave)', '?.notifySave, { tabStrip: Boolean(multiView) })');
+    const mountDocument = [tabStripMountDocument, protectedMountDocument].find(slot => source.includes(slot)) ?? legacyMountDocument;
     const dispose = '            flushLayout();';
     const activateOnClick = `body.addEventListener('click', event => {
                     if (active?.id === id)`;

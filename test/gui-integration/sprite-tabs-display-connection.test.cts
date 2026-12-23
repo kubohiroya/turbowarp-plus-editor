@@ -24,18 +24,25 @@ test('the document connection preserves close protection and accepts the earlier
     const legacyClose = '() => api.close()';
     const protectedClose = `() => { if (canCloseDocument(componentId))
                             api.close(); }`;
-    for (const [input, guarded] of [[source, true], [source.replace(protectedClose, legacyClose), false]]) {
+    const tabStrip = ', { tabStrip: Boolean(multiView) }';
+    assert.ok(source.includes(`documentWorkspace?.notifySave${tabStrip});`));
+    const preceding = source.replace(tabStrip, '');
+    for (const [input, guarded, host] of [[source, true, {tabStrip: true}], [preceding, true, undefined],
+        [preceding.replace(protectedClose, legacyClose), false, undefined]]) {
         const connected = connect(input);
         const start = connected.indexOf('const session = item.request.mount(');
-        const end = connected.indexOf('documentWorkspace?.notifySave);', start) + 'documentWorkspace?.notifySave);'.length;
+        const slotEnd = `documentWorkspace?.notifySave${host ? tabStrip : ''});`;
+        const end = connected.indexOf(slotEnd, start) + slotEnd.length;
         assert.ok(start >= 0 && end > start);
-        const mount = new Function('item', 'element', 'canCloseDocument', 'componentId', 'api', 'documentWorkspace',
+        const mount = new Function('item', 'element', 'canCloseDocument', 'componentId', 'api', 'documentWorkspace', 'multiView',
             connected.slice(start, end));
         let close;
         let allowed = false;
         let calls = 0;
-        mount({request: {mount: (_element, callback) => {close = callback; return {};}}}, {},
-            id => {assert.equal(id, 'git-view'); return allowed;}, 'git-view', {close: () => calls++}, {});
+        let received;
+        mount({request: {mount: (_element, callback, _notify, value) => {close = callback; received = value; return {};}}}, {},
+            id => {assert.equal(id, 'git-view'); return allowed;}, 'git-view', {close: () => calls++}, {}, true);
+        assert.deepEqual(received, host);
         close();
         assert.equal(calls, guarded ? 0 : 1);
         allowed = true;
