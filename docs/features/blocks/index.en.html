@@ -171,6 +171,14 @@
 <h3>Arrange scripts by calls and messages</h3>
 <p>Choose "Show actual positions", then "Code" → "Arrange scripts by calls and messages…". In a separate window without a menu bar, right-click the code background. The preview follows function calls, messages and extension references from left to right. Cycles stay together and unrelated groups are separated. Loose comments and other sprites stay in place.</p>
 <p>Choose "Rearrange" to apply or "Cancel" to leave the project unchanged. One Undo restores the original positions. If the code or target changes during preview, choose "Recalculate". External and unresolved links are identified; computed message names are not guessed. The layout represents static relationships, not a guaranteed execution order. If calculation cannot finish safely, the original positions are kept.</p>
+<h3 id="interactive-layout">Arrange scripts interactively</h3>
+<p>To arrange only the sender and receivers of a message, choose "Show actual positions", then Ctrl-click the sender (⌘-click on Mac). Open "Code" → "Arrange scripts interactively…". If you have no selection, the preview starts with all scripts selected.</p>
+<ol>
+<li>Click scripts to change the selection. Each click on "Add neighbors" extends the selection by one link in either direction. Dimmed scripts stay in place.</li>
+<li>Click "Start layout". Drag a moving script to pin it in place and watch connected scripts adjust. Click a pinned script to release it.</li>
+<li>Click "Pause" to check positions. Move any overlapping scripts marked in red apart. Click "Rearrange" to apply the layout. "Cancel" discards the changes. "Recalculate" starts over from the current project positions.</li>
+</ol>
+<figure><a href="../images/en/interactive-layout.png"><img src="../images/en/interactive-layout.png" width="1360" height="850" alt="An arrow connects the sender to the pinned receiver of the ready message on the right." loading="lazy"></a><figcaption>Only the sender and receiver are selected. The space key script stays in place.</figcaption></figure>
 <h3>Copy blocks into another sprite's code</h3>
 <p>Split the panel or <a href="../workspace/index.en.html#panel-popout">open a code panel in a separate window</a> so that the code tabs of two sprites, the source and the destination, are side by side. Drag a block from one code area and drop it in the other to copy it into that sprite. Connected blocks are copied as a whole script, and the original blocks stay where they were, still connected. In the destination, "Undo" cancels the copy. Press Esc while dragging to stop without copying.</p>
 
