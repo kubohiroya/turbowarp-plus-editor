@@ -41,6 +41,9 @@ import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
 import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
+import {attachProjectComparisonLink, createScratchBlocksDiffRenderer} from '@kubohiroya/turbowarp-plus-editor-git';
+import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
+import JSZip from '@turbowarp/jszip';
 import {webFontOwnsKeyEvent} from '@kubohiroya/turbowarp-plus-editor-fonts/web-fonts';
 import getStageControls from '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls';
 import {installImeKeyInput} from '@kubohiroya/turbowarp-plus-editor-workbench/ime-key';
@@ -324,11 +327,21 @@ export const createPlusIntegration = ({
         // Renaming to an existing name offers a merge; the palette switches a variable's scope.
         attached.push(attachVariableMerge({vm, getBlockly, document: hostDocument, locale}));
         if (projectFolderBlocks) {
+            const attachNavigation = workspaceMinimap || standardLayout ? (workspace, blocks, watermark) =>
+                attachReviewNavigation(workspace, blocks, watermark, {
+                    horizontalZoom: standardLayout, minimap: workspaceMinimap, layoutPreference
+                }) : undefined;
             attached.push(attachProjectFolder(vm, hostDocument, localGit, gitRestoreVersion, locale, getBlockly, projectFolderBlocks,
-                workspaceMinimap || standardLayout ? (workspace, blocks, watermark) =>
-                    attachReviewNavigation(workspace, blocks, watermark, {
-                        horizontalZoom: standardLayout, minimap: workspaceMinimap, layoutPreference
-                    }) : undefined));
+                attachNavigation));
+            // A link with `compare_url` opens the changes from that version to `project_url`.
+            if (store) attached.push(attachProjectComparisonLink(hostDocument, {
+                search: hostDocument.defaultView.location.search, locale, zip: JSZip, fetchProject: url => fetchProjectUrl(url),
+                projectState: () => (store as {getState(): {scratchGui: {projectState?: {loadingState: string}}}})
+                    .getState().scratchGui.projectState.loadingState,
+                subscribe: listener => store.subscribe(listener),
+                renderBlock: createScratchBlocksDiffRenderer({getBlockly, ...projectFolderBlocks, showUnregisteredBlocks: true,
+                    locale, attachNavigation})
+            }));
         }
         const workspace = getDocumentWorkspace(vm);
         const documents = mountEditor({

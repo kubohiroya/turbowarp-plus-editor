@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {exactVersion, sha} from './source.ts';
-import {landingSocialCard} from './social-card.ts';
+import {landingSocialCard, siteURL} from './social-card.ts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
@@ -23,6 +23,12 @@ async function writeDeveloperGuides(target) {
         await fs.writeFile(path.join(target, file), `<!doctype html>\n<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">\n${source.replace(masthead, `${masthead}\n  ${links}`)}</html>\n`);
     }
 }
+
+// A sample the landing page opens as a comparison: `star-before` counts each star twice and `star-after` fixes it.
+const comparisonSample = (language: 'ja' | 'en') => {
+    const file = (version: string) => `${siteURL}samples/star-${version}${language === 'en' ? '.en' : ''}.sb3`;
+    return `editor.html?${new URLSearchParams({lang: language, project_url: file('after'), compare_url: file('before')})}`;
+};
 
 async function writeLandingPage(output: string, revision: string, siteRevision: string) {
     const landing = path.join(root, 'docs/landing');
@@ -44,7 +50,8 @@ async function writeLandingPage(output: string, revision: string, siteRevision: 
     }
 
     const versions = {guiRevision: revision, guiRevisionShort: revision.slice(0, 7),
-        siteRevision, siteRevisionShort: siteRevision.slice(0, 7)};
+        siteRevision, siteRevisionShort: siteRevision.slice(0, 7),
+        comparisonSample: comparisonSample('ja'), comparisonSampleEnglish: comparisonSample('en')};
     const values = {...ja, ...versions};
     // Escape '<' in inline JSON so translations cannot terminate the script element.
     const translations = JSON.stringify({ja, en}).replaceAll('<', '\\u003c');
@@ -74,6 +81,7 @@ export async function generatePages(output, revision, coreRevision, {siteRevisio
     await fs.writeFile(path.join(output,'assets/style.css'),css.replace("../assets/edit-button.css","./edit-button.css"));
     await writeLandingPage(output, revision, siteRevision);
     await fs.copyFile(path.join(root, 'docs/landing/social-card.png'), path.join(output, 'assets/social-card.png'));
+    await fs.cp(path.join(root, 'docs/landing/samples'), path.join(output, 'samples'), {recursive: true});
     if (licensePath) await fs.copyFile(licensePath,path.join(output,'LICENSE'));
     await fs.copyFile(path.join(root,'NOTICE'),path.join(output,'NOTICE'));
     await fs.copyFile(path.join(root,'LICENSE.MPL-2.0'),path.join(output,'LICENSE.MPL-2.0'));

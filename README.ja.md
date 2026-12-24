@@ -177,6 +177,18 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_u
 
 `lang` は `ja` か `en` です。トップページの編集ボタンは、受け取った `project_url` などのPlus Editorのパラメーターをそのまま引き継ぎます。
 
+### 変更前との差分を最初から見せる
+
+変更後の作品を `project_url` に、変更前の作品を `compare_url` に指定すると、作品が開いたときにブロックの差分が表示されます。
+
+```text
+https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_url=https%3A%2F%2Fexample.com%2Fafter.sb3&compare_url=https%3A%2F%2Fexample.com%2Fbefore.sb3
+```
+
+「作品を見る」を押すと、変更後の作品をそのまま編集できます。2つのSB3は、同じ作品を保存し直したものにしてください。ブロックは内部のIDで対応付けるため、作り直した作品どうしでは、同じ見た目でも別のブロックとして表示されます。どちらも、ブラウザーから取得できるHTTPSのURLが必要です。
+
+npmパッケージでは `createEditorURL({projectURL, compareURL})` で同じリンクを作れます。
+
 <a id="edit-button"></a>
 ## 「TurboWarp Plus Editorで編集」ボタン
 
