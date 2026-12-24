@@ -263,8 +263,6 @@ for (const name of ['react', 'react-dom', 'prop-types', 'lodash.bindall', '@turb
 // from here becomes a CSS module exactly as one of its own does.
 const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-script-transfer'));
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-script-transfer$'] = path.join(transferSource, 'index.js');
-// Published Workbench and Code Views releases still import the former name.
-config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(transferSource, 'index.js');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/host');
 // The guide's block class alone, for the IDs the Packager hands to this build's page (site/extension-host/builtins.ts).
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/extension$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
@@ -322,6 +320,9 @@ for (const entry of codeViewsExports) {
     config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
 }
 const codeViewsSource = path.dirname(config.resolve.alias['@kubohiroya/turbowarp-plus-editor-code-views$']);
+// Webpack 4 cannot resolve svg-path-properties 2.x through its conditional exports.
+const pathPropertiesEntry = createRequire(config.resolve.alias['@kubohiroya/turbowarp-plus-editor-code-views$']).resolve('svg-path-properties');
+config.resolve.alias['svg-path-properties$'] = pathPropertiesEntry;
 // The web fonts, split out in the same way. Their stylesheet is global too.
 for (const entry of Object.keys(rootRequire('@kubohiroya/turbowarp-plus-editor-fonts/package.json').exports)
     .filter(entry => entry !== './package.json')) {
@@ -461,6 +462,16 @@ const documentSourceRoot = path.dirname(documentSourcePackage);
 config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.resolve(
     documentSourceRoot, documentDataRequire(documentSourcePackage).exports['./protocol'].import
 );
+// The Code Views geometry dependency ships static class blocks in its CommonJS entry.
+config.module.rules.push({
+    include: pathPropertiesEntry,
+    loader: hostRequire.resolve('babel-loader'),
+    options: {
+        babelrc: false, configFile: false,
+        plugins: [hostRequire.resolve('@babel/plugin-proposal-class-static-block')],
+        presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]
+    }
+});
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
