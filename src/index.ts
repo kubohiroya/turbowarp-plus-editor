@@ -11,6 +11,8 @@ export const buttonStylesheetURL = `${editorBaseURL}assets/edit-button.css`;
 
 export interface EditorOptions {
     projectURL?: string | URL;
+    /** An earlier version of the project at `projectURL`. The editor opens with the changes from it. */
+    compareURL?: string | URL;
     language?: string;
     parameters?: Record<string, unknown>;
 }
@@ -19,7 +21,7 @@ export interface EditButtonOptions extends EditorOptions {
     size?: string;
 }
 
-export function createEditorURL({projectURL, language = 'ja', parameters = {}}: EditorOptions = {}): string {
+export function createEditorURL({projectURL, compareURL, language = 'ja', parameters = {}}: EditorOptions = {}): string {
     if (!['ja', 'en'].includes(language)) throw new TypeError('language must be ja or en');
     const result = new URL('editor.html', editorBaseURL);
     for (const [key, value] of Object.entries(parameters)) {
@@ -30,6 +32,12 @@ export function createEditorURL({projectURL, language = 'ja', parameters = {}}: 
         const project = new URL(projectURL);
         if (!['https:', 'http:'].includes(project.protocol)) throw new TypeError('projectURL must use HTTP(S)');
         result.searchParams.set('project_url', project.href);
+    }
+    if (compareURL !== undefined) {
+        if (projectURL === undefined) throw new TypeError('compareURL needs projectURL');
+        const before = new URL(compareURL);
+        if (!['https:', 'http:'].includes(before.protocol)) throw new TypeError('compareURL must use HTTP(S)');
+        result.searchParams.set('compare_url', before.href);
     }
     return result.href;
 }

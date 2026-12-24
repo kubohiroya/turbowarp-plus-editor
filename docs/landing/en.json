@@ -15,6 +15,7 @@
   "heroCalls": "Trace function calls in a graph",
   "heroCallsShot": "A call graph with solid arrows from hats to functions, dashed arrows from scripts that send messages to the scripts that receive them, and gray boxes for functions in other sprites and the stage",
   "heroDiff": "In the diff view, horizontal and vertical guide bands intersect at the changed part of the script.",
+  "diffSample": "Open a sample comparison",
   "extensionHighlights": "Extensions, data, and assets",
   "extensionSecurity": "Extension verification and approval",
   "extensionSecurityNote": "Before running a Plus-format extension, Plus Editor verifies its code against the recorded SHA-256 hash. When approval is required, review the source and execution requirements and choose whether and how to run each extension, including in a sandbox when supported.",

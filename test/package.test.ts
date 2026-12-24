@@ -22,6 +22,10 @@ test('embed HTML escapes URL values and uses a visible named edit action',()=>{
     assert.ok(html.includes('&amp;'));
     assert.throws(()=>createEditorURL({projectURL:'javascript:alert(1)'}),/HTTP/);
     assert.throws(()=>createEditorURL({language:'xx'}),/language/);
+    const projectURL='https://example.com/after.sb3',compareURL='https://example.com/before.sb3?a=1&b=2';
+    assert.equal(new URL(createEditorURL({projectURL,compareURL})).searchParams.get('compare_url'),compareURL);
+    assert.throws(()=>createEditorURL({projectURL,compareURL:'javascript:alert(1)'}),/HTTP/);
+    assert.throws(()=>createEditorURL({compareURL}),/projectURL/);
 });
 test('distribution identifies the new site owner and all pinned integrated components',async()=>{
     const dir=await mkdtemp(path.join(os.tmpdir(),'twpe-generate-'));

@@ -173,6 +173,18 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_u
 
 `lang` takes `en` or `ja`. The landing page's edit button forwards `project_url` and any other Plus Editor parameters it was given.
 
+### Showing the changes from an earlier version
+
+Point `project_url` at the changed project and `compare_url` at the earlier one. The block differences show as soon as the project opens.
+
+```text
+https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fexample.com%2Fafter.sb3&compare_url=https%3A%2F%2Fexample.com%2Fbefore.sb3
+```
+
+**View Project** closes them and leaves the changed project open for editing. Use two saves of the same project: blocks are matched by their internal IDs, so a project that was rebuilt shows as different blocks even when it looks the same. Both URLs must be HTTPS and allow browser fetching.
+
+With the npm package, `createEditorURL({projectURL, compareURL})` makes the same link.
+
 <a id="edit-button"></a>
 ## “Edit in TurboWarp Plus Editor” button
 
