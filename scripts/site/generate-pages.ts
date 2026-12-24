@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {exactVersion, sha} from './source.ts';
+import {landingSocialCard} from './social-card.ts';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 
@@ -49,6 +50,7 @@ async function writeLandingPage(output: string, revision: string, siteRevision: 
     const translations = JSON.stringify({ja, en}).replaceAll('<', '\\u003c');
     const html = template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
         if (key === 'translations') return translations;
+        if (key === 'socialCard') return landingSocialCard();
         if (!Object.hasOwn(values, key)) throw new Error(`Unknown placeholder in docs/landing/index.html: ${key}`);
         return escape(values[key]);
     });
@@ -71,6 +73,7 @@ export async function generatePages(output, revision, coreRevision, {siteRevisio
     const css = await fs.readFile(path.join(output,'assets/style.css'),'utf8');
     await fs.writeFile(path.join(output,'assets/style.css'),css.replace("../assets/edit-button.css","./edit-button.css"));
     await writeLandingPage(output, revision, siteRevision);
+    await fs.copyFile(path.join(root, 'docs/landing/social-card.png'), path.join(output, 'assets/social-card.png'));
     if (licensePath) await fs.copyFile(licensePath,path.join(output,'LICENSE'));
     await fs.copyFile(path.join(root,'NOTICE'),path.join(output,'NOTICE'));
     await fs.copyFile(path.join(root,'LICENSE.MPL-2.0'),path.join(output,'LICENSE.MPL-2.0'));
