@@ -462,8 +462,18 @@ const documentSourceRoot = path.dirname(documentSourcePackage);
 config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.resolve(
     documentSourceRoot, documentDataRequire(documentSourcePackage).exports['./protocol'].import
 );
-config.module.rules.push({test: /\.(?:c?js|jsx)$/, include: [
-    pathPropertiesEntry, siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
+// The Code Views geometry dependency ships static class blocks in its CommonJS entry.
+config.module.rules.push({
+    include: pathPropertiesEntry,
+    loader: hostRequire.resolve('babel-loader'),
+    options: {
+        babelrc: false, configFile: false,
+        plugins: [hostRequire.resolve('@babel/plugin-proposal-class-static-block')],
+        presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]
+    }
+});
+config.module.rules.push({test: /\.jsx?$/, include: [
+    siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
     projectModelSource, windowsSource, spritePanesSource, ...historySources, testRunSource, actorStateSource, workspaceHubSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
