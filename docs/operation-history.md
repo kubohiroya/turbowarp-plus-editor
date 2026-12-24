@@ -4,7 +4,7 @@
 
 ## 観察パネルを開く
 
-[共通表示](https://github.com/kubohiroya/turbowarp-plus-packages/issues/302) と [観察機能](https://github.com/kubohiroya/turbowarp-plus-packages/issues/303) では「コード → データ構造の観察」から表示先を選びます。左ツールバーの虫眼鏡付きの一覧アイコンは直前の表示先を使い、初回は引出しで開きます。変数一覧の構造化データ名から開くと対象も選べます。
+[共通表示](https://github.com/kubohiroya/turbowarp-plus-packages/issues/302) と [観察機能](https://github.com/kubohiroya/turbowarp-plus-packages/issues/303) では「コード → データ構造の観察」から表示先を選びます。変数一覧の構造化データ名から開くと対象も選べます。
 
 パネル右上のレイアウトボタンで、ステージと同様に「別ウィンドウで表示」「タブで表示」「引出しで表示」を選びます。チェックが現在の表示先です。キーボードではボタンにフォーカスして ↓ で開き、上下キーで選び、Enter で決定します。Esc でボタンに戻ります。
 
@@ -75,7 +75,7 @@ python3 -m http.server 8741 --bind 127.0.0.1 --directory build
 
 ## 通常のビルド
 
-Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.6.1、sprite-panes 0.19.3、workbench 0.80.2 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
+Plus Editor の devDependencies とロックファイルで algorithm-trace 0.2.0、structured-data-visualizer 0.6.1、sprite-panes 0.19.4、workbench 0.80.3 を固定します。通常のビルドでは npm の配布物を使用します。TW_PLUS_HISTORY_PREVIEW_ROOT を設定した Pages ビルドは拒否されます。
 
 ## 教材から開く
 
