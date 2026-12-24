@@ -39,7 +39,7 @@ test('message styles and script editing survive Z/N projection without moving fr
         const position = await emptyLayoutPosition(background);
         const menu = await openLayoutMenu(page, background, 'Change code layout view', position);
         await menu.trigger.hover();
-        await menu.submenu.getByRole('menuitemradio', {name: `${layout} layout view`, exact: true}).click();
+        await menu.submenu.getByRole('menuitemradio', {name: (layout === 'Z' ? 'View by row (Z)' : 'View by column (N)'), exact: true}).click();
         await expect(surface).toBeVisible();
         await expectMessages(surface);
 
@@ -66,7 +66,7 @@ test('message styles and script editing survive Z/N projection without moving fr
     }
     const menu = await openLayoutMenu(page, surface, 'Change code layout view', await emptyLayoutPosition(surface));
     await menu.trigger.hover();
-    await menu.submenu.getByRole('menuitemradio', {name: 'Normal layout view', exact: true}).click();
+    await menu.submenu.getByRole('menuitemradio', {name: 'Show actual positions', exact: true}).click();
     await expect(surface).toBeHidden();
     expect(await messageScriptPositions(page)).toEqual(original);
     await expectMessages(workspace);
@@ -99,11 +99,11 @@ for (const locale of ['ja', 'en']) {
         const surface = page.locator('.tw-script-view-surface');
         const workspace = page.locator('.injectionDiv').filter({has: surface});
         const background = workspace.locator('.blocklyMainBackground');
-        const label = locale === 'ja' ? 'スクリプトを意味に応じて再配置する' : 'Rearrange scripts by relationships';
+        const label = locale === 'ja' ? '呼び出しやメッセージに沿って並べる' : 'Arrange scripts by calls and messages';
         const open = async () => {
             // The Code menu of the menu bar offers it; the background menu no longer does.
             await background.click({button: 'right', position: await emptyLayoutPosition(background)});
-            await expect(page.getByRole('menuitem', {name: label, exact: true})).toHaveCount(0);
+            await expect(page.getByRole('menuitem', {name: label + '…', exact: true})).toHaveCount(0);
             await page.keyboard.press('Escape');
             await codeMenu(page).click();
             await page.getByRole('button', {name: `${label}…`, exact: true}).click();
@@ -217,8 +217,8 @@ test('code view order and rearrangement preview preserve script connections and 
     await expect(items.first()).toHaveText(/^ファイルから読み込み…|^貼り付け/);
     await expect(items.last()).toHaveText(/ブロックを削除$/);
     await normal.trigger.hover();
-    await expectLayoutSelection(normal.submenu, '通常配置の見え方');
-    await normal.submenu.getByRole('menuitemradio', {name: 'Z配置の見え方', exact: true}).click();
+    await expectLayoutSelection(normal.submenu, '配置どおりに表示');
+    await normal.submenu.getByRole('menuitemradio', {name: '行順で縦に表示（Z）', exact: true}).click();
     await expect.poll(() => readOrder(surface)).toEqual(zOrder);
     const scale = () => page.evaluate(() => window.ScratchBlocks.getMainWorkspace().scale);
     const beforeZoom = await scale();
@@ -227,23 +227,23 @@ test('code view order and rearrangement preview preserve script connections and 
 
     const z = await openLayoutMenu(page, surface, layoutLabel, serialPosition);
     await z.trigger.click();
-    await expectLayoutSelection(z.submenu, 'Z配置の見え方');
+    await expectLayoutSelection(z.submenu, '行順で縦に表示（Z）');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect.poll(() => readOrder(surface)).toEqual(nOrder);
 
     const n = await openLayoutMenu(page, surface, layoutLabel, serialPosition);
     await n.trigger.hover();
-    await expectLayoutSelection(n.submenu, 'N配置の見え方');
-    await n.submenu.getByRole('menuitemradio', {name: '通常配置の見え方', exact: true}).click();
+    await expectLayoutSelection(n.submenu, '列順で縦に表示（N）');
+    await n.submenu.getByRole('menuitemradio', {name: '配置どおりに表示', exact: true}).click();
     await expect(surface).toBeHidden();
     expect(await positions()).toEqual(original);
 
-    const rearrange = page.getByRole('button', {name: 'コードブロックの再配置…', exact: true});
+    const rearrange = page.getByRole('button', {name: 'スクリプトを一列に並べる…', exact: true});
     await code.click();
     await expect(rearrange).toBeEnabled();
     await rearrange.click();
-    const dialog = page.getByRole('dialog', {name: 'コードブロックの再配置'});
+    const dialog = page.getByRole('dialog', {name: 'スクリプトを一列に並べる'});
     const preview = dialog.locator('.tw-script-layout-preview');
     await expect.poll(() => readOrder(preview)).toEqual(zOrder);
     await dialog.getByLabel('方向').selectOption('horizontal');
@@ -300,8 +300,8 @@ test('the hovered code panel owns its controls in a split editor', async ({page}
     await expect(inactive.locator('[data-dockview-costume-thumbnail] img[src]')).toBeVisible();
     const preview = await openLayoutMenu(page, inactive, label, {x: 90, y: 180});
     await preview.trigger.hover();
-    await expectLayoutSelection(preview.submenu, 'Normal layout view');
-    await preview.submenu.getByRole('menuitemradio', {name: 'N layout view', exact: true}).click();
+    await expectLayoutSelection(preview.submenu, 'Show actual positions');
+    await preview.submenu.getByRole('menuitemradio', {name: 'View by column (N)', exact: true}).click();
     await expect(inactive.locator('.tw-script-view-surface')).toBeVisible();
     await expect(editing.locator('.tw-script-view-surface')).toBeHidden();
 
@@ -309,12 +309,12 @@ test('the hovered code panel owns its controls in a split editor', async ({page}
     await expect(inactive.locator('[data-dockview-costume-thumbnail] img[src]')).toBeHidden();
     const active = await openLayoutMenu(page, editing.locator('.blocklyMainBackground'), label, {x: 210, y: 160});
     await active.trigger.hover();
-    await expectLayoutSelection(active.submenu, 'Normal layout view');
+    await expectLayoutSelection(active.submenu, 'Show actual positions');
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', {name: 'Run view opening options', exact: true}).click();
     await page.getByRole('menuitem', {name: 'Show in a tab', exact: true}).click();
     await page.getByRole('tab', {name: 'Run view', exact: true}).click();
     await codeMenu(page).click();
-    await expect(page.getByRole('button', {name: 'Rearrange Code Blocks…', exact: true})).toBeDisabled();
+    await expect(page.getByRole('button', {name: 'Arrange scripts in one row or column…', exact: true})).toBeDisabled();
 });
