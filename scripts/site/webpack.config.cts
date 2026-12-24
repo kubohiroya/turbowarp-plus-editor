@@ -320,6 +320,9 @@ for (const entry of codeViewsExports) {
     config.resolve.alias[`${specifier}$`] = rootRequire.resolve(specifier);
 }
 const codeViewsSource = path.dirname(config.resolve.alias['@kubohiroya/turbowarp-plus-editor-code-views$']);
+// Webpack 4 cannot resolve svg-path-properties 2.x through its conditional exports.
+const pathPropertiesEntry = createRequire(config.resolve.alias['@kubohiroya/turbowarp-plus-editor-code-views$']).resolve('svg-path-properties');
+config.resolve.alias['svg-path-properties$'] = pathPropertiesEntry;
 // The web fonts, split out in the same way. Their stylesheet is global too.
 for (const entry of Object.keys(rootRequire('@kubohiroya/turbowarp-plus-editor-fonts/package.json').exports)
     .filter(entry => entry !== './package.json')) {
@@ -459,8 +462,8 @@ const documentSourceRoot = path.dirname(documentSourcePackage);
 config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.resolve(
     documentSourceRoot, documentDataRequire(documentSourcePackage).exports['./protocol'].import
 );
-config.module.rules.push({test: /\.jsx?$/, include: [
-    siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
+config.module.rules.push({test: /\.(?:c?js|jsx)$/, include: [
+    pathPropertiesEntry, siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
     projectModelSource, windowsSource, spritePanesSource, ...historySources, testRunSource, actorStateSource, workspaceHubSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
