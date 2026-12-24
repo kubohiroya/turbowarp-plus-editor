@@ -147,10 +147,10 @@ try {
                             await page.getByRole('menuitem', {name: 'Change code layout view', exact: true}).hover();
                             await page.evaluate(() => document.addEventListener('pointerdown',
                                 () => {window.__actionStart=performance.now();}, {once:true,capture:true}));
-                            await page.getByRole('menuitemradio', {name:`${layout} layout view`,exact:true}).click();
+                            await page.getByRole('menuitemradio', {name:(layout === 'Z' ? 'View by row (Z)' : 'View by column (N)'),exact:true}).click();
                             const ms = await page.evaluate(async layout => {
                                 await __paint(() => {}, () => [...document.querySelectorAll('.tw-script-view-surface')].some(e =>
-                                    e.getBoundingClientRect().width > 0 && e.getAttribute('aria-label') === `${layout} layout view` &&
+                                    e.getBoundingClientRect().width > 0 && e.getAttribute('aria-label') === (layout === 'Z' ? 'View by row (Z)' : 'View by column (N)') &&
                                     e.querySelectorAll('[data-script-view-block]').length > 0));
                                 return performance.now()-window.__actionStart;
                             }, layout);

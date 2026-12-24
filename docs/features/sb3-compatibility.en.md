@@ -74,7 +74,7 @@ Section numbers match the "page.section" numbers of the [feature guide](index.en
 | [6.6 Delete blocks by dropping them on the palette](blocks/index.en.html#delete-preview) | Yes | Yes | Dragging a block from the code area over the palette shows a delete preview. |
 | [6.7 Move around long code with the minimap and zoom](blocks/index.en.html#minimap) | Yes | Yes | Plus layout. Navigate with the minimap and adjust the zoom. |
 | [6.8 Work with context menus](blocks/index.en.html#context-menu) | Yes | Yes | Context menus for blocks, the code area, sprites and assets show icons. "Fold" on a hat writes `tw-plus-folded="true"` into the hat's `mutation` and saves it in the SB3 (unfolding removes it). The standard TurboWarp editor does not read this attribute, so it shows the whole script unfolded. How Scratch 3 shows it has not been checked. |
-| [6.9 Rearrange code and copy it to another sprite](blocks/index.en.html#arrange) | Yes | Yes | Switch the code layout view (Z or N layout view) and use "Code" → "Rearrange Code Blocks…". Put two sprites' code tabs side by side and drag blocks to copy them. |
+| [6.9 Rearrange code and copy it to another sprite](blocks/index.en.html#arrange) | Yes | Yes | Switch the code layout view (Z or N layout view) and use "Code" → "Arrange scripts in one row or column…". Put two sprites' code tabs side by side and drag blocks to copy them. |
 | [6.10 Find repeated scripts](blocks/index.en.html#duplicate-code) | Yes | Yes | Set the match type, minimum block count and search scope. |
 
 ## 7. [Search and replace across the project](search/index.en.html)
