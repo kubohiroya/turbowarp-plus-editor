@@ -263,8 +263,6 @@ for (const name of ['react', 'react-dom', 'prop-types', 'lodash.bindall', '@turb
 // from here becomes a CSS module exactly as one of its own does.
 const transferSource = path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-script-transfer'));
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-script-transfer$'] = path.join(transferSource, 'index.js');
-// Published Workbench and Code Views releases still import the former name.
-config.resolve.alias['@kubohiroya/turbowarp-script-transfer$'] = path.join(transferSource, 'index.js');
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/host$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/host');
 // The guide's block class alone, for the IDs the Packager hands to this build's page (site/extension-host/builtins.ts).
 config.resolve.alias['@kubohiroya/turbowarp-plus-editor-guide/extension$'] = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-guide/extension');
