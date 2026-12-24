@@ -42,6 +42,21 @@ const context = (vm: object = {}, doc = hostDocument()) => ({
     getMessages: () => ({})
 });
 
+test('the document editor receives the external editor port of the Desktop host only', () => {
+    const externalEditor = {};
+    const listeners = {addEventListener: () => {}, removeEventListener: () => {}};
+    for (const [view, expected] of [
+        [undefined, undefined], [listeners, undefined],
+        [{...listeners, EditorPreload: {externalEditor: null}}, undefined],
+        [{...listeners, EditorPreload: {externalEditor}}, externalEditor]
+    ] as const) {
+        const {integration, mounted} = fixture();
+        const attachment = integration.attachToWorkspace(context({}, {defaultView: view} as never));
+        assert.equal(mounted[0]!.externalEditor, expected);
+        attachment?.dispose();
+    }
+});
+
 test('Guide receives the existing workspace context and is disposed with the attachment', () => {
     const received: Record<string, unknown>[] = [];
     let disposed = 0;

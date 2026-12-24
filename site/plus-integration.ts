@@ -8,7 +8,7 @@ import './styles/preview-reload.css';
  */
 
 import {
-    mountDocumentEditor, registerDocumentSourceRootHatShape
+    mountDocumentEditor, registerDocumentSourceRootHatShape, type ExternalEditorPort
 } from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {stageRuntime} from './extension-host/builtins.ts';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
@@ -77,6 +77,11 @@ const desktopProjectTransfer = (document: Document, kind: 'script' | 'yaml') => 
     const host = document?.defaultView as Window & typeof globalThis & {EditorPreload?: {projectJSONTransfer?: boolean}};
     return host?.EditorPreload?.projectJSONTransfer === true ? createProjectJSONTransfer(host, kind) : undefined;
 };
+
+// TurboWarp Plus Desktop opens the working copies itself; a browser has no such port.
+const desktopExternalEditor = (document: Document) =>
+    (document?.defaultView as (Window & {EditorPreload?: {externalEditor?: ExternalEditorPort | null}}) | null | undefined)
+        ?.EditorPreload?.externalEditor ?? undefined;
 
 type HubStore = {
     getState(): {scratchGui: {tw: {fileHandle?: FileSystemFileHandle | null}; projectTitle: string;
@@ -331,6 +336,7 @@ export const createPlusIntegration = ({
             document: hostDocument,
             language: locale,
             projectTransfer: desktopProjectTransfer(hostDocument, 'yaml'),
+            externalEditor: desktopExternalEditor(hostDocument),
             openPanel: request => workspace.open(request),
             getScratch: () => ({vm, gui: {getBlockly}})
         });
