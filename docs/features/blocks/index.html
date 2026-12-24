@@ -43,6 +43,7 @@
 <li><a href="#delete-preview">6.6 パレットに戻すとブロックを削除する</a></li>
 <li><a href="#minimap">6.7 ミニマップとズームで長いコードを移動する</a></li>
 <li><a href="#context-menu">6.8 右クリックメニューで操作する</a></li>
+<li class="subsection"><a href="#script-selection">自由配置の操作一覧</a></li>
 <li><a href="#arrange">6.9 コードを並べ替える・別のスプライトへコピーする</a></li>
 <li><a href="#duplicate-code">6.10 重複コードを検索する</a></li>
 </ol>
@@ -146,13 +147,39 @@
 <tr><th scope="row">コスチューム・音</th><td>複製、書き出し、削除</td></tr>
 </tbody></table></div>
 <p>「このスクリプトを個別の画面で編集する」は、左にハット・関数一覧、右に選んだブロックを含むスクリプト全体の編集画面を開きます。「このスクリプトの呼び出し関係を開く」は、左の関係図でそのスクリプトを中央に表示し、右で編集できるようにします。これら2項目は自由配置で使え、Z/N表示や個別編集中の画面には追加されません（<a href="../sprites/#functions">ハットと関数を一覧する・呼び出し関係を見る</a>）。</p>
-<p>スクリプト内のどのブロックを右クリックしても、含まれる呼び出しや送信に応じて「関数呼び出し一覧」「メッセージ送信一覧」が開けます。関数定義では「関数の呼び出し元一覧」、メッセージを受け取るスクリプトでは「メッセージの送信元一覧」から逆にたどれます。目的の項目を選ぶと該当箇所に移動できます。別のスプライトの送受信先にも移動できますが、個別または一括で選択に追加できるのは現在のスプライト内だけです。</p>
-<p>自由配置で Ctrl キー（Mac では ⌘ キー）を押しながらクリックすると、スクリプトごとに選択を切り替えます。選択中のスクリプトには青い枠が付きます。背景から Shift＋ドラッグで矩形に重なるスクリプトを追加し、Shift＋Alt＋ドラッグで除外します。背景をクリックするとすべての選択が外れます。</p>
-<p>ブロックから Shift＋ドラッグすると、そのブロックを含むスクリプト全体と選択中のスクリプトが一緒に動きます。表示倍率が75%以下のときは、Shift キーを押してスクリプトにポインターを重ねると、ハットブロックだけを等倍で読めます。</p>
 <p>デバッガーが有効な場合、実行するコマンドブロックのメニューに「ブレークポイントを設定」が加わります。設定すると赤い縁と点が付き、実行時はそのブロックの直前で一時停止します。同じメニューの「ブレークポイントを外す」で解除できます。印は現在の編集セッションだけで保持し、作品には保存しません。コンパイル実行中の追加は次の実行開始から有効です（<a href="../screen/#extension-controls">デバッガーを開く</a>）。</p>
 <p>このほか、アドオンが追加する項目（ブロックの画像書き出し、ローカル変数とグローバル変数の切り替え、最前面・最背面への移動など）にもアイコンが付きます。スクリプトの書き出し・読み込みとコピー・貼り付けの使い方は、<a href="../reuse/#transfer">スクリプトとステージを別作品へ転送する</a>で説明しています。</p>
 <p>コードの並びの見え方の切り替えと、別のスプライトへのコピーは<a href="#arrange">コードを並べ替える・別のスプライトへコピーする</a>で説明しています。</p>
 
+<h3 id="script-selection">自由配置の操作一覧</h3>
+<p>「コード」→「配置どおりに表示」を選びます。選んだスクリプトはブロックの外形に沿って青く縁取られます。<strong>Shift を押したまま、空白から始めると範囲選択、ブロックから始めると移動</strong>です。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="自由配置の操作一覧"><table><thead><tr><th scope="col">操作</th><th scope="col">結果</th></tr></thead><tbody>
+<tr><th scope="row">Ctrl＋クリック（Mac は ⌘＋クリック）</th><td>そのブロックを含むスクリプトを選びます。同じ操作でもう一度押すと、その1本だけ選択から外れます。Mac の Ctrl＋クリックは右クリックです。</td></tr>
+<tr><th scope="row">Shift＋空白からドラッグ</th><td>四角に少しでも重なるスクリプトを選択に加えます。全体を囲む必要はありません。</td></tr>
+<tr><th scope="row">Shift＋Alt＋空白からドラッグ（Mac は Shift＋Option）</th><td>四角に重なるスクリプトだけを選択から外します。</td></tr>
+<tr><th scope="row">Shift＋ブロックからドラッグ</th><td>途中をつかんでも、先頭から末尾まで一緒に動きます。ほかに選んだスクリプトがあれば、間隔を保って一緒に動きます。</td></tr>
+<tr><th scope="row">Shift＋ポインターを重ねる</th><td>表示倍率が75%以下のとき、先頭のハットブロックだけを100%の大きさで読めます。</td></tr>
+<tr><th scope="row">背景をクリック、または Esc</th><td>すべての選択を解除します。ジャンプ直後の Esc は、移動前の場所に戻る操作が優先されます。</td></tr>
+<tr><th scope="row">呼び出し・送信ブロックを右クリック</th><td>「関数の定義へジャンプ」「メッセージの受信先へジャンプ」で矢印の先へ移ります。候補が複数なら行き先を選びます。</td></tr>
+<tr><th scope="row">関数定義・受信の先頭を右クリック</th><td>「関数の呼び出し元へジャンプ」「メッセージの送信元へジャンプ」で逆にたどれます。</td></tr>
+<tr><th scope="row">スクリプトを右クリック → 一覧</th><td>「関数呼び出し一覧」「メッセージ送信一覧」で相手を選び、選択に追加します。逆方向は「関数の呼び出し元一覧」「メッセージの送信元一覧」です。各一覧の末尾から一括で追加できます。</td></tr>
+</tbody></table></div>
+<p>ジャンプすると表示位置が変わります。矢印に沿って移動している間か、到着後にクリックやスクロールをする前に Esc を押すと、直前の場所に戻れます。矢印を表示していないときや、動きを減らす設定、描画の負荷によっては直接切り替わります。</p>
+<p>別のスプライトの送受信先にもジャンプできます。選択に追加できるのは今のスプライト内だけです。選択した状態は作品に保存されません。</p>
+<p>「コード」→<a href="#interactive-layout">「スクリプトを動かしながら配置する…」</a>では、選んだスクリプトだけを自動で並べながら、ドラッグで位置を調整できます。</p>
+<h4>操作アニメーション</h4>
+<div class="layout-demos">
+<figure><figcaption id="demo-select"><strong>1. 選ぶ・外す</strong> 左上を選び、Shift で左下を追加。Shift＋Alt で左下だけ外し、背景をクリックして解除します。</figcaption>
+<video controls playsinline preload="none" width="784" height="524" poster="../images/free-layout-select.jpg" aria-labelledby="demo-select" src="../images/free-layout-select.mp4"><a href="../images/free-layout-select.mp4">選ぶ・外す (MP4)</a></video></figure>
+<figure><figcaption id="demo-move"><strong>2. まとめて動かす</strong> 左下を選び、左上の青いブロックから Shift＋ドラッグします。2本が一緒に動きます。</figcaption>
+<video controls playsinline preload="none" width="784" height="524" poster="../images/free-layout-move.jpg" aria-labelledby="demo-move" src="../images/free-layout-move.mp4"><a href="../images/free-layout-move.mp4">まとめて動かす (MP4)</a></video></figure>
+<figure><figcaption id="demo-jump"><strong>3. 矢印をたどって戻る</strong> 赤い「星を並べる」を右クリックして定義へジャンプし、Esc で戻ります。</figcaption>
+<video controls playsinline preload="none" width="818" height="650" poster="../images/free-layout-jump.jpg" aria-labelledby="demo-jump" src="../images/free-layout-jump.mp4"><a href="../images/free-layout-jump.mp4">矢印をたどって戻る (MP4)</a></video></figure>
+<figure><figcaption id="demo-related"><strong>4. 関連するスクリプトを集める</strong> 左上のスクリプトから関数定義とメッセージの受信先を順に追加します。青い輪郭が3本になります。</figcaption>
+<video controls playsinline preload="none" width="824" height="664" poster="../images/free-layout-related.jpg" aria-labelledby="demo-related" src="../images/free-layout-related.mp4"><a href="../images/free-layout-related.mp4">関連するスクリプトを集める (MP4)</a></video></figure>
+<figure><figcaption id="demo-arrange"><strong>5. 動かしながら配置する</strong> 「コード」→「スクリプトを動かしながら配置する…」でつながる相手を追加。自動配置を開始し、ドラッグで1本を固定して、一時停止後に「再配置する」で確定します。</figcaption>
+<video controls playsinline preload="none" width="836" height="900" poster="../images/free-layout-arrange.jpg" aria-labelledby="demo-arrange" src="../images/free-layout-arrange.mp4"><a href="../images/free-layout-arrange.mp4">動かしながら配置する (MP4)</a></video></figure>
+</div>
 </section>
 
 <section id="arrange">

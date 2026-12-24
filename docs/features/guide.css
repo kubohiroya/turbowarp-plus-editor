@@ -59,3 +59,26 @@
 .page-toc ol { list-style:none; padding-inline-start:0; }
 .topic-cards .topic-card { margin-top:0; scroll-margin-top:20px; }
 pre { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:24px 0; } pre code { border:0; padding:0; background:none; overflow-wrap:normal; }
+
+.layout-demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 1.25rem;
+}
+.layout-demos figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-width: 0;
+}
+.layout-demos figcaption { text-align: start; margin: 0 0 .6rem; }
+.layout-demos strong { display: block; }
+.layout-demos video {
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  border-radius: .5rem;
+  border: 1px solid #8886;
+  box-sizing: border-box;
+}
+.layout-demos figure:last-child { grid-column: 1 / -1; max-width: 38rem; justify-self: center; }

@@ -43,6 +43,7 @@
 <li><a href="#delete-preview">6.6 Delete blocks by dropping them on the palette</a></li>
 <li><a href="#minimap">6.7 Move around long code with the minimap and zoom</a></li>
 <li><a href="#context-menu">6.8 Work with context menus</a></li>
+<li class="subsection"><a href="#script-selection">Free layout controls</a></li>
 <li><a href="#arrange">6.9 Rearrange code and copy it to another sprite</a></li>
 <li><a href="#duplicate-code">6.10 Find repeated scripts</a></li>
 </ol>
@@ -146,13 +147,39 @@
 <tr><th scope="row">Costume or sound</th><td>duplicate, export, delete</td></tr>
 </tbody></table></div>
 <p>"Edit this script in a separate view" opens Hats and functions on the left and an editing area for the entire script containing the chosen block on the right. "Open relationships for this script" centers that script in Calls on the left and opens it for editing on the right. These two items are available in Free layout; they are not added in Z/N views or while individually editing a script (<a href="../sprites/index.en.html#functions">List hats and functions and see their calls</a>).</p>
-<p>Right-click any block in a script to see its “Function calls” or “Message sends”, when present. To trace a link in reverse, open “Function callers” on a definition or “Message senders” on a receiver. Choose an entry to jump to the relevant block. You can follow messages across sprites, but you can only add scripts from the current sprite to the selection, individually or in bulk.</p>
-<p>In Free layout, Ctrl-click (⌘-click on Mac) to toggle a script’s blue selection outline. Shift-drag from the background to add scripts touching the rectangle, or Shift-Alt-drag to remove them. Click the background to clear the selection.</p>
-<p>Shift-drag from a block to move its entire script together with all selected scripts. At 75% zoom or below, hold Shift and hover over a script to see just its hat block at full size.</p>
 <p>With the debugger enabled, command blocks also have an action to set a breakpoint. A marked block has a red outline and dot; execution pauses just before it runs. Use the same menu to remove the breakpoint. These marks last only for the current editing session and are not saved in the project. Adding one during compiled execution takes effect from the next start (<a href="../screen/index.en.html#extension-controls">Open the debugger</a>).</p>
 <p>Items added by addons (exporting a block as an image, switching between local and global variables, moving to the front or back, and so on) also have icons. How to export and import scripts and how to copy and paste them is explained in <a href="../reuse/index.en.html#transfer">Transfer scripts and the Stage to another project</a>.</p>
 <p>Switching the code layout view and copying code to another sprite are covered in <a href="#arrange">Rearrange code and copy it to another sprite</a>.</p>
 
+<h3 id="script-selection">Free layout controls</h3>
+<p>Choose “Code” → “Show actual positions”. A blue outline follows the blocks of each selected script. <strong>Hold Shift and start on empty space to select, or on a block to move.</strong></p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Free layout controls"><table><thead><tr><th scope="col">Gesture</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><th scope="row">Ctrl-click (⌘-click on Mac)</th><td>Toggle the whole script. On Mac, Ctrl-click opens the context menu.</td></tr>
+<tr><th scope="row">Shift-drag from empty space</th><td>Add every script the rectangle touches. A partial overlap is enough.</td></tr>
+<tr><th scope="row">Shift-Alt-drag from empty space (Shift-Option on Mac)</th><td>Remove only the scripts the rectangle touches.</td></tr>
+<tr><th scope="row">Shift-drag from a block</th><td>Move its entire script, even when starting in the middle. Previously selected scripts move with it and keep their spacing.</td></tr>
+<tr><th scope="row">Hold Shift and hover</th><td>At 75% zoom or below, see just the hat block at 100% size.</td></tr>
+<tr><th scope="row">Click the background or press Esc</th><td>Clear the selection. Immediately after a jump, Esc takes you back first.</td></tr>
+<tr><th scope="row">Right-click a call or broadcast</th><td>Choose “Jump to function definition” or “Jump to message receiver”. If several destinations are listed, choose one.</td></tr>
+<tr><th scope="row">Right-click a definition or receiver hat</th><td>Follow the link back with “Jump to function caller” or “Jump to message sender”.</td></tr>
+<tr><th scope="row">Right-click a script and open a list</th><td>Use “Function calls” or “Message sends” to add a related script. In reverse, use “Function callers” or “Message senders”. The last command in each list adds all matches.</td></tr>
+</tbody></table></div>
+<p>A jump moves the view. Press Esc during the flight or immediately after landing, before clicking or scrolling, to return to your starting point. The view can switch instantly if arrows are hidden, reduced motion is on or rendering is slow.</p>
+<p>You can jump to senders and receivers on other sprites. Only scripts on the current target can join your selection. Selections are not saved in the project.</p>
+<p>Choose “Code” → <a href="#interactive-layout">“Arrange scripts interactively…”</a> to arrange the selected scripts while adjusting positions by dragging.</p>
+<h4>Watch the gestures</h4>
+<div class="layout-demos">
+<figure><figcaption id="demo-select"><strong>1. Select and deselect</strong> Select the top left script, add the lower one with Shift, remove it with Shift-Alt, then click the background.</figcaption>
+<video controls playsinline preload="none" width="784" height="524" poster="../images/en/free-layout-select.jpg" aria-labelledby="demo-select" src="../images/en/free-layout-select.mp4"><a href="../images/en/free-layout-select.mp4">Select and deselect (MP4)</a></video></figure>
+<figure><figcaption id="demo-move"><strong>2. Move a group</strong> Select the lower left script. Shift-drag the blue block above it to move both scripts together.</figcaption>
+<video controls playsinline preload="none" width="784" height="524" poster="../images/en/free-layout-move.jpg" aria-labelledby="demo-move" src="../images/en/free-layout-move.mp4"><a href="../images/en/free-layout-move.mp4">Move a group (MP4)</a></video></figure>
+<figure><figcaption id="demo-jump"><strong>3. Follow an arrow and return</strong> Right-click the red call, jump to its definition and press Esc to go back.</figcaption>
+<video controls playsinline preload="none" width="818" height="650" poster="../images/en/free-layout-jump.jpg" aria-labelledby="demo-jump" src="../images/en/free-layout-jump.mp4"><a href="../images/en/free-layout-jump.mp4">Follow an arrow and return (MP4)</a></video></figure>
+<figure><figcaption id="demo-related"><strong>4. Collect related scripts</strong> Use the two lists to add the function definition and the message receiver. Look for three blue outlines.</figcaption>
+<video controls playsinline preload="none" width="824" height="664" poster="../images/en/free-layout-related.jpg" aria-labelledby="demo-related" src="../images/en/free-layout-related.mp4"><a href="../images/en/free-layout-related.mp4">Collect related scripts (MP4)</a></video></figure>
+<figure><figcaption id="demo-arrange"><strong>5. Arrange scripts interactively</strong> Choose “Code” → “Arrange scripts interactively…”. Add neighbors, start layout, drag a script to pin it, pause and choose “Rearrange”.</figcaption>
+<video controls playsinline preload="none" width="836" height="900" poster="../images/en/free-layout-arrange.jpg" aria-labelledby="demo-arrange" src="../images/en/free-layout-arrange.mp4"><a href="../images/en/free-layout-arrange.mp4">Arrange scripts interactively (MP4)</a></video></figure>
+</div>
 </section>
 
 <section id="arrange">
