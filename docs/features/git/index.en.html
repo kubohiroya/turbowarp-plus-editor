@@ -80,12 +80,12 @@
 <ol>
 <li>Choose "File" → "Open from Another Location" → "Open Remote Git Repository…" and enter the repository URL (<code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code>).</li>
 <li>Choose where to save it: "A folder on this device" or "In this browser". In Safari and Firefox, "A folder on this device" is unavailable for the same reason as "Open Folder…".</li>
-<li>The editor connects to GitHub with read access. In the browser version an authorization window opens; in Desktop a link and a code are shown. Follow them to authenticate on GitHub.</li>
+<li>On the public web build, you can open a public repository without signing in. If it cannot be opened, check the URL. For a private repository, choose “Connect to GitHub and open” and grant read access. In Desktop, follow the instructions if a link and code appear.</li>
 <li>The editor downloads the default branch with its history and checks that the repository root is a project folder. If it is not, "Cannot Open Folder" appears and nothing is saved. An empty repository cannot be opened either.</li>
 <li>If you chose "A folder on this device", click "Choose a Folder…" after the download finishes and choose an empty folder. This step is needed because the browser does not let the first click after a long wait open the folder picker.</li>
 <li>The project opens and the Git panel is bound to the repository.</li>
 </ol>
-<p>The connection used to open the repository is read-only. To push, connect again from "Connect to GitHub…" with "Allow sending to GitHub (push)" checked (see <a href="#github-sync">Sync with GitHub</a>).</p>
+<p>To push, connect from "Connect to GitHub…" with "Allow sending to GitHub (push)" checked (see <a href="#github-sync">Sync with GitHub</a>).</p>
 <h3>Save to the project folder</h3>
 <ol><li>Edit blocks, variables and lists, sprites and costumes, sprite positions and sizes, and so on. Positions and variable values that changed while running the project are saved too.</li><li>Choose "File" → "Save Project" to update <code>project.source.json</code> in the folder. Before saving, the editor checks that the folder has not been changed outside the editor.</li></ol>
 <p>Adding, deleting, and renaming sprites, and adding and deleting costumes and sounds, are saved as well. In that case the editor also updates <code>assets/</code> and <code>sb3-source.json</code> in the folder and deletes image and sound files that are no longer used. References to system fonts and web fonts are saved in the project data; font files are saved in <code>assets/</code>.</p>
@@ -200,12 +200,12 @@
 <div class="table-scroll" role="region" aria-label="GitHub connection needed for each task" tabindex="0">
 <table><caption>GitHub connection needed for each task</caption><thead><tr><th scope="col">Task</th><th scope="col">Without sign-in to the repository</th><th scope="col">With a GitHub connection</th></tr></thead><tbody>
 <tr><th scope="row">Local diffs and commits</th><td>Works without a connection</td><td>Works without a connection</td></tr>
-<tr><th scope="row">Fetch, pull, push</th><td>Use GitHub Desktop or Git</td><td>Connect to the selected repository. Allow push when connecting</td></tr>
+<tr><th scope="row">Fetch, pull, push</th><td>Fetch public repositories on the public web build. Use GitHub Desktop or Git to pull or push</td><td>Connect to the selected repository. Allow push when connecting</td></tr>
 <tr><th scope="row">Compare and run PRs</th><td>Shows diffs of public PRs. Open private PRs on GitHub. To test, use the SB3 built by the GitHub Actions "Check project" workflow (<a href="../github/index.en.html#check-project">12.8</a>)</td><td>Shows diffs of public and private PRs in the connected repository, and runs the compared version locally</td></tr>
 <tr><th scope="row">Create and merge PRs</th><td>Use GitHub</td><td>Use a connection with "Allow sending to GitHub (push)" checked (if the connection target supports creating and merging PRs)</td></tr>
 <tr><th scope="row">Send reviews</th><td>Send from the PR page on GitHub</td><td>Use a connection that allows sending reviews and has the matching GitHub API enabled</td></tr>
 </tbody></table></div>
-<p>The public web build offers a GitHub connection. Before signing in, you can compare publicly visible PRs and work with local files and commits. Sign in for the repository to fetch or pull, and authorize push, PR creation or review submission as needed. Available actions depend on the connection and your repository permissions. <a href="../github/index.en.html#push-without-connection">Steps without a connection</a></p>
+<p>The public web build offers a GitHub connection. Before signing in, you can compare publicly visible PRs and work with local files and commits. You can also fetch public repositories without signing in. Sign in to fetch private repositories or to pull changes. Authorize push, PR creation or review submission as needed. Available actions depend on the connection and your repository permissions. <a href="../github/index.en.html#push-without-connection">Steps without a connection</a></p>
 
 <figure class="guide-detail"><a href="../images/en/git-setup-current.png"><img src="../images/en/git-setup-current.png" width="800" height="505" alt="Git history drawer showing Set up Git, a Connection Mode button and two commands for opening folders." loading="lazy"></a><figcaption>Open "Git history" in the left drawer to choose a connection method.</figcaption></figure>
 <div class="table-scroll" role="region" aria-label="Which update command to use" tabindex="0">

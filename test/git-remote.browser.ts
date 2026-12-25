@@ -366,3 +366,74 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     assert.deepEqual(await readFile(path.join(client, '.git/index')), index);
     assert.deepEqual(await readFile(config), configBefore);
 });
+
+test('the web build opens and fetches a public project without GitHub sign-in', {timeout: 90000}, async t => {
+    const build = process.env.E2E_PROJECT_FOLDER_BUILD;
+    const fixtureFile = process.env.E2E_GIT_HTTP_FIXTURE;
+    assert.ok(build && path.isAbsolute(build) && fixtureFile && path.isAbsolute(fixtureFile));
+    await verifyWebEditor(build);
+    const {startFixture, git, commit, remote} = await import(pathToFileURL(fixtureFile).href);
+    const {seed, bare, origin: relay, origins} = await startFixture(t);
+    await writeNativeGitProject(seed);
+    git(seed, 'add', '.');
+    commit(seed, 'Web project');
+    git(seed, 'push', bare, 'main');
+    const origin = 'http://localhost:41015';
+    origins.add(origin);
+    const browser = await chromium.launch({headless: true, args: ['--enable-unsafe-swiftshader']});
+    t.after(() => browser.close());
+    const context = await browser.newContext({viewport: {width: 1440, height: 960}});
+    const requests: string[] = [];
+    const unexpected: string[] = [];
+    await context.route('**/*', async route => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.origin === origin && url.pathname.startsWith(prefix)) {
+            const file = path.resolve(build, decodeURIComponent(url.pathname.slice(prefix.length)));
+            if (!file.startsWith(build + path.sep)) return route.abort();
+            const body = await readFile(file).catch(() => null);
+            return body ? route.fulfill({body, contentType: mime.get(path.extname(file))}) : route.fulfill({status: 404});
+        }
+        if (!url.pathname.startsWith('/v1/git-public/fixture/work.git/') || !url.href.endsWith('git-upload-pack')) {
+            if (url.pathname.startsWith('/v1/') || url.hostname === 'github.com') unexpected.push(url.pathname);
+            return route.abort();
+        }
+        assert.equal(request.headers().authorization, undefined);
+        assert.equal(request.headers().cookie, undefined);
+        requests.push(request.method());
+        // Only the loopback fixture requires this stand-in credential.
+        const response = await fetch(relay + url.pathname.replace('/git-public/', '/git/') + url.search, {
+            method: request.method(), body: request.postDataBuffer(),
+            headers: {origin, authorization: 'Bearer fixture-read', 'content-type': request.headers()['content-type'] || ''}
+        });
+        return route.fulfill({status: response.status, contentType: response.headers.get('content-type')!,
+            body: Buffer.from(await response.arrayBuffer())});
+    });
+    const start = await context.newPage();
+    await start.goto(origin + prefix + 'editor.html?lang=ja&twPlusStandardLayout=1');
+    await start.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()));
+    const button = (name: string) => start.getByRole('button', {name, exact: true});
+    await start.getByText('ファイル', {exact: true}).click();
+    await button('別の場所から開く').click();
+    const opened = context.waitForEvent('page');
+    await button('Git のリモートリポジトリを開く…').click();
+    const page = await opened;
+    page.setDefaultTimeout(12000);
+    const dialog = page.getByRole('dialog', {name: 'Git のリモートリポジトリを開く'});
+    await dialog.getByRole('textbox').fill(remote);
+    await dialog.getByRole('radio', {name: 'ブラウザー内'}).check();
+    await dialog.getByRole('button', {name: '開く', exact: true}).click();
+    await page.getByRole('tab', {name: 'ローカル Git', exact: true}).click({timeout: 20000});
+    const panel = page.locator('.twgit-panel-tab');
+    await panel.getByRole('button', {name: 'GitHubへ送る', exact: true}).click();
+    await expect(panel.getByRole('button', {name: 'GitHubへ送る（push）'})).toBeDisabled();
+    assert.deepEqual(requests, ['GET', 'POST']);
+    await writeFile(path.join(seed, 'project.txt'), 'next version\n');
+    commit(seed, 'Public update');
+    git(seed, 'push', bare, 'main');
+    await panel.getByRole('button', {name: '最新情報を取得（fetch）'}).click();
+    await expect(panel).toContainText(/取り込み可能\s*1\s*件/);
+    assert.deepEqual(requests, ['GET', 'POST', 'GET', 'POST']);
+    assert.deepEqual(unexpected, []);
+    assert.equal(context.pages().length, 2);
+});
