@@ -33,4 +33,12 @@ test('a tour finds the Panels menu and the variable checkboxes by their current 
         assert.ok(layout.includes(`'${label}'`), label);
         assert.ok(targets.includes(`'${label}'`), label);
     }
+    // The document tab, which the kamishibai tour opens, rewrites and saves.
+    const editor = fs.readFileSync(`${packages}/turbowarp-plus-editor-document-editor/src/client.ts`, 'utf8') +
+        fs.readFileSync(`${packages}/turbowarp-plus-editor-document-editor/src/hat-entry.ts`, 'utf8');
+    const tour = fs.readFileSync(`${packages}/turbowarp-plus-editor-guide/src/tour.ts`, 'utf8') + targets;
+    for (const name of ['data-twpe-yaml-hat-icon', 'twpe-yaml-source-preview', 'twpe-yaml-save']) {
+        assert.ok(editor.includes(name), name);
+        assert.ok(tour.includes(name), name);
+    }
 });
