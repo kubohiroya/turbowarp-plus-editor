@@ -1,7 +1,9 @@
-# Where things are, and where the stage can go (star-tour.en.sb3)
-pura @sprites Choose a sprite on the left…
+# The sprite drawer, and where the stage can go (star-tour.en.sb3)
+pura @sprites Choose a sprite from the drawer…
 open Player
-pura @Player/player-hat …and write its code in the middle
+pura @pin Unpin the drawer, and it closes
+click pin
+moko @Player/player-hat The whole screen is for code!
 moko Then where is the stage?
 mark stage
 pura @editor.panelMenu Anywhere you like. First, a drawer
