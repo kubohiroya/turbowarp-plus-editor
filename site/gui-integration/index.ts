@@ -53,6 +53,9 @@ import {ProjectSearch} from '@kubohiroya/turbowarp-plus-editor-workbench/project
 import {attachEditMenuWorkspace, renderEditMenu as renderEditCommands,
     renderEditMenuRestore as renderRestoreLabel} from '@kubohiroya/turbowarp-plus-editor-workbench/edit-menu';
 import {renderCodeMenu as renderCodeCommands} from '@kubohiroya/turbowarp-plus-editor-workbench/code-menu';
+import {renderPanelMenu} from '@kubohiroya/turbowarp-plus-editor-workbench/panel-menu';
+import {createWebPanelHost} from '../editor-layout/desktop-panel-host.ts';
+import {decorateSurface} from '../editor-backpack/surface-styles.ts';
 import {renderMenuIcon} from '../context-menu-icons/index.ts';
 import {flushPendingSurfaceEdits} from '@kubohiroya/turbowarp-plus-editor-windows/surfaces';
 import {bindProjectOpenTabActions, openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
@@ -65,9 +68,11 @@ export * from './lib/tw-plus-integration-points.ts';
 export {flushPendingSurfaceEdits};
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
-// The Code menu runs its commands in the code area beside the menu bar.
-export const renderCodeMenu = props => renderCodeCommands({...props, inspectData: inspectorCommand(),
-    getCode: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon});
+// The Code menu runs its commands in the code area beside the menu bar. The Panels menu follows it.
+export const renderCodeMenu = props => React.createElement(React.Fragment, null,
+    renderCodeCommands({...props, inspectData: inspectorCommand(),
+        getCode: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon}),
+    renderPanelMenu({...props, inspectData: inspectorCommand()}));
 export const renderEditMenuRestore = label => renderRestoreLabel(label, renderMenuIcon);
 export {loadedProjectTitle, restoreProjectTitle} from '../project-tools/index.ts';
 export {ProjectInfoMenu} from '../project-tools/info-menu.tsx';
@@ -151,7 +156,8 @@ export const setDebuggerInterface = (vm: object, debuggerInterface: DebuggerInte
         registerPlaytestDebugger(vm, debuggerInterface.observe);
         return false;
     }
-    attachDebuggerPanel(debuggerInterface, {document, vm});
+    attachDebuggerPanel(debuggerInterface, {document, vm, popup: createWebPanelHost('debugger', 640, 480),
+        decorate: decorateSurface});
     return true;
 };
 

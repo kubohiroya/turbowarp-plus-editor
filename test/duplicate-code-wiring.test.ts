@@ -33,7 +33,7 @@ test('the menu bar shows the Workbench Code menu and hands it the VM, so Find Du
     // The slot spreads those props into the Workbench Code menu, which looks up the opener by `vm.runtime`.
     const site = fs.readFileSync('site/gui-integration/index.ts', 'utf8');
     assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-workbench\/code-menu'/);
-    assert.match(site, /export const renderCodeMenu = props => renderCodeCommands\(\{\.\.\.props,/);
+    assert.match(site, /renderCodeCommands\(\{\.\.\.props,[\s\S]*renderPanelMenu\(\{\.\.\.props,/);
     // The pinned Workbench offers the item and the per-project opener the editor tabs connect.
     const {duplicateCodeOpener} = await import(`${workbench}/duplicate-code`);
     assert.equal(typeof duplicateCodeOpener, 'function');

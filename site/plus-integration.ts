@@ -31,6 +31,7 @@ import '@kubohiroya/turbowarp-extension-data-editor/plus.css';
 
 // The block editor's strings, capabilities and theme are the data editor's; this only hands it the stylesheet the GUI bundles.
 const plusBlockEditor = createPlusBlockEditor({styles: blockEditorStyles});
+declare const __TW_PLUS_ADDON_SETTINGS__: EventTarget & {setAddonEnabled(id: string, enabled: boolean): void};
 import {installProjectToolsHost, projectScreenState, projectToolsOwnKeyEvent} from './project-tools/index.ts';
 import {plusSecurityReview} from './extension-host/review.ts';
 import {stoppedProjectLoadState} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-failure';
@@ -69,7 +70,10 @@ import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/tur
 
 import {prepareLayoutChange, requestTutorialLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
 import {layoutFlags, layoutPreference} from './editor-layout/config.ts';
-import {listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
+import {createWebPanelHost, listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
+import {decorateSurface} from './editor-backpack/surface-styles.ts';
+import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
+import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
 
 const {standardLayout, workspaceMinimap} = layoutFlags;
 const {paletteDeletePreview, paletteCategoryReorder, horizontalBlockPalette, localGit, gitRestoreVersion} =
@@ -150,6 +154,16 @@ export const plusWorkspaceHub = (vm, options) => {
     });
 };
 
+/** The variable panel saves its choice with the project's screen state, so it needs an editor that has one. */
+export const plusVariablePanel = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    const screenState = projectScreenState(vm);
+    return document?.defaultView && screenState ? connectVariablePanel(vm, document, {
+        popup: createWebPanelHost('variables', 360, 480), decorate: decorateSurface, screenState,
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+    }) : undefined;
+};
+
 /**
  * Build the integration from what it depends on, so a test can hand in its own. The exported
  * `plusIntegration` is this applied to the real package.
@@ -167,6 +181,7 @@ export const createPlusIntegration = ({
     trustedExtensions = plusTrustedExtensions,
     installExtensionHost = installProjectToolsHost,
     workspaceHub = plusWorkspaceHub,
+    variablePanel = plusVariablePanel,
     libraryTab = createPlusLibraryTab({
         view: createPlusLibrary((vm, extensionIds) => suggestPaletteReplacements(vm, extensionIds))
     }),
@@ -204,8 +219,18 @@ export const createPlusIntegration = ({
         actorState.register(vm, {getLocale: options?.getLocale ?? (() => options?.locale)});
         const host = installExtensionHost(vm, options);
         const hub = workspaceHub(vm, options);
-        return hub ? {...host, dispose () {
-            hub.dispose();
+        const variables = variablePanel(vm, options);
+        // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
+        if (variables) {
+            offerDebugger(vm, () => {
+                __TW_PLUS_ADDON_SETTINGS__.setAddonEnabled('debugger', true);
+                __TW_PLUS_ADDON_SETTINGS__.dispatchEvent(new CustomEvent('addon-changed',
+                    {detail: {addonId: 'debugger', dynamicEnable: true}}));
+            });
+        }
+        return hub || variables ? {...host, dispose () {
+            variables?.dispose();
+            hub?.dispose();
             return host.dispose();
         }} : host;
     },

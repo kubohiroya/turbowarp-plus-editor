@@ -108,6 +108,7 @@ if (!hookSource.includes('getHostIntegration') || !hookSource.includes('__TW_GUI
 }
 const injections: Record<string, string | string[]> = {
     __TW_GUI_HOST__: bridge,
+    __TW_PLUS_ADDON_SETTINGS__: [path.join(gui, 'src', 'addons', 'settings-store-singleton.js'), 'default'],
     __TW_PLUS_FILE_UPLOADER__: path.join(gui, 'src', 'lib', 'file-uploader.js'),
     __TW_GUI_ADDON_MESSAGES__: path.join(gui, 'src', 'addons', 'addons-l10n', 'en.json'),
     __TW_PLUS_PROJECT_FOLDER_SET_FILE_HANDLE__: [path.join(gui, 'src', 'reducers', 'tw.js'), 'setFileHandle'],
