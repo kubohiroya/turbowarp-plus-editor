@@ -87,7 +87,7 @@
     "@kubohiroya/turbowarp-named-data": "0.10.0",
     "@kubohiroya/turbowarp-plus-editor-actor-state": "0.1.4",
     "@kubohiroya/turbowarp-plus-editor-auth": "0.5.4",
-    "@kubohiroya/turbowarp-plus-editor-code-views": "0.43.7",
+    "@kubohiroya/turbowarp-plus-editor-code-views": "0.43.8",
     "@kubohiroya/turbowarp-plus-editor-fonts": "0.1.4",
     "@kubohiroya/turbowarp-plus-editor-git": "0.38.6",
     "@kubohiroya/turbowarp-plus-editor-host": "0.1.2",
