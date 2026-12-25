@@ -99,6 +99,10 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
             return route.fulfill({response: await route.fetch({url: fixture.origin + url.pathname + url.search,
                 headers: {...headers, origin}, maxRedirects: 0})});
         }
+        if (url.origin === 'https://github.com' && url.pathname === '/login/oauth/authorize') {
+            assert.equal(url.searchParams.get('state'), cloudState);
+            return route.fulfill({contentType: 'text/html', body: 'Fixture authorization'});
+        }
         if (url.origin !== bff) return route.abort();
         const headers = {'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET,POST,DELETE',
             'Access-Control-Allow-Headers': 'Authorization,Content-Type'};
@@ -113,7 +117,7 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
             assert.equal((await request.allHeaders()).authorization, 'Bearer ' + cloudTicket);
             if (method === 'DELETE') return route.fulfill({status: 204, headers});
             return send({connection: {mode: 'cloudflare', proxyOrigin: proxy}, bearer: cloudBearer,
-                account: {login: 'fixture'}, expiresAt: Date.now() + 60_000});
+                account: {id: 1, login: 'fixture'}, expiresAt: Date.now() + 60_000});
         }
         const prefix = '/v1/github-publication';
         if (url.pathname.startsWith(prefix + '/approval/')) {
@@ -175,7 +179,7 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
             EditorPreload?: object;
             showDirectoryPicker(options: {id: string}): Promise<FileSystemDirectoryHandle>;
         };
-        const session = () => ({connection: {mode: 'desktop', proxyOrigin}, account: {login: 'fixture'},
+        const session = () => ({connection: {mode: 'desktop', proxyOrigin}, account: {id: 1, login: 'fixture'},
             bearer, expiresAt: Date.now() + 60_000});
         let connected = false;
         let job: PublicationJob | null = null;
@@ -250,23 +254,33 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
     const save = page.getByRole('dialog', {name: 'Save Project', exact: true});
     await save.getByRole('radio', {name: 'Project folder on this device', exact: true}).check();
     // The repository already has files, so saving there asks first.
-    page.once('dialog', dialog => void dialog.accept());
     await save.getByRole('button', {name: 'Choose Where to Save…'}).click();
+    const overwrite = page.getByRole('dialog').filter({hasText: 'Folder Is Not Empty'});
+    await overwrite.getByRole('button', {name: 'Overwrite', exact: true}).click();
     await expect(save).toBeHidden();
 
     // The folder has a .git directory, so saving there connects its repository without another step. Its settings
     // are in the Git panel on the left.
-    await page.getByRole('toolbar', {name: 'Drawer views'}).getByRole('button', {name: 'Git history', exact: true}).click();
+    const history = page.getByRole('toolbar', {name: 'Drawer views'}).getByRole('button', {name: 'Git history', exact: true});
+    if (await history.getAttribute('aria-pressed') !== 'true') await history.click();
     await page.getByRole('button', {name: 'Connect to GitHub…', exact: true}).click();
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
-    await settings.getByLabel('Allow sending to GitHub (push)').check();
+    await expect(settings).toBeVisible();
     if (cloud) {
+        const opening = page.waitForEvent('popup');
         await settings.getByRole('button', {name: 'Connect to GitHub', exact: true}).click();
-        await expect(settings.getByRole('link', {name: 'Open GitHub authorization'})).toBeVisible();
-        await settings.getByRole('button', {name: 'Check connection'}).click();
+        const popup = await opening;
+        await expect(popup.getByText('Fixture authorization')).toBeVisible();
+        await popup.close();
     } else await settings.getByRole('button', {name: 'Restore saved Desktop connection'}).click();
-    await expect(settings.locator('[data-git-connection-state]')).toHaveText('🟢 Connected');
-    await settings.getByRole('button', {name: 'Close', exact: true}).click();
+    await expect(settings).toBeHidden();
+    // The repository config alone does not supply the connected account’s commit identity.
+    await page.getByRole('button', {name: /^Accounts and pair programming .*@fixture/}).click();
+    await page.getByRole('menuitem', {name: 'Manage accounts', exact: true}).click();
+    const accounts = page.getByRole('dialog', {name: 'Accounts and pair programming'});
+    await accounts.getByLabel('Commit name').fill('Fixture');
+    await accounts.getByLabel('Confirmed commit email').fill('author@example.invalid');
+    await accounts.getByRole('button', {name: 'Close', exact: true}).click();
     await command('Save and Commit…');
     const local = page.getByRole('dialog', {name: 'Save and Commit', exact: true});
     await local.getByRole('button', {name: 'Save and review changes'}).click();
@@ -274,6 +288,7 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
     await local.getByRole('button', {name: 'Commit', exact: true}).click();
     const publish = local.getByRole('button', {name: 'Create or view PR'});
     await expect(publish).toBeVisible();
+    assert.equal(git(client, 'log', '-1', '--format=%ae'), 'author@example.invalid');
     const approvedOid = git(client, 'rev-parse', 'HEAD');
     await writeFile(path.join(client, 'project.txt'), 'A later edit outside the publication\n');
     const laterOid = commit(client, 'Later local commit');

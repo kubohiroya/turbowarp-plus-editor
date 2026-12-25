@@ -116,10 +116,9 @@ async function supplyDirectory(page: Page, directory: string) {
 }
 
 async function openGitPanel(page: Page, directory: string) {
-    await page.getByRole('button', {name: /^Branch: /u}).click({timeout: 8000});
-    await page.getByRole('menuitem', {name: 'Open Local Git', exact: true}).click();
-    const panel = page.locator('.twgit-panel:not(.twgit-connection-dialog)');
-    await expect(panel.locator('header strong')).toHaveText(path.basename(directory));
+    await page.getByRole('tab', {name: 'Local Git', exact: true}).click();
+    const panel = page.locator('.twgit-panel-tab');
+    await expect(panel.locator('.twgit-repository-heading')).toContainText(path.basename(directory));
     return panel;
 }
 
@@ -135,6 +134,7 @@ async function openRepository(page: Page, directory: string, editorOrigin = orig
 async function openBrowserRepository(context: BrowserContext, directory: string) {
     const source = await context.newPage();
     await source.goto(origin + prefix + 'editor.html?lang=en&twPlusStandardLayout=1');
+    await source.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()));
     const opening = context.waitForEvent('page', {timeout: 8000});
     await source.getByText('File', {exact: true}).click();
     await source.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
@@ -232,7 +232,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     await expect(picker.getByRole('spinbutton')).toHaveCount(0);
     await expect(picker.getByRole('button', {name: 'Open pull request', exact: true})).toHaveCount(0);
     await expect(selected).toHaveAttribute('data-status', 'mergeable');
-    await expect(selected).toContainText('Ready to merge');
+    await expect(selected).toContainText('No merge conflicts');
     await expect(picker.getByRole('button', {name: /#43.*Draft/})).toHaveAttribute('data-status', 'draft');
     await expect(picker.getByRole('button', {name: /#44.*Merged/})).toHaveAttribute('data-status', 'merged');
     await expect(picker.getByRole('button', {name: /#45.*Merge conflicts/})).toHaveAttribute('data-status', 'conflicting');
@@ -248,6 +248,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     const title = panel.getByRole('heading', {name: '#42 Start together'});
     await expect(title.getByRole('link')).toHaveAttribute('href', 'https://github.com/owner/game/pull/42');
     await expect(panel.getByRole('combobox', {name: 'Comparison branch'})).toHaveCount(0);
+    await panel.getByRole('tab', {name: 'Overview', exact: true}).click();
     await expect(panel.getByRole('tabpanel', {name: 'Overview'})).toContainText('Move after the start signal.');
     await panel.getByRole('tab', {name: 'Overview', exact: true}).press('ArrowRight');
     await expect(panel.getByRole('tabpanel', {name: 'Commits'})).toContainText('Move after the start signal');
@@ -420,7 +421,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
             expected: null as Record<string, unknown> | null};
         Reflect.set(window, 'publicationTest', state);
         const session = () => ({connection: {mode: 'desktop', proxyOrigin},
-            account: {login: 'fixture'}, bearer, expiresAt: Date.now() + 60_000});
+            account: {id: 1, login: 'fixture'}, bearer, expiresAt: Date.now() + 60_000});
         Object.defineProperty(window, 'EditorPreload', {value: {externalYaml: {
             async open() {return null;},
             async save() {throw new Error('Unexpected YAML save');},
@@ -457,7 +458,6 @@ test('the Editor compares a connected PR and runs its project on a local branch'
         }}});
     }, {proxyOrigin: fixture.origin, bearer, head, base, pushSessionId});
     await prepareDirectoryPicker(page);
-    page.on('dialog', dialog => dialog.accept());
     const panel = await openRepository(page, client, editorOrigin);
     const button = (name: string) => panel.getByRole('button', {name, exact: true});
 
@@ -474,15 +474,11 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await connectToGitHub.press('Enter');
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
     await expect(settings).toBeVisible();
-    await settings.getByRole('checkbox', {name: 'Allow sending to GitHub (push)'}).check();
     await settings.getByRole('button', {name: 'Connect to GitHub'}).click();
     await expect(settings.getByText('TEST-CODE')).toBeVisible();
-    await settings.getByRole('button', {name: 'Check connection'}).click();
-    await expect(settings.locator('[data-git-connection-state]')).toHaveText('🟢 Connected');
-    await settings.getByRole('button', {name: 'Close', exact: true}).click();
     await expect(settings).toHaveCount(0);
-    await expect(button('Update remote refs (fetch)')).toBeEnabled();
-    await expect(panel.locator('.twgit-sync-branch')).toContainText('Current local branch: main');
+    await expect(button('Get latest information (fetch)')).toBeEnabled();
+    await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
     const row = picker.getByRole('button', {name: /^#42 Pull request/});
     await expect(row).toContainText('Status unavailable');
     await expect(row).toContainText('CI pending');
@@ -503,6 +499,10 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(panel.getByRole('tabpanel', {name: 'Commits'})).toContainText('PR project');
     await panel.getByRole('tab', {name: 'Overview', exact: true}).click();
     await panel.getByRole('button', {name: 'Squash and merge', exact: true}).click();
+    const confirmation = page.getByRole('dialog', {name: 'Squash and merge', exact: true});
+    await expect(confirmation).toContainText('PR #42 into main');
+    await expect(confirmation).toContainText(head.slice(0, 12));
+    await confirmation.getByRole('button', {name: 'Squash and merge', exact: true}).click();
     await expect(panel.locator('.twgit-merge-actions').getByText('Merged', {exact: true})).toBeVisible();
     assert.equal(await page.evaluate(() => Reflect.get(window, 'publicationTest').expected.headOid), head);
     await panel.getByRole('tab', {name: 'Files changed', exact: true}).click();
@@ -523,6 +523,10 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     const release = page.getByRole('dialog', {name: 'Release'});
     await release.getByRole('textbox', {name: 'Tag name'}).fill('v1.2.3');
     await release.getByRole('button', {name: 'Send tag to GitHub'}).click();
+    const tagConfirmation = page.getByRole('dialog').filter({hasText: 'Send tag to GitHub'})
+        .filter({has: page.getByRole('button', {name: 'Send', exact: true})});
+    await expect(tagConfirmation).toContainText(base);
+    await tagConfirmation.getByRole('button', {name: 'Send', exact: true}).click();
     await expect(release.getByText('The tag is available on GitHub.')).toBeVisible();
     assert.equal(git(bare, 'rev-parse', 'refs/tags/v1.2.3'), base);
     git(seed, 'push', bare, base + ':refs/heads/gh-pages');
@@ -534,6 +538,10 @@ test('the Editor compares a connected PR and runs its project on a local branch'
         name: 'project.html', mimeType: 'text/html', buffer: Buffer.from(exportedHtml)
     });
     await release.getByRole('button', {name: 'Send HTML to GitHub'}).click();
+    const pagesConfirmation = page.getByRole('dialog').filter({hasText: 'Send HTML to GitHub'})
+        .filter({has: page.getByRole('button', {name: 'Send', exact: true})});
+    await expect(pagesConfirmation).toContainText('gh-pages');
+    await pagesConfirmation.getByRole('button', {name: 'Send', exact: true}).click();
     await expect(release.getByText('HTML sent. Check Pages settings on GitHub for the deployment status.')).toBeVisible();
     assert.equal(git(bare, 'show', 'gh-pages:docs/index.html'), exportedHtml);
     assert.equal(git(bare, 'rev-parse', 'gh-pages^'), base);
@@ -557,21 +565,22 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     assert.equal(git(client, 'branch', '--show-current'), 'pr/42');
     assert.equal(git(client, 'rev-parse', 'HEAD'), head);
     assert.equal(await readFile(path.join(client, source), 'utf8'), playableProject('25'));
-    // Run the reopened project in the Editor VM while the Git dialog is in front.
+    // Run the reopened project in the Editor VM with the Local Git tab selected.
     const greenFlag = () => page.evaluate(() => Reflect.get(window, 'vm').greenFlag());
     await greenFlag();
     await expect.poll(spriteX).toBe(25);
 
     await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
-    await button('Switch: main').click();
-    await expect(button('Switch: pr/42')).toBeVisible();
+    await page.getByRole('button', {name: 'Branch: pr/42', exact: true}).click();
+    await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitemradio', {name: 'main', exact: true}).click();
+    await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
     assert.equal(git(client, 'branch', '--show-current'), 'main');
     assert.equal(git(client, 'rev-parse', 'HEAD'), base);
     assert.equal(git(client, 'rev-parse', 'refs/pull/origin/42/head'), head);
     assert.equal(git(client, 'status', '--porcelain'), '');
     assert.deepEqual(await readFile(path.join(client, '.git/config')), config);
 
-    await button('Reload Project').click();
+    await page.locator('#app [data-git-snackbar]').getByRole('button', {name: 'Reload Project'}).click();
     await expect.poll(spriteX).toBe(0);
     await greenFlag();
     await expect.poll(spriteX).toBe(10);
@@ -580,21 +589,35 @@ test('the Editor compares a connected PR and runs its project on a local branch'
         git(client, 'add', file);
         git(client, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', message);
     };
-    await commitFile('one.txt', 'First selected commit');
-    await commitFile('skip.txt', 'Skipped commit');
-    await commitFile('two.txt', 'Second selected commit');
+    // PRs now use the entire published working branch. Keep the unrelated change on a sibling branch.
+    git(client, 'switch', '-qc', 'unrelated');
+    await commitFile('skip.txt', 'Unrelated commit');
+    git(client, 'switch', '-qc', 'working', 'main');
+    await commitFile('one.txt', 'First working commit');
+    await commitFile('two.txt', 'Second working commit');
     const localHead = git(client, 'rev-parse', 'HEAD');
     await button('Refresh local status').click();
-    const create = panel.getByRole('region', {name: 'Commits to include'});
-    await create.getByRole('checkbox', {name: 'Include First selected commit in the PR'}).check();
-    await create.getByRole('checkbox', {name: 'Include Second selected commit in the PR'}).check();
-    await create.getByLabel('PR title').fill('Selected local changes');
-    await create.getByLabel('PR description').fill('Include the two selected changes.');
-    await create.getByRole('button', {name: 'Prepare PR'}).click();
+    const create = panel.getByRole('region', {name: 'Commits in this PR', exact: true});
+    await expect(create).toContainText('Working branch: working');
+    await create.getByLabel('Base branch').selectOption('main');
+    await create.getByLabel('PR title').fill('Working branch changes');
+    await create.getByLabel('PR description').fill('Include both working branch changes.');
+    const prepare = create.getByRole('button', {name: 'Review PR details'});
+    await expect(create).toContainText('Send this working branch to GitHub before creating the PR.');
+    await expect(prepare).toBeDisabled();
+    git(client, 'push', bare, 'working');
+    await create.getByRole('button', {name: 'Refresh branches'}).click();
+    const first = create.getByRole('button', {name: /First working commit/});
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await expect(create.getByRole('button', {name: /Second working commit/})).toBeVisible();
+    await expect(create).not.toContainText('Unrelated commit');
+    await prepare.click();
     await create.getByRole('button', {name: 'Create PR', exact: true}).click();
     await expect(create.getByRole('link', {name: 'Open PR #76 on GitHub'})).toBeVisible();
     const intent = await page.evaluate(() => Reflect.get(window, 'publicationTest').intent);
-    assert.equal(intent.body, 'Include the two selected changes.');
+    assert.equal(intent.body, 'Include both working branch changes.');
+    assert.equal(intent.commitOid, localHead);
     assert.equal(git(bare, 'rev-parse', 'refs/heads/' + intent.head), intent.commitOid);
     assert.equal(git(bare, 'diff', '--name-only', base, intent.commitOid), 'one.txt\ntwo.txt');
     assert.equal(git(client, 'rev-parse', 'HEAD'), localHead);
