@@ -51,7 +51,7 @@
 
 | 場所 | 内容 | 種別 |
 | --- | --- | --- |
-| [features/](features/index.html) | 公開する機能ガイド（日英・図版込み）。GitHub Pages で配信 | 正本 |
+| [features/](features/index.html) | 機能ガイドの旧版。以前のリンクのために残し、各ページから正本の [turbowarp-plus-guides-editor](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/) を案内する | 旧版 |
 | [developer-guide/](developer-guide/index.html) | 公開する開発者ガイド（日英） | 正本 |
 | [gui-integration/](gui-integration/README.md) | GUI 追加ファイルの全面移設とビルド契約。移設先・件数・検証は各移設時点の記録 | 記録を含む |
 | [tutorial-mode/](tutorial-mode/README.ja.md) | 段階解放と紙芝居教材の設計。`*.proposal.json` は提案、`*.schema.json` は契約 | 検討中（アルファ） |
