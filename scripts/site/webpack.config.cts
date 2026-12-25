@@ -95,6 +95,7 @@ config.plugins.push(new (hostRequire('webpack').DefinePlugin)({
     __TW_PLUS_EDITOR_VERSION__: JSON.stringify(rootRequire('./package.json').version),
     __TW_PLUS_LOCAL_CATALOG__: JSON.stringify(localCatalog),
     __TW_PLUS_GIT_CLOUDFLARE__: JSON.stringify(cloudflareGit),
+    __TW_PLUS_PUBLIC_GIT_PROXY_ORIGIN__: JSON.stringify(cloudflareGit?.proxyOrigin ?? null),
     __TW_PLUS_REPOSITORY_LICENSES__: JSON.stringify(repositoryLicenses),
     __TW_PLUS_SB3_TOOLCHAIN_VERSION__: JSON.stringify(toolchainPackage?.version ?? null),
     __TW_PLUS_CAPTURE_EDITOR_HOST__: process.env.TW_PLUS_TEST_EDITOR_HOST === '1' ?

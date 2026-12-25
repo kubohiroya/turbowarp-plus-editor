@@ -80,12 +80,12 @@
 <ol>
 <li>「ファイル」→「別の場所から開く」→「Git のリモートリポジトリを開く…」を選び、リポジトリのURL（<code>https://github.com/&lt;owner&gt;/&lt;repo&gt;</code>）を入力します。</li>
 <li>保存先に「手元のフォルダ」か「ブラウザー内」を選びます。SafariやFirefoxでは、「フォルダを開く…」と同じ理由で「手元のフォルダ」を選べません。</li>
-<li>エディターがGitHubに読み取りの許可で接続します。ブラウザー版では認可のウィンドウが開き、Desktopではリンクとコードが表示されます。表示に従ってGitHubで認証します。</li>
+<li>公開Web版で公開リポジトリを開くときは、サインイン不要です。開けないときはURLを確認してください。非公開リポジトリなら「GitHub に接続して開く」を選び、読み取りを許可します。Desktopの認証でリンクとコードが表示されたら、画面の案内に従います。</li>
 <li>エディターが既定のブランチを履歴ごと取得し、リポジトリのルートが作品フォルダかを確かめます。作品フォルダでなければ「フォルダを開けません」と表示され、何も保存しません。空のリポジトリも開けません。</li>
 <li>「手元のフォルダ」を選んだ場合は、取得が終わってから「フォルダを選ぶ…」を押し、空のフォルダを選びます。ブラウザーは、長い待ち時間のあとの最初のクリックではフォルダの選択画面を開かせないため、この手順があります。</li>
 <li>作品が開き、Gitのパネルがそのリポジトリに結び付きます。</li>
 </ol>
-<p>開くときの接続は読み取りだけです。pushするときは、「GitHub に接続…」で「GitHub に送ることを許可する（push）」にチェックして接続し直します（<a href="#github-sync">GitHubと同期する</a>）。</p>
+<p>pushするときは、「GitHub に接続…」で「GitHub に送ることを許可する（push）」にチェックして接続します（<a href="#github-sync">GitHubと同期する</a>）。</p>
 <h3>作品フォルダに保存する</h3>
 <ol><li>ブロック、変数・リスト、スプライトやコスチューム、スプライトの位置や大きさなどを編集します。作品を実行して変わった位置や変数の値も保存の対象です。</li><li>「ファイル」→「プロジェクトを保存」を選ぶと、フォルダ内の<code>project.source.json</code>が更新されます。保存前に、フォルダが外部で変更されていないかを確かめます。</li></ol>
 <p>スプライトの追加・削除・名前の変更と、コスチューム・音の追加・削除も保存します。このとき、フォルダ内の<code>assets/</code>と<code>sb3-source.json</code>も更新し、使われなくなった画像・音声のファイルを消します。システムフォントとWebフォントの参照は作品データに、ファイルのフォントは<code>assets/</code>に保存します。</p>
@@ -200,12 +200,12 @@
 <div class="table-scroll" role="region" aria-label="操作に必要なGitHub接続" tabindex="0">
 <table><caption>操作に必要なGitHub接続</caption><thead><tr><th scope="col">操作</th><th scope="col">対象リポジトリへの接続なし</th><th scope="col">GitHub接続あり</th></tr></thead><tbody>
 <tr><th scope="row">ローカルの差分・コミット</th><td>接続なしで操作</td><td>接続なしで操作</td></tr>
-<tr><th scope="row">fetch・pull・push</th><td>GitHub DesktopまたはGitを使う</td><td>選んだリポジトリに接続。pushは接続時に許可する</td></tr>
+<tr><th scope="row">fetch・pull・push</th><td>公開Web版で公開リポジトリをfetchできる。pull・pushにはGitHub DesktopまたはGitを使う</td><td>選んだリポジトリに接続。pushは接続時に許可する</td></tr>
 <tr><th scope="row">PRの比較・実行</th><td>公開PRの差分を表示。非公開PRはGitHubで開く。動作確認にはGitHub Actionsの「Check project」が作るSB3を使える（<a href="../github/#check-project">12.8</a>）</td><td>接続したリポジトリの公開・非公開PRの差分を表示し、比較した版を手元で実行できる</td></tr>
 <tr><th scope="row">PRの作成・マージ</th><td>GitHubで操作</td><td>「GitHub に送ることを許可する（push）」を付けた接続を使う（接続先がPRの作成・マージに対応している場合）</td></tr>
 <tr><th scope="row">レビューの送信</th><td>GitHubのPR画面から送信</td><td>レビュー送信を許可し、対応するGitHub APIを有効にした接続を使う</td></tr>
 </tbody></table></div>
-<p>公開Web版にはGitHub接続の入口があります。サインイン前でもローカルの差分やコミットを扱え、公開PRの比較もできます。取得や取り込みには対象リポジトリへの接続が必要です。push、PRの作成、レビュー送信には対応する接続とリポジトリの権限が必要です。<a href="../github/#push-without-connection">接続できない場合の手順</a></p>
+<p>公開Web版にはGitHub接続の入口があります。サインイン前でもローカルの差分やコミットを扱え、公開PRの比較もできます。公開リポジトリの「最新情報を取得（fetch）」もサインインせずに使えます。非公開リポジトリの取得や「変更を取り込む（pull）」には接続が必要です。push、PRの作成、レビュー送信には対応する接続とリポジトリの権限が必要です。<a href="../github/#push-without-connection">接続できない場合の手順</a></p>
 
 <figure class="guide-detail"><a href="../images/git-setup-current.png"><img src="../images/git-setup-current.png" width="800" height="505" alt="Git履歴ドロワーのGitの設定に、接続方式と2種類のフォルダを開くボタンがある。" loading="lazy"></a><figcaption>左の「Git 履歴」で接続方式を選べます。</figcaption></figure>
 <div class="table-scroll" role="region" aria-label="更新操作の使い分け" tabindex="0">
