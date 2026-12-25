@@ -1,0 +1,18 @@
+# Change one line of the script and perform the story again (star-story.en.sb3)
+open Stage
+show stage tab
+pura @flag Press the green flag to start the story
+click flag
+wait 6
+moko @stage The star came down and said hello!
+pura @Stage/embedded-yaml-root A script runs this story
+document Stage/embedded-yaml-root
+moko @text It says who does what, in words!
+mark edit
+pura @text Let me change what the star says
+edit Good evening => Shall we play?
+pura @flag Now perform it once more
+click flag
+wait 6
+moko @stage The star says something new!
+wait 1
