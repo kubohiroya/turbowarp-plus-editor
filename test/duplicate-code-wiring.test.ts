@@ -15,8 +15,8 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.80.8 and the project model 0.4.1 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.80.8');
+test('Workbench 0.81.0 and the project model 0.4.1 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.81.0');
     assert.equal(pinned[projectModel], '0.4.1');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
@@ -33,7 +33,7 @@ test('the menu bar shows the Workbench Code menu and hands it the VM, so Find Du
     // The slot spreads those props into the Workbench Code menu, which looks up the opener by `vm.runtime`.
     const site = fs.readFileSync('site/gui-integration/index.ts', 'utf8');
     assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-workbench\/code-menu'/);
-    assert.match(site, /export const renderCodeMenu = props => renderCodeCommands\(\{\.\.\.props,/);
+    assert.match(site, /renderCodeCommands\(\{\.\.\.props,[\s\S]*renderPanelMenu\(\{\.\.\.props,/);
     // The pinned Workbench offers the item and the per-project opener the editor tabs connect.
     const {duplicateCodeOpener} = await import(`${workbench}/duplicate-code`);
     assert.equal(typeof duplicateCodeOpener, 'function');
