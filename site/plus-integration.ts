@@ -13,6 +13,7 @@ import {
 import {stageRuntime} from './extension-host/builtins.ts';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-plus-editor-guide/host';
+import {attachRecorder} from '@kubohiroya/turbowarp-plus-editor-recorder';
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
@@ -160,6 +161,7 @@ export const createPlusIntegration = ({
     registerBlockShapes = registerDocumentSourceRootHatShape,
     stageControls = getStageControls,
     attachGuide = attachEditorGuide,
+    attachScreenRecorder = attachRecorder,
     registerGuide = installGuideExtension,
     actorState = {register: registerActorStateExtension, attach: attachActorStateExtension},
     trustedExtensions = plusTrustedExtensions,
@@ -296,6 +298,8 @@ export const createPlusIntegration = ({
         // app-shell builds a floating one and a control registered through it would hover over the
         // stage instead of sitting in the bar.
         attached.push(installControlsDock(hostDocument, stageControls(vm)));
+        // Before the guide, so that a recording link can hold its tour until the reader starts recording.
+        attached.push(attachScreenRecorder({vm, document: hostDocument, locale, controls: stageControls(vm).api}));
         attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly,
             requestTutorialLayout: isCurrent => requestTutorialLayout(layoutPreference, hostDocument, locale,
                 enabled => prepareLayoutChange(vm, enabled, locale, hostDocument), isCurrent)}));

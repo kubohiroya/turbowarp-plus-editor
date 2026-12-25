@@ -79,6 +79,22 @@ test('Guide receives the existing workspace context and is disposed with the att
     assert.equal(disposed, 1);
 });
 
+test('the recorder is attached before the guide, with the menu bar controls of the same VM', () => {
+    const calls: string[] = [];
+    const bar = service();
+    const attach = (name: string) => () => {calls.push(name); return {dispose() {calls.push(name + ' disposed');}};};
+    const integration = createPlusIntegration({
+        mountEditor: () => ({dispose() {}}),
+        stageControls: () => bar,
+        attachScreenRecorder: options => {assert.equal(options.controls, bar.api); return {open() {}, ...attach('recorder')()};},
+        attachGuide: () => ({guide: null, ready: Promise.resolve(false), ...attach('guide')()})
+    });
+    const attachment = integration.attachToWorkspace(context());
+    assert.deepEqual(calls, ['recorder', 'guide']);
+    attachment.dispose();
+    assert.ok(calls.includes('recorder disposed'));
+});
+
 test('Guide and actor state are registered before the extension host can start loading a project', () => {
     const calls: string[] = [];
     const vm = {};
