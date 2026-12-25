@@ -385,6 +385,7 @@ test('the web build opens and fetches a public project without GitHub sign-in', 
     const context = await browser.newContext({viewport: {width: 1440, height: 960}});
     const requests: string[] = [];
     const unexpected: string[] = [];
+    const signIns: unknown[] = [];
     await context.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -393,6 +394,10 @@ test('the web build opens and fetches a public project without GitHub sign-in', 
             if (!file.startsWith(build + path.sep)) return route.abort();
             const body = await readFile(file).catch(() => null);
             return body ? route.fulfill({body, contentType: mime.get(path.extname(file))}) : route.fulfill({status: 404});
+        }
+        if (url.pathname === '/v1/git-auth/start' && request.method() === 'POST') {
+            signIns.push(request.postDataJSON());
+            return route.fulfill({status: 403, headers: {'Access-Control-Allow-Origin': origin}});
         }
         if (!url.pathname.startsWith('/v1/git-public/fixture/work.git/') || !url.href.endsWith('git-upload-pack')) {
             if (url.pathname.startsWith('/v1/') || url.hostname === 'github.com') unexpected.push(url.pathname);
@@ -437,4 +442,11 @@ test('the web build opens and fetches a public project without GitHub sign-in', 
     assert.deepEqual(requests, ['GET', 'POST', 'GET', 'POST']);
     assert.deepEqual(unexpected, []);
     assert.equal(context.pages().length, 2);
+    assert.deepEqual(signIns, []);
+
+    // Stop at the authorization boundary. Sending a project must not request review submission.
+    await panel.getByLabel('送信先と実行').getByRole('button', {name: 'GitHub に接続…'}).click();
+    const settings = page.getByRole('dialog', {name: 'リポジトリの GitHub 接続'});
+    await settings.getByRole('button', {name: 'GitHub に接続', exact: true}).click();
+    await expect.poll(() => signIns).toEqual([{remote, write: true}]);
 });
