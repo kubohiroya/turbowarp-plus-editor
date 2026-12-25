@@ -123,7 +123,7 @@
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.9.1",
     "@kubohiroya/turbowarp-plus-editor-document-editor": "0.4.8",
-    "@kubohiroya/turbowarp-plus-editor-guide": "0.13.1",
+    "@kubohiroya/turbowarp-plus-editor-guide": "0.13.2",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.4",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
     "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.5",
