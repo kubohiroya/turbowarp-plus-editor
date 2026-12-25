@@ -118,6 +118,7 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
     const layout = (
         <StandardLayout
             {...props}
+            vm={vm}
             enabled={newLayoutEnabled}
             splitter={layoutFlags.splitter}
             windowLayout={layoutFlags.windowLayout}
