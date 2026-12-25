@@ -26,4 +26,11 @@ test('a tour finds the Panels menu and the variable checkboxes by their current 
     for (const labels of Object.values(tourLabels.columns)) {
         for (const label of labels.slice(0, 2)) assert.ok(pane.includes(`'${label}'`), label);
     }
+    // The pin of the sprite drawer, which the layout tour presses.
+    const layout = fs.readFileSync(`${packages}/turbowarp-plus-editor-workbench/dist/standard-layout.js`, 'utf8');
+    const targets = fs.readFileSync(`${packages}/turbowarp-plus-editor-guide/src/targets.ts`, 'utf8');
+    for (const label of ['スプライト一覧を固定表示', 'Pin sprite list']) {
+        assert.ok(layout.includes(`'${label}'`), label);
+        assert.ok(targets.includes(`'${label}'`), label);
+    }
 });
