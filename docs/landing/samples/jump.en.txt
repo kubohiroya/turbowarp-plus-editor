@@ -1,0 +1,11 @@
+# Jump to what receives a message and to the definition of a function (star-jump.en.sb3)
+moko @Star/star-send What does this message do?
+pura @Star/star-send Right-click it to jump to the receiver
+mark message
+jump Star/star-send
+pura @Star/get-hat This script receives it!
+moko @Star/get-call What is inside this function?
+mark function
+jump Star/get-call
+pura @Star/move-hat You can jump to its definition too
+wait 1

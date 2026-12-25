@@ -1,0 +1,12 @@
+# See how functions and messages connect (star-tour.en.sb3)
+moko @Star/star-send What runs after this?
+pura @calls Let us see it as a graph
+mark calls
+click calls
+pura @Star/get-hat Dashed is a message, solid is a function call
+moko @Star/shine-hat So it calls “sparkle” too
+mark open
+pura @Star/shine-hat Click it, and its code opens beside the graph
+click Star/shine-hat
+moko @Star/shine-loop I can read both together!
+wait 1

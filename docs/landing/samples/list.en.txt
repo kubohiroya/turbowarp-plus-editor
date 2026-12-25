@@ -1,0 +1,14 @@
+# Move a list that hides the stage to the variable panel (star-list.en.sb3)
+open Player
+moko @Player/route-add I keep every place it went in a list
+show stage tab
+moko @stage Oh, the list hides the game…
+mark variables
+pura @variables The list of variables decides where each one appears
+click variables
+check stage Route
+moko @stage Now I see the whole stage!
+pura The list can go to a panel of its own
+check panel Route
+pura @watch Its values stay in view while the project runs
+wait 1

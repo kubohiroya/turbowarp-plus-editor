@@ -1,0 +1,14 @@
+# Where things are, and where the stage can go (star-tour.en.sb3)
+pura @sprites Choose a sprite on the left…
+open Player
+pura @Player/player-hat …and write its code in the middle
+moko Then where is the stage?
+mark stage
+pura @editor.panelMenu Anywhere you like. First, a drawer
+show stage drawer
+moko @stage It came out over the code!
+pura @editor.panelMenu Now let us put it beside the code
+show stage tab
+moko @stage I can watch it while I write
+pura @editor.panelMenu It also opens in a window, for a second display
+wait 1
