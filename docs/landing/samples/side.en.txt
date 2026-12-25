@@ -1,0 +1,13 @@
+# Two sprites side by side, and a copy by dragging (star-tour.en.sb3)
+open Cloud
+moko @Cloud/cloud-hat I want the cloud to float like the star
+pura @panel.layout Split the panel to see both
+mark split
+split right
+open Star
+pura The star is on the left, the cloud on the right
+mark copy
+pura @Star/spin-hat Drag this script to the other side…
+copy Star/spin-hat Cloud
+moko @copied Copied! The star keeps its own
+wait 1

@@ -1,0 +1,10 @@
+# Go to distant scripts with the minimap (star-tour.en.sb3)
+moko @Star/star-send So many scripts, I get lost…
+pura @minimap The minimap at the lower right shows them all
+mark move
+map Star/move-hat
+moko @Star/move-hat Here is the function far below!
+pura @minimap The frame is what you see now. Move it again
+map Star/shine-hat
+pura @Star/shine-hat Distant code is close at hand
+wait 1
