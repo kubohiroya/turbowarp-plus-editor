@@ -3,11 +3,9 @@ moko @Star/star-send What does this message do?
 pura @Star/star-send Right-click it to jump to the receiver
 mark message
 jump Star/star-send
-pura @Stage/stage-hat The Stage receives it!
-moko @Stage/stage-flash So this makes the sky flash
+pura @Star/get-hat This script receives it!
+moko @Star/get-call What is inside this function?
 mark function
-open Star
-moko @Star/star-call What is inside this function?
-jump Star/star-call
+jump Star/get-call
 pura @Star/move-hat You can jump to its definition too
 wait 1
