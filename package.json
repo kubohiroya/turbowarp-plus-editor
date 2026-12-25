@@ -89,7 +89,7 @@
     "@kubohiroya/turbowarp-plus-editor-auth": "0.5.4",
     "@kubohiroya/turbowarp-plus-editor-code-views": "0.43.9",
     "@kubohiroya/turbowarp-plus-editor-fonts": "0.1.4",
-    "@kubohiroya/turbowarp-plus-editor-git": "0.38.7",
+    "@kubohiroya/turbowarp-plus-editor-git": "0.38.8",
     "@kubohiroya/turbowarp-plus-editor-host": "0.1.2",
     "@kubohiroya/turbowarp-plus-editor-pair-programming": "0.1.6",
     "@kubohiroya/turbowarp-plus-editor-project-folder": "0.25.1",
@@ -123,11 +123,11 @@
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.9.1",
     "@kubohiroya/turbowarp-plus-editor-document-editor": "0.4.8",
-    "@kubohiroya/turbowarp-plus-editor-guide": "0.17.3",
+    "@kubohiroya/turbowarp-plus-editor-guide": "0.18.0",
     "@kubohiroya/turbowarp-plus-editor-recorder": "0.1.1",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.4",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
-    "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.5",
+    "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.6",
     "@turbowarp/jszip": "^3.12.0"
   },
   "bin": {
