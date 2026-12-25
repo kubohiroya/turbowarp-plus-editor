@@ -1,0 +1,10 @@
+# Find the block that adds a second point for one star (star-before.en.sb3)
+moko One star, but two points!
+pura @search Let's search the whole project for "Score"
+mark search
+type search Score
+moko @result Huh? The stage uses it too!
+click result
+mark found
+pura @Stage/stage-score Found it! This block adds one more point
+wait 1

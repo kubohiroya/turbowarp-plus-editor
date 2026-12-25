@@ -30,6 +30,13 @@ const comparisonSample = (language: 'ja' | 'en') => {
     return `editor.html?${new URLSearchParams({lang: language, project_url: file('after'), compare_url: file('before')})}`;
 };
 
+// The same project with a tour: Pura and Moko find the block that adds the second point.
+const tourSample = (language: 'ja' | 'en') => {
+    const suffix = language === 'en' ? '.en' : '';
+    return `editor.html?${new URLSearchParams({lang: language, project_url: `${siteURL}samples/star-before${suffix}.sb3`,
+        tour_url: `samples/find-bug${suffix}.txt`})}`;
+};
+
 async function writeLandingPage(output: string, revision: string, siteRevision: string) {
     const landing = path.join(root, 'docs/landing');
     const [template, japanese, english] = await Promise.all([
@@ -51,7 +58,8 @@ async function writeLandingPage(output: string, revision: string, siteRevision: 
 
     const versions = {guiRevision: revision, guiRevisionShort: revision.slice(0, 7),
         siteRevision, siteRevisionShort: siteRevision.slice(0, 7),
-        comparisonSample: comparisonSample('ja'), comparisonSampleEnglish: comparisonSample('en')};
+        comparisonSample: comparisonSample('ja'), comparisonSampleEnglish: comparisonSample('en'),
+        tourSample: tourSample('ja'), tourSampleEnglish: tourSample('en')};
     const values = {...ja, ...versions};
     // Escape '<' in inline JSON so translations cannot terminate the script element.
     const translations = JSON.stringify({ja, en}).replaceAll('<', '\\u003c');
