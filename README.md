@@ -10,9 +10,9 @@ English | [日本語](README.ja.md)
 
 Open multiple panels to edit different sprites or work on the same sprite in several views at once.
 
-[Open the editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en) · [Feature guide](https://kubohiroya.github.io/turbowarp-plus-editor/features/index.en.html) · [Developer guide](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/index.en.html)
+[Open the editor](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en) · [Feature guide](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/index.en.html) · [Developer guide](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/index.en.html)
 
-[![The workspace right after startup](docs/features/images/en/plus-workspace-current.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/index.en.html)
+[![The workspace right after startup](docs/features/images/en/plus-workspace-current.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/index.en.html)
 
 *The workspace right after startup.*
 
@@ -39,89 +39,89 @@ Hover to reveal controls, and drag and drop to rearrange tabs or copy blocks bet
 
 | Keep editing tools within reach | Open the stage or panels in separate windows |
 | --- | --- |
-| <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/index.en.html#layout"><img src="docs/features/images/en/free-layout-current.png" width="640" alt="Free layout with solid function-call arrows, distinct dashes for broadcast and broadcast and wait, and the minimap"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/stage/index.en.html#dock"><img src="docs/features/images/en/top-stage-window.png" width="300" alt="The stage in its own window"></a> |
+| <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/index.en.html#layout"><img src="docs/features/images/en/free-layout-current.png" width="640" alt="Free layout with solid function-call arrows, distinct dashes for broadcast and broadcast and wait, and the minimap"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/stage/index.en.html#dock"><img src="docs/features/images/en/top-stage-window.png" width="300" alt="The stage in its own window"></a> |
 
-The sprite list is on the left, block categories are across the top of the code area, and buttons down the side of each panel open code, costumes, sounds, variables, and messages. The palette remembers each category’s size and scroll position. Panels can be pinned, resized, and moved between the workspace and separate windows. [Screen layout](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/index.en.html) · [Workspace layout](https://kubohiroya.github.io/turbowarp-plus-editor/features/workspace/index.en.html)
+The sprite list is on the left, block categories are across the top of the code area, and buttons down the side of each panel open code, costumes, sounds, variables, and messages. The palette remembers each category’s size and scroll position. Panels can be pinned, resized, and moved between the workspace and separate windows. [Screen layout](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/index.en.html) · [Workspace layout](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/workspace/index.en.html)
 
-Palette search spans all visible categories. Choose block groups for each sprite or backdrop, pin groups open and reorder them. Visibility settings and order are saved with the project. [Find and organize blocks](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html)
+Palette search spans all visible categories. Choose block groups for each sprite or backdrop, pin groups open and reorder them. Visibility settings and order are saved with the project. [Find and organize blocks](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html)
 
 ### Read scripts in Z or N order
 
-Right-click the code background and use **Change code layout view** to choose Z or N order. The scripts form a spaced vertical column, and the minimap follows that view. Click a script to edit it while keeping its original free-layout position. Use ▼ / ▶ on the left to fold or unfold one script, or right-click the background for **Fold all** / **Unfold all**. Arrows curve widely to the right, with space on the left for incoming arrows. [Code layout views](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html#arrange)
+Right-click the code background and use **Change code layout view** to choose Z or N order. The scripts form a spaced vertical column, and the minimap follows that view. Click a script to edit it while keeping its original free-layout position. Use ▼ / ▶ on the left to fold or unfold one script, or right-click the background for **Fold all** / **Unfold all**. Arrows curve widely to the right, with space on the left for incoming arrows. [Code layout views](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html#arrange)
 
 While a panel switches or an opened project first draws its code, the pointer shows a wait cursor.
 
 | Z layout | N layout |
 | --- | --- |
-| <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html#arrange"><img src="docs/features/images/en/zn-layout.png" width="420" alt="Z layout view"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html#arrange"><img src="docs/features/images/en/n-layout.png" width="420" alt="N layout view"></a> |
+| <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html#arrange"><img src="docs/features/images/en/zn-layout.png" width="420" alt="Z layout view"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html#arrange"><img src="docs/features/images/en/n-layout.png" width="420" alt="N layout view"></a> |
 
 *Z and N layout views, with fold buttons, a matching minimap, and different dashes for each broadcast type.*
 
 ### Inspect clones, variables, lists, and messages
 
-Choose an individual clone to inspect and edit its properties and sprite variables while the project runs. The variables pane lists variables and lists together and shows how many blocks read or change each one. Follow a count to find those blocks, or open a list to edit and reorder its items. [Properties and variables](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#variable-pane)
+Choose an individual clone to inspect and edit its properties and sprite variables while the project runs. The variables pane lists variables and lists together and shows how many blocks read or change each one. Follow a count to find those blocks, or open a list to edit and reorder its items. [Properties and variables](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
 
-[![Clone 1 selected, showing its position and sprite variables](docs/features/ball-demo/images/en-clone.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#variable-pane)
+[![Clone 1 selected, showing its position and sprite variables](docs/features/ball-demo/images/en-clone.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
 
 *Inspect and edit each clone’s own properties and variable values.*
 
-[![Trace broadcasts in a diagram](docs/features/images/en/readme-messages.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#messages)
+[![Trace broadcasts in a diagram](docs/features/images/en/readme-messages.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#messages)
 
 *Trace broadcasts in a diagram.*
 
-See which sprites or the stage send and receive each broadcast. The diagram uses sprite thumbnails for the participants and labels the connecting arrows with message names. Select a participant to open its code. [Messages](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#messages)
+See which sprites or the stage send and receive each broadcast. The diagram uses sprite thumbnails for the participants and labels the connecting arrows with message names. Select a participant to open its code. [Messages](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#messages)
 
-The variables pane also shows thread and runtime variables from the temporary-variables extension and the functions that read or write them. [Variable usage](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#variable-pane)
+The variables pane also shows thread and runtime variables from the temporary-variables extension and the functions that read or write them. [Variable usage](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
 
 ### Trace function calls in a graph
 
 **Calls** shows which function calls which, using boxes for functions and arrows for calls. The graph also includes connected global named functions defined in other sprites or the stage, and links from scripts that send messages to the scripts that receive them.
 
-[![A call graph with a solid arrow to prepare scene and separate dashed arrows for broadcasting ready and broadcasting it and waiting](docs/features/images/en/call-graph-current-detail.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#call-graph)
+[![A call graph with a solid arrow to prepare scene and separate dashed arrows for broadcasting ready and broadcasting it and waiting](docs/features/images/en/call-graph-current-detail.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#call-graph)
 
 *Trace function calls and messages. Ordinary and waiting broadcasts between the same scripts have separate dashed arrows.*
 
 Message arrows use fine dashes for **broadcast** and longer dashes for **broadcast and wait**. This rule also applies in Free layout, Hats and functions, Z/N views, and minimaps; hourglass icons are no longer shown.
 
-Hover over a box to highlight its connected arrows. Select a function belonging to the current sprite or stage to open it in the code panel on the right. **Hats and functions** also lets you select and edit individual scripts and custom block definitions. [Functions and calls](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html#call-graph)
+Hover over a box to highlight its connected arrows. Select a function belonging to the current sprite or stage to open it in the code panel on the right. **Hats and functions** also lets you select and edit individual scripts and custom block definitions. [Functions and calls](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#call-graph)
 
-Right-click a block in Free layout and choose **Edit this script in a separate view** or **Open relationships for this script** to edit the script containing that block and inspect its relationships. [Script actions](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html#context-menu)
+Right-click a block in Free layout and choose **Edit this script in a separate view** or **Open relationships for this script** to edit the script containing that block and inspect its relationships. [Script actions](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html#context-menu)
 
 ### Connect block editing with your other tools
 
 Unpack a project into a project folder to work with its data, assets, and extensions as files. Edit with VS Code or an AI app, then return to Plus Editor to run the project and review the changes.
 
-[![Save a project folder in Plus Editor, edit its files with VS Code or Claude Code and Codex, then return to Plus Editor to load changes, test the project, review Git diffs, and commit](docs/features/images/en/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html#agent)
+[![Save a project folder in Plus Editor, edit its files with VS Code or Claude Code and Codex, then return to Plus Editor to load changes, test the project, review Git diffs, and commit](docs/features/images/en/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/github/index.en.html#agent)
 
 *Example workflow diagram. A shared project folder carries changes between the tools.*
 
 #### Save in a project folder
 
-In the left drawer's Project folder view, choose “Choose a Folder and Save…” or “Name and Save in This Browser…” to unpack the open SB3. Subsequent saves write to that same folder. Open the folder again with File → Open Folder…. [Save in a project folder](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#project-folder)
+In the left drawer's Project folder view, choose “Choose a Folder and Save…” or “Name and Save in This Browser…” to unpack the open SB3. Subsequent saves write to that same folder. Open the folder again with File → Open Folder…. [Save in a project folder](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#project-folder)
 
-[![The actual Plus Editor showing the project folder and project.source.json](docs/features/images/en/project-folder-detail.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#folder-files)
+[![The actual Plus Editor showing the project folder and project.source.json](docs/features/images/en/project-folder-detail.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#folder-files)
 
 *Edit files directly. Use the “Normal view / Diff view” capsule toggle and the bottom-right minimap to inspect the content. Saving is enabled when the file has unsaved changes.*
 
 #### Edit text with VS Code
 
-Open Plus Editor through the local companion and choose “Edit in VSCode” in a file tab to open a working copy. Save in VSCode, choose “Finish and import edits”, then “Save file” to update the original file. The tab's content and controls are disabled during external editing. OPFS also works in the local companion URL's storage. [File tabs and external editing](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#folder-files)
+Open Plus Editor through the local companion and choose “Edit in VSCode” in a file tab to open a working copy. Save in VSCode, choose “Finish and import edits”, then “Save file” to update the original file. The tab's content and controls are disabled during external editing. OPFS also works in the local companion URL's storage. [File tabs and external editing](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#folder-files)
 
 #### Work with generative AI apps
 
-Give Claude Code, Codex, or another AI app that reads and writes local files access to your project folder. Ask it to change a script, for example to change the cat’s movement speed, then test the result and review the block diff in Plus Editor. [Work with generative AI apps](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html#agent)
+Give Claude Code, Codex, or another AI app that reads and writes local files access to your project folder. Ask it to change a script, for example to change the cat’s movement speed, then test the result and review the block diff in Plus Editor. [Work with generative AI apps](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/github/index.en.html#agent)
 
-Save in Plus Editor and stop the project before editing externally. Script changes apply automatically when there are no unsaved edits. Changes to assets or variables require a full project reload; when you have unsaved edits, compare the versions and choose what to keep. [How external changes are loaded](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#external-changes)
+Save in Plus Editor and stop the project before editing externally. Script changes apply automatically when there are no unsaved edits. Changes to assets or variables require a full project reload; when you have unsaved edits, compare the versions and choose what to keep. [How external changes are loaded](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#external-changes)
 
 #### Compare and record changes with Git
 
-Opening the folder of a Git repository connects Git. Review changed files and block diffs in Local Git, then commit. Choose a past commit in Git History to trace its changes. Use branches and pull requests to review work with others. [Compare and record changes with Git](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#block-diff)
+Opening the folder of a Git repository connects Git. Review changed files and block diffs in Local Git, then commit. Choose a past commit in Git History to trace its changes. Use branches and pull requests to review work with others. [Compare and record changes with Git](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#block-diff)
 
-[![In the diff view, horizontal and vertical guide bands intersect at the changed part of the script.](docs/features/images/en/readme-block-diff.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html#block-diff)
+[![In the diff view, horizontal and vertical guide bands intersect at the changed part of the script.](docs/features/images/en/readme-block-diff.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#block-diff)
 
 *In the diff view, horizontal and vertical guide bands intersect at the changed part of the script.*
 
-You can also collapse scripts from their hats, edit long text arguments in a dialog, search across the project, and transfer scripts or the stage between projects as `.blocks3` or `.stage3` files. [Block editing](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html) · [Search](https://kubohiroya.github.io/turbowarp-plus-editor/features/search/index.en.html) · [Reuse](https://kubohiroya.github.io/turbowarp-plus-editor/features/reuse/index.en.html)
+You can also collapse scripts from their hats, edit long text arguments in a dialog, search across the project, and transfer scripts or the stage between projects as `.blocks3` or `.stage3` files. [Block editing](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html) · [Search](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/search/index.en.html) · [Reuse](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/reuse/index.en.html)
 
 <a id="what-plus-adds-to-standard-turbowarp"></a>
 
@@ -131,23 +131,23 @@ Want to make your editor even more useful? Want more freedom to develop with you
 
 ### Extension verification and approval
 
-Before running a Plus-format extension, Plus Editor verifies its code against the recorded SHA-256 hash. When approval is required, review the source and execution requirements and choose whether and how to run each extension, including in a sandbox when supported. The family catalog identifies trusted extensions by their source and hash. [Loading and approval](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/index.en.html#review)
+Before running a Plus-format extension, Plus Editor verifies its code against the recorded SHA-256 hash. When approval is required, review the source and execution requirements and choose whether and how to run each extension, including in a sandbox when supported. The family catalog identifies trusted extensions by their source and hash. [Loading and approval](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/open/index.en.html#review)
 
 ### Form editing for custom extension blocks
 
 Extension blocks can have custom UIs. These UIs can be generated automatically from JSON Schema. Plus Editor uses React JSON Schema Form to let you edit block arguments field by field and validate required values and allowed ranges before saving.
 
-[![Form inputs for the scene name and duration of a supported extension block](docs/features/images/en/form-dialog.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html#forms)
+[![Form inputs for the scene name and duration of a supported extension block](docs/features/images/en/form-dialog.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/index.en.html#forms)
 
-*Form editing for a block registered by a compatible extension. [Block forms](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html#forms)*
+*Form editing for a block registered by a compatible extension. [Block forms](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/index.en.html#forms)*
 
 ### Embed structured data and DSLs in a project
 
-With a compatible extension, write settings or a domain-specific language (DSL) such as a story script in YAML or blocks, then embed it in the SB3. For example, the Kamishibai extension reads the script at runtime to switch scenes and display dialogue. Open YAML documents in tabs beside the code, and use the forms supported by the extension that owns the document. [Documents and blocks](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html#documents)
+With a compatible extension, write settings or a domain-specific language (DSL) such as a story script in YAML or blocks, then embed it in the SB3. For example, the Kamishibai extension reads the script at runtime to switch scenes and display dialogue. Open YAML documents in tabs beside the code, and use the forms supported by the extension that owns the document. [Documents and blocks](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/index.en.html#documents)
 
 ### Save and apply a sprite's state
 
-The built-in "Actor state" blocks write the position, direction, size, costume, layer, and the sprite's own variables and lists of one sprite (an actor) to a document, and apply that document to the same sprite or to a compatible one. A document is either `actor-states/<name>.yml` inside the project (a file of the same name in a project folder) or an equivalent hat with item blocks. The layer is kept relative to the other sprites (front, back, above, below) rather than as a number, so it means the same place in a project with a different number of sprites. A document is applied only when the sprite has the costumes and variables it names; if anything does not fit, nothing changes. [Actor state](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html#actor-state)
+The built-in "Actor state" blocks write the position, direction, size, costume, layer, and the sprite's own variables and lists of one sprite (an actor) to a document, and apply that document to the same sprite or to a compatible one. A document is either `actor-states/<name>.yml` inside the project (a file of the same name in a project folder) or an equivalent hat with item blocks. The layer is kept relative to the other sprites (front, back, above, below) rather than as a number, so it means the same place in a project with a different number of sprites. A document is applied only when the sprite has the costumes and variables it names; if anything does not fit, nothing changes. [Actor state](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/index.en.html#actor-state)
 
 ### Choose which function to call by name at runtime
 
@@ -155,13 +155,13 @@ With the Named Functions extension, define a function with blocks and give it a 
 
 ### External assets and caching
 
-In Plus Editor, choose which costume images, backdrops, and sounds to bundle with your project and which to serve over HTTPS. Reuse verified assets from the cache. Add a compatible extension such as Kamishibai to use externally hosted video. [Asset storage](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/index.en.html#payload-formats)
+In Plus Editor, choose which costume images, backdrops, and sounds to bundle with your project and which to serve over HTTPS. Reuse verified assets from the cache. Add a compatible extension such as Kamishibai to use externally hosted video. [Asset storage](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/index.en.html#payload-formats)
 
 Extensions can add controls, previews, and blocks for interactive projects using cameras, AR, QR codes, or Teachable Machine. Write an extension in TypeScript using the family’s typed APIs and npm libraries, choose how its code is stored with the project, and pin and verify it with `sb3-toolchain`. [Developer guide](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/index.en.html) · [TurboWarp Plus family](https://kubohiroya.github.io/turbowarp-plus-packages/)
 
-Save your work as an SB3, or export a single HTML file that includes its Plus extensions. Export checks extension code against the recorded hash and retains its execution requirements. [Saving and export](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/index.en.html)
+Save your work as an SB3, or export a single HTML file that includes its Plus extensions. Export checks extension code against the recorded hash and retains its execution requirements. [Saving and export](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/index.en.html)
 
-The [compatibility list](docs/features/sb3-compatibility.en.md) describes how project files and Plus features work in Scratch, TurboWarp, and Plus Editor. Project properties such as title, author, and contact are saved in the SB3, and project diagnostics show validation, approval, loading, and failure records while the editor is open. [Project properties](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/index.en.html#project-properties) · [Diagnostics](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/index.en.html#project-diagnostics)
+The [compatibility list](docs/features/sb3-compatibility.en.md) describes how project files and Plus features work in Scratch, TurboWarp, and Plus Editor. Project properties such as title, author, and contact are saved in the SB3, and project diagnostics show validation, approval, loading, and failure records while the editor is open. [Project properties](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/index.en.html#project-properties) · [Diagnostics](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/open/index.en.html#project-diagnostics)
 
 ## Opening projects
 
@@ -377,20 +377,23 @@ npm run editor:yaml -- --site-dir /absolute/path/to/editor/build --data-dir /abs
 
 ### Feature guide (published)
 
-The illustrated [feature guide](https://kubohiroya.github.io/turbowarp-plus-editor/features/index.en.html) covers the following twelve topics. To try Plus Editor first, start with the [ball demo](https://kubohiroya.github.io/turbowarp-plus-editor/features/ball-demo/index.en.html).
+The illustrated [feature guide](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/index.en.html) covers the following fifteen topics. To try Plus Editor first, start with the [ball demo](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/ball-demo/index.en.html).
 
-1. [Open projects and prepare extensions](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/index.en.html)
-2. [Screen layout and menus](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/index.en.html)
-3. [Edit sprites and the backdrop](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/index.en.html)
-4. [Open the stage and run your project](https://kubohiroya.github.io/turbowarp-plus-editor/features/stage/index.en.html)
-5. [Split the workspace and open panels separately](https://kubohiroya.github.io/turbowarp-plus-editor/features/workspace/index.en.html)
-6. [Find, place and organize blocks](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/index.en.html)
-7. [Search and replace across the project](https://kubohiroya.github.io/turbowarp-plus-editor/features/search/index.en.html)
-8. [Edit extension data and documents](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/index.en.html)
-9. [Reuse scripts and assets](https://kubohiroya.github.io/turbowarp-plus-editor/features/reuse/index.en.html)
-10. [Save and distribute](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/index.en.html)
-11. [Manage projects with project folders and Git](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/index.en.html)
-12. [Develop projects on GitHub](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/index.en.html)
+1. [Open projects and prepare extensions](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/open/index.en.html)
+2. [Screen layout and menus](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/index.en.html)
+3. [Edit sprites and the backdrop](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html)
+4. [Open the stage and run your project](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/stage/index.en.html)
+5. [Split the workspace and open panels separately](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/workspace/index.en.html)
+6. [Find, place and organize blocks](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/index.en.html)
+7. [Search and replace across the project](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/search/index.en.html)
+8. [Edit extension data and documents](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/index.en.html)
+9. [Reuse scripts and assets](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/reuse/index.en.html)
+10. [Save and distribute](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/index.en.html)
+11. [Manage projects with project folders and Git](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html)
+12. [Develop projects on GitHub](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/github/index.en.html)
+13. [Write tests and check project behavior](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/testing/index.en.html)
+14. [Guide editor actions with a sprite](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/editor-guide/index.en.html)
+15. [Work in pairs and manage accounts](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/pair/index.en.html)
 
 ### Design documents
 

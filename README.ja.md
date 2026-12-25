@@ -10,9 +10,9 @@
 
 異なるスプライトや同じスプライトを、複数のパネルで開いて同時に編集できます。
 
-[エディターを開く](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja) · [機能ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/features/) · [開発者ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/)
+[エディターを開く](https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja) · [機能ガイド](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/) · [開発者ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/)
 
-[![起動直後の作業画面](docs/features/images/plus-workspace-current.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/)
+[![起動直後の作業画面](docs/features/images/plus-workspace-current.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/)
 
 *起動直後の作業画面。*
 
@@ -39,61 +39,61 @@
 
 | 編集ツールにすぐ届く画面構成 | ステージやパネルを別ウィンドウへ |
 | --- | --- |
-| <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/#layout"><img src="docs/features/images/free-layout-current.png" width="640" alt="自由配置。関数呼び出しの実線と、通常の送信・送って待つを区別する破線、右下のミニマップを表示"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/stage/#dock"><img src="docs/features/images/top-stage-window.png" width="300" alt="別のウィンドウに出したステージ"></a> |
+| <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/#layout"><img src="docs/features/images/free-layout-current.png" width="640" alt="自由配置。関数呼び出しの実線と、通常の送信・送って待つを区別する破線、右下のミニマップを表示"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/stage/#dock"><img src="docs/features/images/top-stage-window.png" width="300" alt="別のウィンドウに出したステージ"></a> |
 
-スプライト一覧は左側に、ブロックのカテゴリはコード画面の上辺に、コード・コスチューム・音・変数・メッセージの切り替えはパネル側面のボタンにまとまっています。パレットのサイズとスクロール位置はカテゴリごとに保持されます。パネルの固定やサイズ調整、作業領域と別ウィンドウ間の移動もできます。[画面構成](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/) · [作業領域](https://kubohiroya.github.io/turbowarp-plus-editor/features/workspace/)
+スプライト一覧は左側に、ブロックのカテゴリはコード画面の上辺に、コード・コスチューム・音・変数・メッセージの切り替えはパネル側面のボタンにまとまっています。パレットのサイズとスクロール位置はカテゴリごとに保持されます。パネルの固定やサイズ調整、作業領域と別ウィンドウ間の移動もできます。[画面構成](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/) · [作業領域](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/workspace/)
 
-パレットの検索は表示中の全カテゴリを横断します。使うブロックグループはスプライト・背景ごとに選べ、グループをピンで広げたり並べ替えたりできます。表示設定と順序は作品と一緒に保存されます。[ブロックを探して整理する](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/)
+パレットの検索は表示中の全カテゴリを横断します。使うブロックグループはスプライト・背景ごとに選べ、グループをピンで広げたり並べ替えたりできます。表示設定と順序は作品と一緒に保存されます。[ブロックを探して整理する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/)
 
 パレットのカテゴリを右クリックすると、縦表示と横表示を切り替えられます。初期表示は Scratch 配置では縦、Plus 配置では横です。
 
 ### Z配置・N配置でスクリプトを順に読む
 
-コードの背景を右クリックし、**コードの並びの見え方を変更する**からZ配置・N配置を選ぶと、スクリプトを間隔のある縦一列で読めます。ミニマップも表示中の配置に追従します。スクリプトをクリックすると、自由配置での位置を保ったまま内容を編集できます。左縁の▼／▶で個別に折りたたみを切り替え、背景の右クリックでは**すべて折りたたむ**／**折りたたみをすべて解除**を選べます。矢印は右へ張り出して大きく曲がり、左から入る矢印のための余白も確保します。[コードの並びの見え方](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/#arrange)
+コードの背景を右クリックし、**コードの並びの見え方を変更する**からZ配置・N配置を選ぶと、スクリプトを間隔のある縦一列で読めます。ミニマップも表示中の配置に追従します。スクリプトをクリックすると、自由配置での位置を保ったまま内容を編集できます。左縁の▼／▶で個別に折りたたみを切り替え、背景の右クリックでは**すべて折りたたむ**／**折りたたみをすべて解除**を選べます。矢印は右へ張り出して大きく曲がり、左から入る矢印のための余白も確保します。[コードの並びの見え方](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/#arrange)
 
 パネルの切り替え中と、作品を開いて初めてコードを描画する間は、待機カーソルを表示します。
 
 | Z配置 | N配置 |
 | --- | --- |
-| <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/#arrange"><img src="docs/features/images/zn-layout.png" width="420" alt="Z配置"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/#arrange"><img src="docs/features/images/n-layout.png" width="420" alt="N配置"></a> |
+| <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/#arrange"><img src="docs/features/images/zn-layout.png" width="420" alt="Z配置"></a> | <a href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/#arrange"><img src="docs/features/images/n-layout.png" width="420" alt="N配置"></a> |
 
 *Z配置とN配置。左縁の折りたたみボタン、配置に追従するミニマップ、送信方式ごとに異なる破線。*
 
 ### クローン・変数・リスト・メッセージを確認する
 
-実行中のクローンを選び、その個体のプロパティやスプライト変数を確認・編集できます。変数のパネルには変数とリストが並び、それぞれを読み取る・変更するブロックの数が表示されます。件数から使用箇所を探したり、リストの項目を編集・並べ替えたりできます。[プロパティと変数](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#variable-pane)
+実行中のクローンを選び、その個体のプロパティやスプライト変数を確認・編集できます。変数のパネルには変数とリストが並び、それぞれを読み取る・変更するブロックの数が表示されます。件数から使用箇所を探したり、リストの項目を編集・並べ替えたりできます。[プロパティと変数](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
 
-[![クローン1を選び、その個体の位置とスプライト変数を表示した画面](docs/features/ball-demo/images/ja-clone.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#variable-pane)
+[![クローン1を選び、その個体の位置とスプライト変数を表示した画面](docs/features/ball-demo/images/ja-clone.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
 
 *クローンごとに異なるプロパティと変数の値を確認・編集。*
 
-[![メッセージの送受信を関係図で確認](docs/features/images/readme-messages.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#messages)
+[![メッセージの送受信を関係図で確認](docs/features/images/readme-messages.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#messages)
 
 *メッセージの送受信を関係図で確認。*
 
-メッセージを送る・受け取るスプライトや背景を一覧と関係図で確かめられます。関係図では、対象のサムネイルを載せた枠をメッセージ名付きの矢印でつなぎます。枠を選ぶと、その対象のコードが開きます。[メッセージ](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#messages)
+メッセージを送る・受け取るスプライトや背景を一覧と関係図で確かめられます。関係図では、対象のサムネイルを載せた枠をメッセージ名付きの矢印でつなぎます。枠を選ぶと、その対象のコードが開きます。[メッセージ](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#messages)
 
-変数のパネルでは、一時変数拡張のスレッド変数・ランタイム変数と、それを読み書きする関数も確認できます。[変数の使われ方](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#variable-pane)
+変数のパネルでは、一時変数拡張のスレッド変数・ランタイム変数と、それを読み書きする関数も確認できます。[変数の使われ方](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
 
 ### 関数の呼び出し関係をグラフでたどる
 
 **呼び出し関係**では、どの関数がどの関数を呼ぶかを、関数の箱と矢印で確認できます。ほかのスプライトや背景で定義したグローバルな名前付き関数とのつながりや、メッセージを送るスクリプトから受け取るスクリプトへのつながりも表示されます。
 
-[![旗のハットから準備するへ実線、readyを受け取るハットへ通常の送信と送って待つの2本の破線を表示した呼び出し関係図](docs/features/images/call-graph-current-detail.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#call-graph)
+[![旗のハットから準備するへ実線、readyを受け取るハットへ通常の送信と送って待つの2本の破線を表示した呼び出し関係図](docs/features/images/call-graph-current-detail.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#call-graph)
 
 *関数の呼び出しとメッセージの流れを図で確認。同じ送信元・受信先でも、「送る」と「送って待つ」を別々の破線で表示します。*
 
 メッセージの矢印は、**送る**を細かい破線、**送って待つ**を長い破線で区別します。自由配置、ハット・関数一覧、Z/N配置、ミニマップでも同じルールを使い、砂時計アイコンは表示しません。
 
-箱にポインターを重ねると、つながる矢印が強調されます。開いているスプライトや背景の関数の箱を選ぶと、その関数が右側のコードパネルに開きます。**ハット・関数一覧**からも、スクリプトやブロック定義を選んで編集できます。[関数と呼び出し関係](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/#call-graph)
+箱にポインターを重ねると、つながる矢印が強調されます。開いているスプライトや背景の関数の箱を選ぶと、その関数が右側のコードパネルに開きます。**ハット・関数一覧**からも、スクリプトやブロック定義を選んで編集できます。[関数と呼び出し関係](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#call-graph)
 
-自由配置のブロックを右クリックすると、**このスクリプトを個別の画面で編集する**、**このスクリプトの呼び出し関係を開く**から、選んだブロックを含むスクリプトの編集と関係図へ進めます。[スクリプトの操作](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/#context-menu)
+自由配置のブロックを右クリックすると、**このスクリプトを個別の画面で編集する**、**このスクリプトの呼び出し関係を開く**から、選んだブロックを含むスクリプトの編集と関係図へ進めます。[スクリプトの操作](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/#context-menu)
 
 ### ブロック編集を、外の道具とつなぐ
 
 作品をプロジェクトフォルダに展開すると、データ・素材・拡張をファイルとして扱えます。VS Codeや生成AIアプリで編集し、Plus Editorへ戻って動作と変更内容を確かめる制作ができます。
 
-[![Plus Editorで保存した作品フォルダをVS CodeやClaude Code・Codexで編集し、Plus Editorに戻って変更の読み込み、動作確認、Git差分レビューとコミットを行う流れ](docs/features/images/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/#agent)
+[![Plus Editorで保存した作品フォルダをVS CodeやClaude Code・Codexで編集し、Plus Editorに戻って変更の読み込み、動作確認、Git差分レビューとコミットを行う流れ](docs/features/images/project-tools-workflow.svg)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/github/#agent)
 
 *外部ツールとの連携例（模式図）。共通の作品フォルダを介して変更を受け渡します。*
 
@@ -101,31 +101,31 @@
 
 「ファイル」→「プロジェクト一覧…」で、最近開いたSB3・手元のフォルダ・ブラウザー保存・Gitの作業コピーをまとめて扱えます。名前・最終利用日時・保存場所で並び替え、開く、一覧から除外、対応する保存先での削除・名前変更を実行できます。作品名と保存先名は別々に変更でき、同じ名前に揃えることも選べます。Gitは既存の作業コピーを再利用し、一覧からの除外では保存データを消しません。一覧上部の「新しいプロジェクトを作成…」から、ファイルメニューと共通の新規作成ダイアログへ進めます。GitHub上のリポジトリ改名は #681 の対応待ちです。
 
-左ドロワーの「プロジェクトフォルダ」で「フォルダを選んで保存…」か「名前を付けてブラウザー内に保存…」を選び、開いているSB3をフォルダに展開。その後の保存も、同じフォルダに書き込みます。保存したフォルダは「ファイル」→「フォルダを開く…」で開き直せます。 [プロジェクトフォルダで保存](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#project-folder)
+左ドロワーの「プロジェクトフォルダ」で「フォルダを選んで保存…」か「名前を付けてブラウザー内に保存…」を選び、開いているSB3をフォルダに展開。その後の保存も、同じフォルダに書き込みます。保存したフォルダは「ファイル」→「フォルダを開く…」で開き直せます。 [プロジェクトフォルダで保存](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#project-folder)
 
-[![作品フォルダのファイル一覧と、project.source.jsonを開いた実画面](docs/features/images/project-folder-detail.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#folder-files)
+[![作品フォルダのファイル一覧と、project.source.jsonを開いた実画面](docs/features/images/project-folder-detail.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#folder-files)
 
 *ファイルを直接編集し、「通常表示／差分表示」のカプセル型切り替えと右下のミニマップで内容を確認できます。保存は未保存の変更があるときに有効になります。*
 
 #### VS Codeでテキストを編集
 
-ローカル補助プロセスからPlus Editorを開くと、ファイルタブの「VSCodeで編集」で作業コピーを開けます。VSCodeで保存し、「終了して取り込む」→「ファイルを保存」で元のファイルへ反映します。外部編集中はタブの表示・操作全体が無効になります。OPFSもローカル連携のURLの保存領域で利用できます。 [ファイルタブと外部編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#folder-files)
+ローカル補助プロセスからPlus Editorを開くと、ファイルタブの「VSCodeで編集」で作業コピーを開けます。VSCodeで保存し、「終了して取り込む」→「ファイルを保存」で元のファイルへ反映します。外部編集中はタブの表示・操作全体が無効になります。OPFSもローカル連携のURLの保存領域で利用できます。 [ファイルタブと外部編集](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#folder-files)
 
 #### 生成AIアプリと共同編集
 
-Claude Code・Codexなど、ローカルファイルを読み書きする生成AIアプリに作品フォルダを渡して、スクリプトの修正を依頼できます。たとえば「ネコの移動速度を変える」という変更を依頼し、Plus Editorで動作とブロック差分を確かめます。 [生成AIアプリと共同編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/#agent)
+Claude Code・Codexなど、ローカルファイルを読み書きする生成AIアプリに作品フォルダを渡して、スクリプトの修正を依頼できます。たとえば「ネコの移動速度を変える」という変更を依頼し、Plus Editorで動作とブロック差分を確かめます。 [生成AIアプリと共同編集](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/github/#agent)
 
-外部編集前にPlus Editorで保存し、作品を止めます。未保存の編集がなければスクリプトの変更は自動反映されます。素材や変数などの変更は作品全体を再読み込みし、未保存の編集がある場合は比較して採用する内容を選びます。 [外部変更の取り込み方](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#external-changes)
+外部編集前にPlus Editorで保存し、作品を止めます。未保存の編集がなければスクリプトの変更は自動反映されます。素材や変数などの変更は作品全体を再読み込みし、未保存の編集がある場合は比較して採用する内容を選びます。 [外部変更の取り込み方](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#external-changes)
 
 #### Gitで変更を比較・記録
 
-Gitのリポジトリのフォルダを開くと、Gitが結び付きます。「ローカル Git」で変更ファイルとブロック差分を確認してコミット。「Git 履歴」で過去のコミットを選んで変更をたどれます。ブランチやプルリクエストで、ほかの人とのレビューにも進めます。 [Gitで変更を比較・記録](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#block-diff)
+Gitのリポジトリのフォルダを開くと、Gitが結び付きます。「ローカル Git」で変更ファイルとブロック差分を確認してコミット。「Git 履歴」で過去のコミットを選んで変更をたどれます。ブランチやプルリクエストで、ほかの人とのレビューにも進めます。 [Gitで変更を比較・記録](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#block-diff)
 
-[![差分レビュー画面では、スクリプトの中の変更された箇所を、水平・垂直の帯状のガイドが交差する部分で示します。](docs/features/images/readme-block-diff.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/#block-diff)
+[![差分レビュー画面では、スクリプトの中の変更された箇所を、水平・垂直の帯状のガイドが交差する部分で示します。](docs/features/images/readme-block-diff.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#block-diff)
 
 *差分レビュー画面では、スクリプトの中の変更された箇所を、水平・垂直の帯状のガイドが交差する部分で示します。*
 
-ハットからのスクリプトの折りたたみ、長いテキスト引数のダイアログ編集、作品全体の検索、`.blocks3`・`.stage3`による作品間の転送も使えます。[ブロック編集](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/) · [検索](https://kubohiroya.github.io/turbowarp-plus-editor/features/search/) · [再利用](https://kubohiroya.github.io/turbowarp-plus-editor/features/reuse/)
+ハットからのスクリプトの折りたたみ、長いテキスト引数のダイアログ編集、作品全体の検索、`.blocks3`・`.stage3`による作品間の転送も使えます。[ブロック編集](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/) · [検索](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/search/) · [再利用](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/reuse/)
 
 <a id="標準turbowarpから増える機能"></a>
 
@@ -135,23 +135,23 @@ Gitのリポジトリのフォルダを開くと、Gitが結び付きます。�
 
 ### 拡張コードの検証と実行許可
 
-Plus Editorは、Plus形式の拡張コードを実行前にSHA-256で照合します。確認が必要な拡張は、取得元と実行条件を確認し、サンドボックス内での実行などを選べます。 ファミリーのカタログでは、取得元とハッシュによって信頼済みの拡張を識別します。[拡張の読み込みと実行許可](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/#review)
+Plus Editorは、Plus形式の拡張コードを実行前にSHA-256で照合します。確認が必要な拡張は、取得元と実行条件を確認し、サンドボックス内での実行などを選べます。 ファミリーのカタログでは、取得元とハッシュによって信頼済みの拡張を識別します。[拡張の読み込みと実行許可](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/open/#review)
 
 ### カスタム拡張ブロックのフォーム編集
 
 機能拡張ブロックにはカスタムUIを持たせることができます。カスタムUIはJSON Schemaから自動生成可能です。React JSON Schema Formによる入力欄で、ブロックの引数を項目ごとに編集し、必須項目や値の範囲を保存前に検証します。
 
-[![対応する拡張ブロックの場面名と表示時間を入力するフォーム](docs/features/images/form-dialog.png)](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/#forms)
+[![対応する拡張ブロックの場面名と表示時間を入力するフォーム](docs/features/images/form-dialog.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/#forms)
 
-*対応する拡張が登録したブロックのフォーム編集。[ブロックのフォーム](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/#forms)*
+*対応する拡張が登録したブロックのフォーム編集。[ブロックのフォーム](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/#forms)*
 
 ### データ構造とDSLを作品に組み込む
 
-対応する拡張を使うと、設定データや、台本などのDSL（用途に特化した言語）をYAMLやブロックで記述し、SB3に組み込めます。たとえば、紙芝居の拡張は実行時に台本を読み、場面を切り替えたり、せりふを表示したりします。 YAML文書はコードの隣のタブに開けます。文書を提供する拡張が対応する形式で編集します。[文書とブロック](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/#documents)
+対応する拡張を使うと、設定データや、台本などのDSL（用途に特化した言語）をYAMLやブロックで記述し、SB3に組み込めます。たとえば、紙芝居の拡張は実行時に台本を読み、場面を切り替えたり、せりふを表示したりします。 YAML文書はコードの隣のタブに開けます。文書を提供する拡張が対応する形式で編集します。[文書とブロック](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/#documents)
 
 ### スプライトの状態を保存して適用する
 
-エディターに組み込みの「アクターの状態」のブロックで、スプライト1体（アクター）の位置・向き・大きさ・コスチューム・重なり順・そのスプライト自身の変数とリストを文書に書き出し、同じスプライトや互換性のある別のスプライトに適用できます。文書は、作品の中の `actor-states/<名前>.yml`（作品フォルダでは同じ名前のファイル）か、それと等価なハットのどちらの形でも持てます。重なり順は層の番号ではなく、ほかのスプライトとの関係（最前面・最背面・すぐ上・すぐ下）で記録するので、スプライトの数が違う作品でも同じ位置を指します。適用は、文書が名前で指すコスチュームや変数がそろっているときだけ行い、1つでも合わなければ何も変えません。 [スプライトの状態](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/#actor-state)
+エディターに組み込みの「アクターの状態」のブロックで、スプライト1体（アクター）の位置・向き・大きさ・コスチューム・重なり順・そのスプライト自身の変数とリストを文書に書き出し、同じスプライトや互換性のある別のスプライトに適用できます。文書は、作品の中の `actor-states/<名前>.yml`（作品フォルダでは同じ名前のファイル）か、それと等価なハットのどちらの形でも持てます。重なり順は層の番号ではなく、ほかのスプライトとの関係（最前面・最背面・すぐ上・すぐ下）で記録するので、スプライトの数が違う作品でも同じ位置を指します。適用は、文書が名前で指すコスチュームや変数がそろっているときだけ行い、1つでも合わなければ何も変えません。 [スプライトの状態](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/#actor-state)
 
 ### 実行時に名前で呼び出す関数を選ぶ
 
@@ -159,13 +159,13 @@ Named Functions拡張では、コードを書くときにブロックで関数�
 
 ### アセットの外部配信とキャッシュ
 
-Plus Editorでは、コスチューム画像・背景画像・音などの素材ごとに、作品への同梱かHTTPS配信かを選べます。照合済みの素材はキャッシュで再利用できます。紙芝居などの対応拡張を作品に追加すると、外部動画も使えます。 [素材の格納方式](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/#payload-formats)
+Plus Editorでは、コスチューム画像・背景画像・音などの素材ごとに、作品への同梱かHTTPS配信かを選べます。照合済みの素材はキャッシュで再利用できます。紙芝居などの対応拡張を作品に追加すると、外部動画も使えます。 [素材の格納方式](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/#payload-formats)
 
 カメラ・AR・QR・Teachable Machineなどを使うインタラクティブ作品向けに、拡張から操作ボタンやプレビュー、ブロックを追加できます。TypeScriptとファミリーの型付きAPI、npmのライブラリで拡張を作り、コードの保存方式を選び、`sb3-toolchain`で固定・検証できます。[開発者ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/) · [TurboWarp Plusファミリー](https://kubohiroya.github.io/turbowarp-plus-packages/)
 
-制作した作品はSB3で保存でき、Plus拡張を含む単一HTMLとしても書き出せます。書き出し時も拡張コードを記録済みのハッシュと照合し、実行条件を引き継ぎます。[保存と書き出し](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/)
+制作した作品はSB3で保存でき、Plus拡張を含む単一HTMLとしても書き出せます。書き出し時も拡張コードを記録済みのハッシュと照合し、実行条件を引き継ぎます。[保存と書き出し](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/)
 
-[互換性の一覧](docs/features/sb3-compatibility.md)では、Scratch・TurboWarp・Plus Editorで作品や追加機能をどう扱うかを説明しています。タイトル・作者・連絡先などは作品のプロパティとしてSB3に保存でき、エディターを開いている間の検証・実行許可・読み込み・失敗の記録は作品の診断で確認できます。[作品のプロパティ](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/#project-properties) · [作品の診断](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/#project-diagnostics)
+[互換性の一覧](docs/features/sb3-compatibility.md)では、Scratch・TurboWarp・Plus Editorで作品や追加機能をどう扱うかを説明しています。タイトル・作者・連絡先などは作品のプロパティとしてSB3に保存でき、エディターを開いている間の検証・実行許可・読み込み・失敗の記録は作品の診断で確認できます。[作品のプロパティ](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/#project-properties) · [作品の診断](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/open/#project-diagnostics)
 
 ## 作品を開く
 
@@ -382,20 +382,23 @@ npm run editor:yaml -- --site-dir /absolute/path/to/editor/build --data-dir /abs
 
 ### 機能ガイド（公開版）
 
-画面付きの機能ガイドは[機能ガイドのトップ](https://kubohiroya.github.io/turbowarp-plus-editor/features/)にあり、次の12ページで構成しています。最初に[ボールのデモ](https://kubohiroya.github.io/turbowarp-plus-editor/features/ball-demo/)で試せます。
+画面付きの機能ガイドは[機能ガイドのトップ](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/)にあり、次の15ページで構成しています。最初に[ボールのデモ](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/ball-demo/)で試せます。
 
-1. [作品を開き、拡張を準備する](https://kubohiroya.github.io/turbowarp-plus-editor/features/open/)
-2. [画面の構成とメニュー](https://kubohiroya.github.io/turbowarp-plus-editor/features/screen/)
-3. [スプライトと背景を編集する](https://kubohiroya.github.io/turbowarp-plus-editor/features/sprites/)
-4. [ステージを開いて作品を動かす](https://kubohiroya.github.io/turbowarp-plus-editor/features/stage/)
-5. [作業領域を分割・別ウィンドウにする](https://kubohiroya.github.io/turbowarp-plus-editor/features/workspace/)
-6. [ブロックを探して置く・整理する](https://kubohiroya.github.io/turbowarp-plus-editor/features/blocks/)
-7. [作品全体を検索・置換する](https://kubohiroya.github.io/turbowarp-plus-editor/features/search/)
-8. [拡張のデータと文書を編集する](https://kubohiroya.github.io/turbowarp-plus-editor/features/documents/)
-9. [スクリプトと素材を再利用する](https://kubohiroya.github.io/turbowarp-plus-editor/features/reuse/)
-10. [保存して配布する](https://kubohiroya.github.io/turbowarp-plus-editor/features/save/)
-11. [作品フォルダとGitで管理する](https://kubohiroya.github.io/turbowarp-plus-editor/features/git/)
-12. [GitHubで作品を開発する](https://kubohiroya.github.io/turbowarp-plus-editor/features/github/)
+1. [作品を開き、拡張を準備する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/open/)
+2. [画面の構成とメニュー](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/screen/)
+3. [スプライトと背景を編集する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/)
+4. [ステージを開いて作品を動かす](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/stage/)
+5. [作業領域を分割・別ウィンドウにする](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/workspace/)
+6. [ブロックを探して置く・整理する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/blocks/)
+7. [作品全体を検索・置換する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/search/)
+8. [拡張のデータと文書を編集する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/documents/)
+9. [スクリプトと素材を再利用する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/reuse/)
+10. [保存して配布する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/)
+11. [作品フォルダとGitで管理する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/)
+12. [GitHubで作品を開発する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/github/)
+13. [テストを書いて作品の動作を確かめる](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/testing/)
+14. [スプライトでエディターの操作を案内する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/editor-guide/)
+15. [二人で作業し、アカウントを管理する](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/pair/)
 
 ### 設計ドキュメント
 
