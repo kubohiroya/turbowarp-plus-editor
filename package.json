@@ -127,7 +127,7 @@
     "@kubohiroya/turbowarp-plus-editor-recorder": "0.1.1",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.4",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
-    "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.5",
+    "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.6",
     "@turbowarp/jszip": "^3.12.0"
   },
   "bin": {
