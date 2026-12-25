@@ -401,9 +401,10 @@ test('the web build opens and fetches a public project without GitHub sign-in', 
         assert.equal(request.headers().authorization, undefined);
         assert.equal(request.headers().cookie, undefined);
         requests.push(request.method());
+        const data = request.postDataBuffer();
         // Only the loopback fixture requires this stand-in credential.
         const response = await fetch(relay + url.pathname.replace('/git-public/', '/git/') + url.search, {
-            method: request.method(), body: request.postDataBuffer(),
+            method: request.method(), body: data ? new Uint8Array(data) : undefined,
             headers: {origin, authorization: 'Bearer fixture-read', 'content-type': request.headers()['content-type'] || ''}
         });
         return route.fulfill({status: response.status, contentType: response.headers.get('content-type')!,
