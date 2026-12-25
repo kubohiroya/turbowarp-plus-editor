@@ -50,6 +50,10 @@ registerHooks({
             const source = 'export function setFullScreen () { throw new Error("GUI mode actions require the host harness"); } export const setPlayer = setFullScreen;';
             return {url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true};
         }
+        if (specifier === '@tw-plus/gui-block-category-artwork') {
+            // The GUI's own pictures, which the site build takes from the host.
+            return {url: 'data:text/javascript,export const resources = {};', shortCircuit: true};
+        }
         if (/^\.\.?\//.test(specifier)) {
             try { nextResolve(specifier, context); } catch (error) {
                 if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
