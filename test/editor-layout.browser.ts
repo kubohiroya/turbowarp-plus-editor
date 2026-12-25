@@ -1869,7 +1869,8 @@ test('the palette opens the extension library with the extension File menu enabl
         await page.goto(url + query);
         const paletteMenu = page.locator('.tw-palette-menu-button:visible').first();
         await paletteMenu.click();
-        await page.getByText('Add Extension', {exact: true}).click();
+        await page.getByRole('menuitem', {name: 'Edit', exact: true}).click();
+        await page.getByRole('button', {name: 'Manage extension set', exact: true}).click();
         await expect(page.getByText('Add Extensions to the Project', {exact: true})).toBeVisible();
     }
 });

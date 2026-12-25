@@ -72,6 +72,9 @@ import {prepareLayoutChange, requestTutorialLayout} from '@kubohiroya/turbowarp-
 import {layoutFlags, layoutPreference} from './editor-layout/config.ts';
 import {createWebPanelHost, listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
 import {decorateSurface} from './editor-backpack/surface-styles.ts';
+import {connectPalettePanel, paletteCategoryIcons} from '@kubohiroya/turbowarp-plus-editor-workbench/palette-panel';
+import {mountBlockPalette} from './horizontal-block-palette/index.ts';
+import {resources as categoryArtwork} from '@tw-plus/gui-block-category-artwork';
 import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
 import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
 
@@ -164,6 +167,17 @@ export const plusVariablePanel = (vm, options) => {
     }) : undefined;
 };
 
+/** The block palette editor in the drawer, a tab or a separate window, from the Panels menu. */
+export const plusPalettePanel = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    if (!document?.defaultView || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
+    return connectPalettePanel(vm, document, {
+        mountPalette: (mount, palette) => mountBlockPalette(mount, {...palette, categoryIcons: paletteCategoryIcons(categoryArtwork)}),
+        popup: createWebPanelHost('palette', 620, 760), decorate: decorateSurface,
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+    });
+};
+
 /**
  * Build the integration from what it depends on, so a test can hand in its own. The exported
  * `plusIntegration` is this applied to the real package.
@@ -182,6 +196,7 @@ export const createPlusIntegration = ({
     installExtensionHost = installProjectToolsHost,
     workspaceHub = plusWorkspaceHub,
     variablePanel = plusVariablePanel,
+    palettePanel = plusPalettePanel,
     libraryTab = createPlusLibraryTab({
         view: createPlusLibrary((vm, extensionIds) => suggestPaletteReplacements(vm, extensionIds))
     }),
@@ -220,6 +235,7 @@ export const createPlusIntegration = ({
         const host = installExtensionHost(vm, options);
         const hub = workspaceHub(vm, options);
         const variables = variablePanel(vm, options);
+        const palette = palettePanel(vm, options);
         // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
         if (variables) {
             offerDebugger(vm, () => {
@@ -228,7 +244,8 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables ? {...host, dispose () {
+        return hub || variables || palette ? {...host, dispose () {
+            palette?.dispose();
             variables?.dispose();
             hub?.dispose();
             return host.dispose();

@@ -1223,6 +1223,27 @@
       ],
       "method": "The last figure deferred in the 2026-11-30 entry. A project folder was built locally from docs/features/ball-demo/Ball Demo.sb3 with Project Folder Starter 0.4.6 init, which also makes the Git repository and the import commit. The folder was written into the browser storage of the published Editor (the origin private file system under turbowarp-plus/projects, with the matching entry under turbowarp-plus/project-info), and then opened through the normal commands: File > Open from Another Location > Open Folder Saved in This Browser, and Open on the Ball-Demo entry, which the Editor shows as Local Git on main. The File menu was then opened and the viewport clipped. No UI text or image pixels were altered, no GitHub sign-in or remote access took place, and the site revision was checked before and after the run.",
       "note": "Replaces the figures taken on 2026-12-01, which still showed the old エディター案内 / Editor Guide category and lacked アクターの状態 / Actor state. The English figure is now 904 px wide so the Actor state category fits; the Japanese one stays 870 px. The example project is Ball Demo, so its sprite keeps its Japanese name ボール in both languages, as in the other Ball Demo figures. The 2026-11-30 entry has no deferred figures left."
+    },
+    {
+      "date": "2026-12-26",
+      "source": "Local production build of this repository (npm run build:pages), served from localhost",
+      "workbenchVersion": "0.85.0",
+      "codeViewsVersion": "0.44.0",
+      "browser": "Google Chrome, headless, Linux, ja-JP and en-US",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "images": [
+        "block-palette-editor.png",
+        "en/block-palette-editor.png",
+        "palette-menu.png",
+        "en/palette-menu.png",
+        "panel-menu.png"
+      ],
+      "method": "In a new project, the palette's ▼ menu was opened, then Edit. A palette was added, and Events, Motion, Control and Looks were put in it with the Enter key. The viewport was clipped. No UI text or image pixels were altered.",
+      "note": "Replaces the figure of the editor as a dialog, and that of the Panels menu before it had the block palette editor."
     }
   ]
 }
