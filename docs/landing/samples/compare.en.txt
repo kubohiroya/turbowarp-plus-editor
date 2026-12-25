@@ -1,0 +1,11 @@
+# Compares the fixed project (star-after.en.sb3) with the one that scored twice (star-before.en.sb3)
+moko @before What fixed the score bug?
+pura @after This is the fixed one. Let's compare them
+mark compare
+moko @removed What is the block with the red outline?
+pura @removed It was removed. It added one point too many
+mark found
+click project
+open Star
+pura @Star/star-score Now only this block adds a point
+wait 1
