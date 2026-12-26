@@ -1,0 +1,15 @@
+# Follow the history to when a bug that scores twice came in (star-before.en.sb3 and star-history.en.zip)
+open Star
+moko @Star/star-score It should add 1, but the score goes up by 2. Since when?
+pura Let us go back through the history of the project
+history
+mark history
+moko @history Every step is kept here!
+pura @history I will open the version about the score
+history Add to the score on the message
+click drawer
+changes Stage
+mark changes
+pura @added This version added a block that scores 1 more
+moko @added With the first one, that makes 2!
+wait 1

@@ -42,3 +42,29 @@ test('a tour finds the Panels menu and the variable checkboxes by their current 
         assert.ok(tour.includes(name), name);
     }
 });
+
+test('the history tour finds the Git panel and a version of the project it opens', async () => {
+    const {default: JSZip} = await import('@turbowarp/jszip');
+    const {createReadOnlyFs, openRepositoryArchive} = await import('@kubohiroya/turbowarp-plus-editor-git');
+    const git = await import('isomorphic-git');
+    const source = ['history-graph-view.tsx', 'project-change-list.tsx', 'index.tsx']
+        .map(name => fs.readFileSync(`${packages}/turbowarp-plus-editor-git/src/${name}`, 'utf8')).join('');
+    const guide = ['tour.ts', 'targets.ts'].map(name => fs.readFileSync(`${packages}/turbowarp-plus-editor-guide/src/${name}`, 'utf8')).join('');
+    for (const name of ['twgit-history-view', 'twgit-graph-commit', 'twgit-graph-subject', 'twgit-element-list', 'twgit-element-target',
+        'data-git-element', 'twgit-element-view']) {
+        assert.ok(source.includes(name), name);
+        assert.ok(guide.includes(name), name);
+    }
+    const samples = 'docs/landing/samples';
+    const blocks = (json: string) => JSON.parse(json).targets.map((target: {name: string; blocks: object}) => [target.name, target.blocks]);
+    for (const language of ['', '.en']) {
+        const zip = await JSZip.loadAsync(fs.readFileSync(`${samples}/star-history${language}.zip`));
+        const root = await openRepositoryArchive('star-history', zip);
+        const log = await git.log({fs: createReadOnlyFs(root), dir: '/', gitdir: '/.git'});
+        const subject = /^(?:履歴|history) (.+)$/m.exec(fs.readFileSync(`${samples}/history${language}.txt`, 'utf8'))![1];
+        assert.equal(log.filter(entry => entry.commit.message.trim() === subject).length, 1, subject);
+        // The history ends at the project that the link opens.
+        const project = await JSZip.loadAsync(fs.readFileSync(`${samples}/star-before${language}.sb3`));
+        assert.deepEqual(blocks(await zip.file('project.source.json').async('string')), blocks(await project.file('project.json').async('string')));
+    }
+});
