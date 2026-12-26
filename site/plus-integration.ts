@@ -43,7 +43,7 @@ import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
 import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
-import {attachProjectComparisonLink, createScratchBlocksDiffRenderer} from '@kubohiroya/turbowarp-plus-editor-git';
+import {attachProjectComparisonLink, attachProjectHistoryLink, createScratchBlocksDiffRenderer, showRepository} from '@kubohiroya/turbowarp-plus-editor-git';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import JSZip from '@turbowarp/jszip';
 import {webFontOwnsKeyEvent} from '@kubohiroya/turbowarp-plus-editor-fonts/web-fonts';
@@ -379,15 +379,24 @@ export const createPlusIntegration = ({
                 }) : undefined;
             attached.push(attachProjectFolder(vm, hostDocument, localGit, gitRestoreVersion, locale, getBlockly, projectFolderBlocks,
                 attachNavigation));
-            // A link with `compare_url` opens the changes from that version to `project_url`.
-            if (store) attached.push(attachProjectComparisonLink(hostDocument, {
-                search: hostDocument.defaultView.location.search, locale, zip: JSZip, fetchProject: url => fetchProjectUrl(url),
-                projectState: () => (store as {getState(): {scratchGui: {projectState?: {loadingState: string}}}})
-                    .getState().scratchGui.projectState.loadingState,
-                subscribe: listener => store.subscribe(listener),
-                renderBlock: createScratchBlocksDiffRenderer({getBlockly, ...projectFolderBlocks, showUnregisteredBlocks: true,
-                    locale, attachNavigation})
-            }));
+            if (store) {
+                const project = {
+                    fetchProject: url => fetchProjectUrl(url),
+                    projectState: () => (store as {getState(): {scratchGui: {projectState?: {loadingState: string}}}})
+                        .getState().scratchGui.projectState.loadingState,
+                    subscribe: listener => store.subscribe(listener)
+                };
+                // A link with `compare_url` opens the changes from that version to `project_url`.
+                attached.push(attachProjectComparisonLink(hostDocument, {
+                    ...project, search: hostDocument.defaultView.location.search, locale, zip: JSZip,
+                    renderBlock: createScratchBlocksDiffRenderer({getBlockly, ...projectFolderBlocks, showUnregisteredBlocks: true,
+                        locale, attachNavigation})
+                }));
+                // A link with `history_url` shows the history of `project_url` in the Git panel, for reading only.
+                if (localGit) attached.push(attachProjectHistoryLink({
+                    ...project, page: hostDocument.defaultView.location.href, zip: JSZip, show: root => showRepository(vm, root)
+                }));
+            }
         }
         const workspace = getDocumentWorkspace(vm);
         const documents = mountEditor({
