@@ -745,6 +745,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
   <h3 id="spec-1">1. 3つのリポジトリと依存の向き</h3>
   <div class="prose">
     <p>Plus Editor の追加機能は3つのリポジトリにまたがります。依存は一方向で、上流は下流を知りません。</p>
+    <p>GUI のほかに、VM と描画にもフォーク（<code>kubohiroya/scratch-vm</code>、<code>kubohiroya/scratch-render</code>）を使います。版は GUI のフォークの <code>package.json</code> が SHA で固定し、VM の SHA は <code>site/source.json</code> にも記録します。</p>
   </div>
   <figure>
     <div class="canvas">
@@ -792,7 +793,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
   </figure>
 
   <div class="prose">
-    <p>2026年11月19日時点で、パレット・作品ツール・拡張レビュー・保存変換の実装も既存の独立パッケージへ移管済みです。Plus Editor の <code>site/</code> は、起動設定・依存固定と、GUI の値やコールバックを渡す接続を持ちます。</p>
+    <p>パレット・作品ツール・拡張レビュー・保存変換の実装も、既存の独立パッケージへ移管済みです。Plus Editor の <code>site/</code> は、起動設定・依存固定と、GUI の値やコールバックを渡す接続を持ちます。</p>
   </div>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>機能の所有者</th><th>実装・状態・文言・対象の検証</th></tr></thead>
@@ -861,10 +862,29 @@ export const getHostIntegration = () =&gt;
     <figcaption><b>図9</b>画面の部品は橋渡しから直接読み、設定値やサービスは補助関数を通して統合オブジェクトから読みます。補助関数が「無いときの既定値」を一か所で決めます。</figcaption>
   </figure>
 
+  <h4 id="spec-2-rewrite">ビルド時の書き換え（減らしていく例外）</h4>
+  <div class="prose">
+    <p>追加機能は口だけでつなぐのが目標の形です。ただし今は、口がまだ無い箇所を <code>scripts/site/connect-*.cts</code> の webpack ローダーが補っています。ローダーは、固定したソースの決まった行をビルド中に置き換えます。フォークや依存パッケージのファイルそのものは変わりません。目印の行が見つからなければ、ビルドはエラーで止まります。</p>
+    <p>この17本は、次の方針で減らします。<strong>新しいローダーは足しません。</strong>表の名前は <code>connect-</code> と <code>.cts</code> を省いています。</p>
+  </div>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>減らし方</th><th>ローダー</th><th>補足</th></tr></thead>
+      <tbody>
+        <tr><td>所有パッケージへ移す</td><td><code>sprite-tabs</code> <code>document-edit-state</code></td><td>Workbench と Document Editor のソースが対象。フォークは変えない</td></tr>
+        <tr><td>フォークの口に置き換える</td><td><code>project-export</code> <code>project-file-picker</code> <code>save-status</code> <code>menu-bar-controls</code> <code>project-save</code> <code>project-load-progress</code> <code>fonts-modal</code> <code>project-fetch</code> <code>editor-tab-title</code> <code>stage-fullscreen-routing</code></td><td>GUI のソースが対象。フォークに口を呼ぶ行を足す</td></tr>
+        <tr><td>口だけでは置き換えきれない</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>本家から取り込むアドオンや、<code>scratch-paint</code>・<code>scratch-parser</code>・VM のソースを含む。本家への修正の提案も含めて、個別に決める</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>同じ仕組みで、<code>extension-add-copy-loader.cts</code> が拡張の審査ダイアログの文言を置き換えています。これも所有パッケージの <code>turbowarp-extension-security-dialog</code> へ移します。</p>
+  </div>
+
   <h3 id="spec-3">3. 口の一覧</h3>
   <div class="prose">
     <p>フォークが参照している口を用途ごとに並べます。左の名前はフォークが <code>getHostIntegration()?.</code> の後に書く名前、右の項目は統合オブジェクトの項目です。<code>menu-bar.jsx</code> と <code>extension-library.jsx</code> は <code>getHostIntegration()</code> をいったん変数 <code>host</code> に受けてから読むので、最新の一覧はフォークの checkout で次の2つのコマンドを合わせて取り出します。<code>hostIntegration</code> は口ではなく、<code>host…</code> 補助関数に統合オブジェクトを渡すための getter です。</p>
-    <p>表の呼び出し名は2026年11月19日に、<code>site/source.json</code> の固定GUI <code>97b876ac206c2a7b6a4cd47a77e5827c70f3173a</code> で再確認しました。接続を変更するときは <code>site/gui-integration/index.ts</code>・<code>site/plus-integration.ts</code> と照合し、下記の固定GUI接続テストで確認します。</p>
+    <p>対象は <code>site/source.json</code> の <code>guiRevision</code> に固定した GUI です。固定先を更新したら、その checkout でコマンドを実行し、表と見比べます。接続を変更するときは <code>site/gui-integration/index.ts</code>・<code>site/plus-integration.ts</code> と照合し、下記の固定GUI接続テストで確認します。</p>
   </div>
   <pre><code>grep -rhoE "getHostIntegration\(\)\?\.[A-Za-z]+" src | sort | uniq -c
 grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containers/extension-library.jsx | sort -u</code></pre>
@@ -873,10 +893,10 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
       <thead><tr><th>用途</th><th>フォークが読む名前</th><th>統合オブジェクトの項目</th><th>主な呼び出し元</th></tr></thead>
       <tbody>
         <tr><th>画面の構造</th><td><code>EditorLayout</code> <code>StagePanel</code> <code>StageDisplayMenu</code> <code>TargetListLayout</code> <code>TargetListPanel</code> <code>SpriteGrid</code> <code>BackdropTile</code> <code>BackdropListActions</code> <code>BackpackSurface</code></td><td>（直接の値）</td><td><code>gui.jsx</code> ほか</td></tr>
-        <tr><th>スプライトとステージ</th><td><code>wrapSpriteInfo</code> <code>spriteListClasses</code> <code>useSpriteCodeWindows</code> <code>attachSpriteCodeWorkspace</code> <code>attachStageInput</code> <code>attachStageMonitorDrag</code></td><td>（直接の値）</td><td><code>sprite-info.jsx</code>、<code>stage.jsx</code> ほか</td></tr>
-        <tr><th>メニュー</th><td><code>renderFileMenu</code> <code>createFileMenuItem</code> <code>extensionInFileMenu</code> <code>renderProjectSearch</code> <code>ProjectInfoMenu</code> <code>renderStageControls</code></td><td>（直接の値）</td><td><code>menu-bar.jsx</code>、<code>controls.jsx</code></td></tr>
+        <tr><th>スプライトとステージ</th><td><code>wrapSpriteInfo</code> <code>spriteListClasses</code> <code>useSpriteCodeWindows</code> <code>attachSpriteCodeWorkspace</code> <code>attachStageInput</code> <code>attachStageMonitorDrag</code> <code>canSelectStageSprite</code> <code>canStartSpriteDrag</code></td><td>（直接の値）</td><td><code>sprite-info.jsx</code>、<code>stage.jsx</code> ほか</td></tr>
+        <tr><th>メニュー</th><td><code>renderFileMenu</code> <code>createFileMenuItem</code> <code>extensionInFileMenu</code> <code>renderProjectSearch</code> <code>ProjectInfoMenu</code> <code>renderStageControls</code> <code>renderAccountControls</code></td><td>（直接の値）</td><td><code>menu-bar.jsx</code>、<code>controls.jsx</code></td></tr>
         <tr><th>ワークスペースとブロック</th><td><code>createWorkspaceAttachment</code> <code>registerHostBlockShapes</code> <code>createBlocksWrapper</code> <code>getBlockEditorService</code> <code>attachHostScriptTransfer</code></td><td><code>attachToWorkspace</code> <code>registerBlockShapes</code> <code>blockEditor</code> <code>attachWorkspaceMinimap</code></td><td><code>gui.jsx</code>、<code>blocks.js</code>、<code>blocks.jsx</code></td></tr>
-        <tr><th>状態</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code></td><td><code>modals</code></td><td><code>reducers/</code>、<code>vm-manager-hoc.jsx</code></td></tr>
+        <tr><th>状態と作品の読み込み</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code> <code>openProjectInNewTab</code></td><td><code>modals</code></td><td><code>reducers/</code>、<code>vm-manager-hoc.jsx</code>、<code>sb-file-uploader-hoc.jsx</code></td></tr>
         <tr><th>拡張の読み込みと審査</th><td><code>installSecurityHost</code> <code>getPlusReviewedMode</code> <code>createPreviewVm</code> <code>hostLibraryTab</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>、<code>extension-library.jsx</code></td></tr>
         <tr><th>入力と翻訳</th><td><code>hostIgnoresKeyEvent</code> <code>hostTranslationsFor</code></td><td><code>shouldIgnoreKeyEvent</code> <code>translations</code></td><td><code>vm-listener-hoc.jsx</code>、<code>tw-translations/</code></td></tr>
         <tr><th>アドオンとの接点</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code></td></tr>
@@ -884,6 +904,11 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><th>拡張に公開する API</th><td><code>hostStageControls</code> <code>getBlockEditorService</code> <code>createPreviewVm</code></td><td><code>stageControls</code> <code>blockEditor</code></td><td><code>tw-extension-gui-api.js</code></td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="prose">
+    <p>次の名前は、<a href="#spec-2-rewrite">ビルド時の書き換え</a>が足す呼び出しで使います。フォークのソースには現れない呼び出しなので、上のコマンドだけでは確かめられません（<code>renderStageControls</code> は両方にあります）。</p>
+    <p><code>bindPaletteExtensionLibrary</code> <code>bindProjectOpenTabStorage</code> <code>prepareProjectSb3Save</code> <code>projectFileOpened</code> <code>projectFileTypes</code> <code>renderCodeMenu</code> <code>renderEditMenu</code> <code>renderEditMenuRestore</code> <code>renderProjectFileWorkflow</code> <code>renderProjectSaveMenu</code> <code>renderStageControls</code> <code>saveProjectFromFileMenu</code> <code>serializeProjectForExport</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code> <code>webFontDialogs</code></p>
   </div>
 
   <h3 id="spec-4">4. 口の約束</h3>
@@ -896,6 +921,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
       <li><strong>VM ごとに同じサービスを返すこと。</strong>操作欄のように二か所から読まれるサービスは、VM をキーにした <code>WeakMap</code> で1つに保ちます。</li>
       <li><strong>CSS の口は作らないこと。</strong>本家の CSS モジュールのクラス名はビルド時にハッシュされ、外から狙えません。新しい部品は自分のクラスとスタイルをパッケージ側に持ち、色は GUI の公開テーマ変数を使います。</li>
       <li><strong>独自のファイルをフォークに足さないこと。</strong>フォークに残すのは口を呼ぶ行だけです。テストもフォークには足さず、このリポジトリの <code>test/</code> とパッケージ側に置きます。</li>
+      <li><strong>ソースの書き換えを増やさないこと。</strong>口が無い箇所をつなぐときは、<code>connect-*.cts</code> を足さず、口を開けるか所有パッケージを変えます。</li>
     </ol>
   </div>
 
@@ -950,6 +976,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><td><code>document</code></td><td>エディターの document。別ウィンドウにも対応するため <code>window.document</code> を直接使わない</td></tr>
         <tr><td><code>getBlockly</code></td><td>ScratchBlocks を返す関数。読み込まれるまで待つ</td></tr>
         <tr><td><code>getMessages</code></td><td>今の言語の翻訳を返す関数</td></tr>
+        <tr><td><code>projectFolderBlocks</code></td><td>プロジェクトフォルダーと Git の画面がブロックを復元するための、VM の <code>deserializeBlocks</code> と <code>createBlockContainer</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -1020,6 +1047,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
   <h3 id="spec-7">7. 起動時フラグ</h3>
   <div class="prose">
     <p>機能の有効・無効は、ページの URL クエリ <code>twPlus…</code> で起動時に一度だけ決まります。<code>config/web-startup-feature-flags.ts</code> が URL を読み、<code>config/feature-flags.ts</code> の <code>readStartupFeatureFlags</code> が凍結したオブジェクトを返します。<strong>作品のデータからこの値を受け取ってはいけません。</strong></p>
+    <p><code>StandardLayout</code> だけは、URL に指定が無ければ、利用者がメニューで選んでブラウザーに保存した設定に従います。保存が無ければ有効です。<code>?newbie=1</code> を付けると、ほかの指定より優先して無効になります。</p>
   </div>
   <figure>
     <div class="canvas">
@@ -1045,16 +1073,16 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <text x="380" y="104" text-anchor="middle" class="t-s t-warn">作品データ（SB3）からは読まない</text>
       </svg>
     </div>
-    <figcaption><b>図12</b>フラグは起動時に URL から一度だけ読み、以後は変わりません。</figcaption>
+    <figcaption><b>図12</b>フラグは起動時に一度だけ URL から読みます。<code>StandardLayout</code> は保存した設定も見ます。</figcaption>
   </figure>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>既定</th><th>フラグ（<code>twPlus</code> を省略）</th></tr></thead>
       <tbody>
-        <tr><th>有効（<code>=0</code> で無効）</th><td><code>ExtensionLoader</code> <code>ProjectTools</code> <code>PayloadFormats</code> <code>Splitter</code> <code>StandardLayout</code>（Web の既定） <code>PaletteDeletePreview</code> <code>PaletteCategoryReorder</code> <code>ContextMenuIcons</code> <code>LocalGit</code> <code>WorkspaceMinimap</code> <code>StageCodePrewarm</code> <code>SaveWorkspace</code></td></tr>
-        <tr><th>無効（<code>=1</code> で有効）</th><td><code>SpriteProperties</code> <code>WindowLayout</code> <code>HorizontalBlockPalette</code> <code>StageDisplayMenu</code>（<code>StandardLayout</code> のときは有効）</td></tr>
-        <tr><th>他のフラグが前提（既定で有効）</th><td><code>ManualProjectURI</code>（<code>ExtensionLoader</code> が必要）、<code>ExtensionFileMenu</code>（<code>StandardLayout</code> が必要）</td></tr>
-        <tr><th>他のフラグが前提（<code>=1</code> で有効）</th><td><code>GitRestoreVersion</code>（<code>LocalGit</code> が必要）、<code>BackpackPopout</code> <code>InternalWindows</code>（<code>WindowLayout</code> が必要）、<code>StagePanel</code> <code>TargetList</code> <code>SpriteCodeWindows</code>（<code>WindowLayout</code> と <code>InternalWindows</code> が必要）</td></tr>
+        <tr><th>有効（<code>=0</code> で無効）</th><td><code>ExtensionLoader</code> <code>ProjectTools</code> <code>PayloadFormats</code> <code>Splitter</code> <code>StandardLayout</code>（Web の既定） <code>PaletteDeletePreview</code> <code>PaletteCategoryReorder</code> <code>HorizontalBlockPalette</code> <code>ContextMenuIcons</code> <code>LocalGit</code> <code>StageCodePrewarm</code> <code>SaveWorkspace</code></td></tr>
+        <tr><th>無効（<code>=1</code> で有効）</th><td><code>SpriteProperties</code> <code>WindowLayout</code> <code>StageDisplayMenu</code>（<code>StandardLayout</code> のときは有効）</td></tr>
+        <tr><th>他のフラグが前提（既定で有効）</th><td><code>ManualProjectURI</code>（<code>ExtensionLoader</code> が必要）、<code>ExtensionFileMenu</code> <code>WorkspaceMinimap</code>（<code>StandardLayout</code> が必要）、<code>GitRestoreVersion</code>（<code>LocalGit</code> が必要）</td></tr>
+        <tr><th>他のフラグが前提（<code>=1</code> で有効）</th><td><code>NewProjectSb3Format</code>（<code>ProjectTools</code> が必要）、<code>BackpackPopout</code> <code>InternalWindows</code>（<code>WindowLayout</code> が必要）、<code>StagePanel</code> <code>TargetList</code> <code>SpriteCodeWindows</code>（<code>WindowLayout</code> と <code>InternalWindows</code> が必要）</td></tr>
       </tbody>
     </table>
   </div>
@@ -1070,13 +1098,16 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
 
   <h3 id="spec-9">9. 検証</h3>
   <p>変更した機能は所有パッケージで、Plus Editor の接続は影響する境界に絞って検証します。以下は検証の選択肢で、文書変更や公開操作だけを理由に全件を繰り返す手順ではありません。現在の CI は単体・接続・ビルドを担当し、ブラウザー E2E は開発時にローカルのヘッドレス環境で実行します。</p>
+  <p>機能の振る舞いのテストは、その機能を所有するパッケージに置きます。Plus Editor に置くのは、版の固定と GUI への結線を確かめる最小限のテストと、機能の置き場所を守らせる検査だけです。</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>コマンド</th><th>確かめること</th></tr></thead>
       <tbody>
         <tr><td><code>npm test</code></td><td>このリポジトリの単体テスト（<code>node --test --import ./test/asset-hooks.ts test/*.test.ts</code>）。<code>test/plus-integration.test.ts</code> が統合オブジェクトの各項目を固定する</td></tr>
         <tr><td><code>E2E_GUI_ROOT=… npm run test:gui-integration</code></td><td>固定したフォークに本家に無いファイルが無いこと、口の意味、移設したテスト</td></tr>
-        <tr><td><code>node --test test/package/feature-ownership.test.ts</code></td><td>移管済みの接続にローカル UI・クラス・機能状態を持ち込んでいないこと</td></tr>
+        <tr><td><code>E2E_GUI_ROOT=… npm run test:extension-host</code></td><td>固定した GUI の VM に対する、拡張の読み込み・拡張ライブラリ・Packager・ブロック編集の接続</td></tr>
+        <tr><td><code>E2E_GUI_ROOT=… npm run test:project-tools</code></td><td>作品ツールの接続と起動時フラグ</td></tr>
+        <tr><td><code>npm run test:package</code></td><td>ビルドした npm パッケージの内容と、機能の置き場所の検査。<code>feature-ownership.test.ts</code> は、移管済みの接続にローカル UI・クラス・機能状態が無いことと、<code>site/</code> に日本語の文言が無いことを確かめる</td></tr>
         <tr><td><code>npm run typecheck</code></td><td>型検査</td></tr>
         <tr><td><code>E2E_GUI_ROOT=… npm run build:pages</code></td><td>配信ビルド。<code>TW_PLUS_PACKAGER_ROOT</code> に固定Packagerのcheckoutも指定する。<code>build-info.json</code> の <code>revision</code> は固定GUI、<code>siteRevision</code> は対象Plus Editorの完全SHAと照合する</td></tr>
         <tr><td><code>npm run test:e2e</code></td><td>Playwright による統合 E2E</td></tr>
@@ -1233,7 +1264,7 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
     </li>
     <li>
       <h5 id="howto-3-3">版を上げて npm に公開する</h5>
-      <p>各パッケージは自分のリポジトリから npm に公開します。公開の契機はリポジトリごとに異なります。多くは、<code>package.json</code> の版を上げて main に入れると、その版が npm にまだ無ければ GitHub Actions が trusted publishing（OIDC）で公開します。<code>turbowarp-plus-editor-git</code> は <code>v&lt;版&gt;</code> のタグを push したときに公開します。新しいパッケージの最初の版は手で公開し、そのあと npm で Trusted Publisher を設定します（trusted publishing は既存のパッケージにしか設定できないため）。tgz を Plus Editor に同梱する方法は使いません。</p>
+      <p>各パッケージは自分のリポジトリから npm に公開します。公開の契機はリポジトリごとに異なります。多くは、<code>package.json</code> の版を上げて main に入れると、その版が npm にまだ無ければ GitHub Actions が trusted publishing（OIDC）で公開します。<code>turbowarp-plus-editor-git</code>、<code>-project-folder</code>、<code>-guide</code> は、<code>v&lt;版&gt;</code> のタグを push したときに公開します。契機は各リポジトリの <code>.github/workflows/release.yml</code> で確かめます。新しいパッケージの最初の版は手で公開し、そのあと npm で Trusted Publisher を設定します（trusted publishing は既存のパッケージにしか設定できないため）。tgz を Plus Editor に同梱する方法は使いません。</p>
     </li>
     <li>
       <h5 id="howto-3-4">（D のときだけ）フォークに口を開ける</h5>
@@ -1314,6 +1345,7 @@ if (controls) {
     <li>本家の DOM をクラス名で探して書き換える（それはアドオンの方式で、口があるなら口を使う）</li>
     <li>パッケージから GPL のコード（フォークや Plus Editor の <code>site/</code>）を import する</li>
     <li>パッケージを tgz で Plus Editor に同梱する</li>
+    <li>口を開ける代わりに、<code>scripts/site/connect-*.cts</code> でソースを書き換える</li>
   </ul>
   <h3 id="howto-6">6. このリポジトリの保守者向けの注意</h3>
   <div class="callout warn">

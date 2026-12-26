@@ -741,6 +741,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
   <h3 id="spec-1">1. Three repositories and the direction of dependency</h3>
   <div class="prose">
     <p>Plus Editor's added features span three repositories. Dependencies go one way; upstream knows nothing about downstream.</p>
+    <p>Besides the GUI, the VM and the renderer are also forks (<code>kubohiroya/scratch-vm</code> and <code>kubohiroya/scratch-render</code>). The GUI fork's <code>package.json</code> pins them by SHA, and <code>site/source.json</code> also records the VM's SHA.</p>
   </div>
   <figure>
     <div class="canvas">
@@ -788,7 +789,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
   </figure>
 
   <div class="prose">
-    <p>As of 19 November 2026, the implementations for palettes, project tools, extension reviews and save conversion have also moved to existing independent packages. Plus Editor's <code>site/</code> keeps startup settings, pinned dependencies and wiring that passes GUI values and callbacks.</p>
+    <p>The implementations for palettes, project tools, extension reviews and save conversion have also moved to existing independent packages. Plus Editor's <code>site/</code> keeps startup settings, pinned dependencies and wiring that passes GUI values and callbacks.</p>
   </div>
   <div class="table-wrap"><table class="wide">
     <thead><tr><th>Feature owner</th><th>Implementation, state, wording and focused verification</th></tr></thead>
@@ -857,10 +858,29 @@ export const getHostIntegration = () =&gt;
     <figcaption><b>Fig. 9</b>UI parts are read directly from the bridge; settings and services are read from the integration object through helpers. The helpers decide the "absent" default in one place.</figcaption>
   </figure>
 
+  <h4 id="spec-2-rewrite">Build-time rewriting (an exception being phased out)</h4>
+  <div class="prose">
+    <p>The goal is to connect added features through sockets alone. For now, webpack loaders in <code>scripts/site/connect-*.cts</code> cover the places that have no socket yet. During the build, they replace specific lines of the pinned sources. The files of the fork and of the dependencies themselves stay unchanged. If a loader can't find the lines it expects, the build stops with an error.</p>
+    <p>These 17 loaders are to be reduced as follows. <strong>Don't add new ones.</strong> Names in the table omit <code>connect-</code> and <code>.cts</code>.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="wide">
+      <thead><tr><th>How to remove it</th><th>Loaders</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Move into the owning package</td><td><code>sprite-tabs</code> <code>document-edit-state</code></td><td>They rewrite Workbench and Document Editor sources. No fork change</td></tr>
+        <tr><td>Replace with a socket in the fork</td><td><code>project-export</code> <code>project-file-picker</code> <code>save-status</code> <code>menu-bar-controls</code> <code>project-save</code> <code>project-load-progress</code> <code>fonts-modal</code> <code>project-fetch</code> <code>editor-tab-title</code> <code>stage-fullscreen-routing</code></td><td>They rewrite GUI sources. The fork gains lines that call a socket</td></tr>
+        <tr><td>Sockets alone are not enough</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>These include addons imported from upstream and the sources of <code>scratch-paint</code>, <code>scratch-parser</code> and the VM. Decide case by case, including proposing fixes upstream</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>In the same way, <code>extension-add-copy-loader.cts</code> replaces wording in the extension review dialog. It is also to move into its owning package, <code>turbowarp-extension-security-dialog</code>.</p>
+  </div>
+
   <h3 id="spec-3">3. List of sockets</h3>
   <div class="prose">
     <p>The sockets the fork refers to, grouped by purpose. The left column is the name the fork writes after <code>getHostIntegration()?.</code>; the right column is the entry in the integration object. <code>menu-bar.jsx</code> and <code>extension-library.jsx</code> first store <code>getHostIntegration()</code> in a variable named <code>host</code>, so extract the current list by combining the two commands below in a checkout of the fork. <code>hostIntegration</code> is not a socket; it is the getter that hands the integration object to the <code>host…</code> helpers.</p>
-    <p>The call names in this table were rechecked on 19 November 2026 against the GUI pinned by <code>site/source.json</code>, <code>97b876ac206c2a7b6a4cd47a77e5827c70f3173a</code>. When changing wiring, compare it with <code>site/gui-integration/index.ts</code> and <code>site/plus-integration.ts</code>, then use the pinned-GUI integration tests below.</p>
+    <p>The table covers the GUI pinned by <code>guiRevision</code> in <code>site/source.json</code>. After updating the pin, run the commands in that checkout and compare the result with the table. When changing wiring, compare it with <code>site/gui-integration/index.ts</code> and <code>site/plus-integration.ts</code>, then use the pinned-GUI integration tests below.</p>
   </div>
   <pre><code>grep -rhoE "getHostIntegration\(\)\?\.[A-Za-z]+" src | sort | uniq -c
 grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containers/extension-library.jsx | sort -u</code></pre>
@@ -869,10 +889,10 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
       <thead><tr><th>Purpose</th><th>Name the fork reads</th><th>Integration object entry</th><th>Main callers</th></tr></thead>
       <tbody>
         <tr><th>Screen structure</th><td><code>EditorLayout</code> <code>StagePanel</code> <code>StageDisplayMenu</code> <code>TargetListLayout</code> <code>TargetListPanel</code> <code>SpriteGrid</code> <code>BackdropTile</code> <code>BackdropListActions</code> <code>BackpackSurface</code></td><td>(direct values)</td><td><code>gui.jsx</code> and others</td></tr>
-        <tr><th>Sprites and stage</th><td><code>wrapSpriteInfo</code> <code>spriteListClasses</code> <code>useSpriteCodeWindows</code> <code>attachSpriteCodeWorkspace</code> <code>attachStageInput</code> <code>attachStageMonitorDrag</code></td><td>(direct values)</td><td><code>sprite-info.jsx</code>, <code>stage.jsx</code> and others</td></tr>
-        <tr><th>Menus</th><td><code>renderFileMenu</code> <code>createFileMenuItem</code> <code>extensionInFileMenu</code> <code>renderProjectSearch</code> <code>ProjectInfoMenu</code> <code>renderStageControls</code></td><td>(direct values)</td><td><code>menu-bar.jsx</code>, <code>controls.jsx</code></td></tr>
+        <tr><th>Sprites and stage</th><td><code>wrapSpriteInfo</code> <code>spriteListClasses</code> <code>useSpriteCodeWindows</code> <code>attachSpriteCodeWorkspace</code> <code>attachStageInput</code> <code>attachStageMonitorDrag</code> <code>canSelectStageSprite</code> <code>canStartSpriteDrag</code></td><td>(direct values)</td><td><code>sprite-info.jsx</code>, <code>stage.jsx</code> and others</td></tr>
+        <tr><th>Menus</th><td><code>renderFileMenu</code> <code>createFileMenuItem</code> <code>extensionInFileMenu</code> <code>renderProjectSearch</code> <code>ProjectInfoMenu</code> <code>renderStageControls</code> <code>renderAccountControls</code></td><td>(direct values)</td><td><code>menu-bar.jsx</code>, <code>controls.jsx</code></td></tr>
         <tr><th>Workspace and blocks</th><td><code>createWorkspaceAttachment</code> <code>registerHostBlockShapes</code> <code>createBlocksWrapper</code> <code>getBlockEditorService</code> <code>attachHostScriptTransfer</code></td><td><code>attachToWorkspace</code> <code>registerBlockShapes</code> <code>blockEditor</code> <code>attachWorkspaceMinimap</code></td><td><code>gui.jsx</code>, <code>blocks.js</code>, <code>blocks.jsx</code></td></tr>
-        <tr><th>State</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code></td><td><code>modals</code></td><td><code>reducers/</code>, <code>vm-manager-hoc.jsx</code></td></tr>
+        <tr><th>State and project loading</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code> <code>openProjectInNewTab</code></td><td><code>modals</code></td><td><code>reducers/</code>, <code>vm-manager-hoc.jsx</code>, <code>sb-file-uploader-hoc.jsx</code></td></tr>
         <tr><th>Extension loading and review</th><td><code>installSecurityHost</code> <code>getPlusReviewedMode</code> <code>createPreviewVm</code> <code>hostLibraryTab</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>, <code>extension-library.jsx</code></td></tr>
         <tr><th>Input and translation</th><td><code>hostIgnoresKeyEvent</code> <code>hostTranslationsFor</code></td><td><code>shouldIgnoreKeyEvent</code> <code>translations</code></td><td><code>vm-listener-hoc.jsx</code>, <code>tw-translations/</code></td></tr>
         <tr><th>Touchpoints with addons</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code></td></tr>
@@ -880,6 +900,11 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><th>API for extensions</th><td><code>hostStageControls</code> <code>getBlockEditorService</code> <code>createPreviewVm</code></td><td><code>stageControls</code> <code>blockEditor</code></td><td><code>tw-extension-gui-api.js</code></td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="prose">
+    <p>The calls added by <a href="#spec-2-rewrite">build-time rewriting</a> use the names below. Those calls don't appear in the fork's source, so the commands above can't confirm them (<code>renderStageControls</code> is used in both).</p>
+    <p><code>bindPaletteExtensionLibrary</code> <code>bindProjectOpenTabStorage</code> <code>prepareProjectSb3Save</code> <code>projectFileOpened</code> <code>projectFileTypes</code> <code>renderCodeMenu</code> <code>renderEditMenu</code> <code>renderEditMenuRestore</code> <code>renderProjectFileWorkflow</code> <code>renderProjectSaveMenu</code> <code>renderStageControls</code> <code>saveProjectFromFileMenu</code> <code>serializeProjectForExport</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code> <code>webFontDialogs</code></p>
   </div>
 
   <h3 id="spec-4">4. Socket rules</h3>
@@ -946,6 +971,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><td><code>document</code></td><td>The editor's document. Don't use <code>window.document</code> directly, so separate windows also work</td></tr>
         <tr><td><code>getBlockly</code></td><td>A function returning ScratchBlocks. Waits until it is loaded</td></tr>
         <tr><td><code>getMessages</code></td><td>A function returning translations for the current language</td></tr>
+        <tr><td><code>projectFolderBlocks</code></td><td>The VM's <code>deserializeBlocks</code> and a <code>createBlockContainer</code> function, which the project folder and Git screens use to restore blocks</td></tr>
       </tbody>
     </table>
   </div>
@@ -1016,6 +1042,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
   <h3 id="spec-7">7. Startup flags</h3>
   <div class="prose">
     <p>Whether a feature is on is decided once at startup by the page's <code>twPlus…</code> URL query. <code>config/web-startup-feature-flags.ts</code> reads the URL, and <code>readStartupFeatureFlags</code> in <code>config/feature-flags.ts</code> returns a frozen object. <strong>These values must never come from project data.</strong></p>
+    <p><code>StandardLayout</code> is the one exception: when the URL doesn't set it, it follows the choice the user made in the menu, which is saved in the browser. With no saved choice it is on. <code>?newbie=1</code> turns it off and takes precedence over everything else.</p>
   </div>
   <figure>
     <div class="canvas">
@@ -1041,16 +1068,16 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <text x="380" y="104" text-anchor="middle" class="t-s t-warn">Never read from project data (SB3)</text>
       </svg>
     </div>
-    <figcaption><b>Fig. 12</b>Flags are read once from the URL at startup and never change afterwards.</figcaption>
+    <figcaption><b>Fig. 12</b>Flags are read from the URL once at startup. <code>StandardLayout</code> also consults the saved setting.</figcaption>
   </figure>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>Default</th><th>Flags (<code>twPlus</code> prefix omitted)</th></tr></thead>
       <tbody>
-        <tr><th>On (<code>=0</code> turns off)</th><td><code>ExtensionLoader</code> <code>ProjectTools</code> <code>PayloadFormats</code> <code>Splitter</code> <code>StandardLayout</code> (web default) <code>PaletteDeletePreview</code> <code>PaletteCategoryReorder</code> <code>ContextMenuIcons</code> <code>LocalGit</code> <code>WorkspaceMinimap</code> <code>StageCodePrewarm</code> <code>SaveWorkspace</code></td></tr>
-        <tr><th>Off (<code>=1</code> turns on)</th><td><code>SpriteProperties</code> <code>WindowLayout</code> <code>HorizontalBlockPalette</code> <code>StageDisplayMenu</code> (on with <code>StandardLayout</code>)</td></tr>
-        <tr><th>Needs another flag (on by default)</th><td><code>ManualProjectURI</code> (needs <code>ExtensionLoader</code>); <code>ExtensionFileMenu</code> (needs <code>StandardLayout</code>)</td></tr>
-        <tr><th>Needs another flag (<code>=1</code> turns on)</th><td><code>GitRestoreVersion</code> (needs <code>LocalGit</code>); <code>BackpackPopout</code> <code>InternalWindows</code> (need <code>WindowLayout</code>); <code>StagePanel</code> <code>TargetList</code> <code>SpriteCodeWindows</code> (need <code>WindowLayout</code> and <code>InternalWindows</code>)</td></tr>
+        <tr><th>On (<code>=0</code> turns off)</th><td><code>ExtensionLoader</code> <code>ProjectTools</code> <code>PayloadFormats</code> <code>Splitter</code> <code>StandardLayout</code> (web default) <code>PaletteDeletePreview</code> <code>PaletteCategoryReorder</code> <code>HorizontalBlockPalette</code> <code>ContextMenuIcons</code> <code>LocalGit</code> <code>StageCodePrewarm</code> <code>SaveWorkspace</code></td></tr>
+        <tr><th>Off (<code>=1</code> turns on)</th><td><code>SpriteProperties</code> <code>WindowLayout</code> <code>StageDisplayMenu</code> (on with <code>StandardLayout</code>)</td></tr>
+        <tr><th>Needs another flag (on by default)</th><td><code>ManualProjectURI</code> (needs <code>ExtensionLoader</code>); <code>ExtensionFileMenu</code> <code>WorkspaceMinimap</code> (need <code>StandardLayout</code>); <code>GitRestoreVersion</code> (needs <code>LocalGit</code>)</td></tr>
+        <tr><th>Needs another flag (<code>=1</code> turns on)</th><td><code>NewProjectSb3Format</code> (needs <code>ProjectTools</code>); <code>BackpackPopout</code> <code>InternalWindows</code> (need <code>WindowLayout</code>); <code>StagePanel</code> <code>TargetList</code> <code>SpriteCodeWindows</code> (need <code>WindowLayout</code> and <code>InternalWindows</code>)</td></tr>
       </tbody>
     </table>
   </div>
@@ -1061,18 +1088,22 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
       <li><strong>Default enablement:</strong> <code>site/addon-manifests.ts</code> replaces the fork's <code>generated/addon-manifests</code> through a webpack alias. It enables addons tagged "recommended" plus <code>hide-delete-button</code> and <code>block-palette-icons</code> by default, and keeps <code>hide-flyout</code> off. Choices the user makes in the settings page take precedence.</li>
       <li><strong>Startup wait:</strong> For addons listed in <code>awaitStartupAddons</code>, the runner waits for them to start before moving on.</li>
       <li><strong>Context menus:</strong> <code>createBlockContextMenu</code> in <code>api.js</code> passes items through <code>finalizeHostTransferMenu</code> before finalizing them. This is where the script transfer menu is added.</li>
+      <li><strong>No more source rewriting.</strong> To connect a place that has no socket, open one or change the owning package; don't add another <code>connect-*.cts</code>.</li>
     </ul>
   </div>
 
   <h3 id="spec-9">9. Verification</h3>
   <p>Verify a changed feature in its owning package and limit Plus Editor checks to affected integration boundaries. The commands below are options, not a requirement to repeat every check for a documentation edit or publication alone. Current CI runs unit and integration checks and builds; browser E2E runs locally in headless mode during development.</p>
+  <p>Tests of a feature's behavior belong in the package that owns the feature. Plus Editor keeps only minimal tests of version pins and GUI wiring, plus the checks that enforce where features live.</p>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>Command</th><th>What it checks</th></tr></thead>
       <tbody>
         <tr><td><code>npm test</code></td><td>Unit tests for this repository (<code>node --test --import ./test/asset-hooks.ts test/*.test.ts</code>). <code>test/plus-integration.test.ts</code> pins each entry of the integration object</td></tr>
         <tr><td><code>E2E_GUI_ROOT=… npm run test:gui-integration</code></td><td>The pinned fork has no files upstream lacks; socket semantics; relocated tests</td></tr>
-        <tr><td><code>node --test test/package/feature-ownership.test.ts</code></td><td>Migrated adapters contain no local UI, classes or feature state</td></tr>
+        <tr><td><code>E2E_GUI_ROOT=… npm run test:extension-host</code></td><td>Wiring for extension loading, the extension library, the Packager and block editing, against the pinned GUI's VM</td></tr>
+        <tr><td><code>E2E_GUI_ROOT=… npm run test:project-tools</code></td><td>Project tools wiring and startup flags</td></tr>
+        <tr><td><code>npm run test:package</code></td><td>Contents of the built npm package, and checks on where features live. <code>feature-ownership.test.ts</code> confirms that migrated adapters contain no local UI, classes or feature state, and that <code>site/</code> contains no Japanese wording</td></tr>
         <tr><td><code>npm run typecheck</code></td><td>Type checking</td></tr>
         <tr><td><code>E2E_GUI_ROOT=… npm run build:pages</code></td><td>The distribution build. Also set <code>TW_PLUS_PACKAGER_ROOT</code> to the pinned Packager checkout. Compare <code>revision</code> in <code>build-info.json</code> with the pinned GUI and <code>siteRevision</code> with the full target Plus Editor SHA</td></tr>
         <tr><td><code>npm run test:e2e</code></td><td>Integration E2E with Playwright</td></tr>
@@ -1229,7 +1260,7 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
     </li>
     <li>
       <h5 id="howto-3-3">Raise the version and publish to npm</h5>
-      <p>Each package publishes to npm from its own repository, and the trigger differs per repository. Most publish through GitHub Actions trusted publishing (OIDC) when a version bump in <code>package.json</code> reaches main and that version is not yet on npm. <code>turbowarp-plus-editor-git</code> publishes when a <code>v&lt;version&gt;</code> tag is pushed. Publish the first version of a new package by hand, then configure its Trusted Publisher on npm (trusted publishing can only be set up for an existing package). Don't bundle tgz files into Plus Editor.</p>
+      <p>Each package publishes to npm from its own repository, and the trigger differs per repository. Most publish through GitHub Actions trusted publishing (OIDC) when a version bump in <code>package.json</code> reaches main and that version is not yet on npm. <code>turbowarp-plus-editor-git</code>, <code>-project-folder</code> and <code>-guide</code> publish when a <code>v&lt;version&gt;</code> tag is pushed. Check each repository's <code>.github/workflows/release.yml</code> for its trigger. Publish the first version of a new package by hand, then configure its Trusted Publisher on npm (trusted publishing can only be set up for an existing package). Don't bundle tgz files into Plus Editor.</p>
     </li>
     <li>
       <h5 id="howto-3-4">(D only) Open a socket in the fork</h5>
@@ -1310,6 +1341,7 @@ if (controls) {
     <li>Find and rewrite upstream's DOM by class name (that is the addon approach; use a socket if one exists)</li>
     <li>Import GPL code (the fork, or Plus Editor's <code>site/</code>) from a package</li>
     <li>Bundle packages into Plus Editor as tgz files</li>
+    <li>Rewrite sources with <code>scripts/site/connect-*.cts</code> instead of opening a socket</li>
   </ul>
   <h3 id="howto-6">6. Notes for maintainers of this repository</h3>
   <div class="callout warn">
