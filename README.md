@@ -185,6 +185,16 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_u
 
 With the npm package, `createEditorURL({projectURL, compareURL})` makes the same link.
 
+### Opening a project with its history
+
+Point `history_url` at a ZIP of the project folder, `.git` included, and the Git panel shows the history of the project in `project_url`. Choose a version to see the blocks it changed.
+
+```text
+https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=en&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-plus-editor%2Fsamples%2Fstar-before.en.sb3&history_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-plus-editor%2Fsamples%2Fstar-history.en.zip
+```
+
+The history can only be read. It is not saved to the device or the browser, and GitHub is not contacted. Both files must be on the same site as Plus Editor. Loading another project removes the history.
+
 <a id="edit-button"></a>
 ## “Edit in TurboWarp Plus Editor” button
 

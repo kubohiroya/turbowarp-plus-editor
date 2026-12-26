@@ -189,6 +189,16 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_u
 
 npmパッケージでは `createEditorURL({projectURL, compareURL})` で同じリンクを作れます。
 
+### 作品の履歴を付けて開く
+
+`history_url` に、作品フォルダを `.git` ごと固めたZIPを指定すると、`project_url` の作品の履歴がGitパネルに出ます。版を選ぶと、その版で変わったブロックを見られます。
+
+```text
+https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?lang=ja&project_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-plus-editor%2Fsamples%2Fstar-before.sb3&history_url=https%3A%2F%2Fkubohiroya.github.io%2Fturbowarp-plus-editor%2Fsamples%2Fstar-history.zip
+```
+
+履歴は読み取り専用です。PCにもブラウザーにも保存せず、GitHubにもつなぎません。作品と履歴は、どちらもPlus Editorと同じサイトに置いたファイルに限ります。別の作品を読み込むと、履歴は外れます。
+
 <a id="edit-button"></a>
 ## 「TurboWarp Plus Editorで編集」ボタン
 
