@@ -141,8 +141,8 @@
     },
     {
       "from": "test/unit/extension-security/plus-library.test.cjs",
-      "to": "test/gui-integration/unit/extension-security/plus-library.test.cts",
-      "disposition": "moved"
+      "to": "@kubohiroya/turbowarp-plus-editor-workbench: test/gui-library.test.ts",
+      "disposition": "replaced by the test of extendLibrary in the Workbench package"
     },
     {
       "from": "test/unit/extension-security/runtime-disposed.test.cjs",
