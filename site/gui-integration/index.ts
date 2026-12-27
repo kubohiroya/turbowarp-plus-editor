@@ -77,9 +77,10 @@ export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
 // The Code menu runs its commands in the code area beside the menu bar. The Panels menu follows it.
 export const renderCodeMenu = props => React.createElement(React.Fragment, null,
-    renderCodeCommands({...props, inspectData: inspectorCommand(),
+    renderCodeCommands({...props,
         getCode: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon}),
-    renderPanelMenu({...props, inspectData: inspectorCommand()}));
+    renderPanelMenu({...props, inspectData: inspectorCommand(),
+        stageControls: hostStageControls(props.vm, hostIntegration())}));
 export const renderEditMenuRestore = label => renderRestoreLabel(label, renderMenuIcon);
 export {ProjectInfoMenu} from '../project-tools/info-menu.tsx';
 const getProjectSearchMessages = () => window.ScratchBlocks?.Msg ?? {};
@@ -160,12 +161,7 @@ export const setDebuggerMenuButton = (vm: object, element: HTMLElement | null) =
     if (isObservedProjectVersion(window)) return false;
     const service = hostStageControls(vm, hostIntegration());
     if (!service) return false;
-    // The workbench styles and drives the add-on's button by these marks, not by the GUI's class names.
-    const mark = (selector: string, attribute: string) =>
-        element?.querySelectorAll(selector).forEach(node => node.setAttribute(attribute, ''));
-    mark('[class*="stage-header_stage-button"]:not([class*="stage-header_stage-button-icon"])', 'data-tw-stage-button');
-    mark('[class*="stage-header_stage-button-icon"]', 'data-tw-stage-button-icon');
-    mark('[class*="button_content"]', 'data-tw-stage-button-content');
+    // Not shown: the Panels menu opens the debugger and reads the add-on's unread mark from this button.
     service.setDebuggerButton(element);
     return true;
 };

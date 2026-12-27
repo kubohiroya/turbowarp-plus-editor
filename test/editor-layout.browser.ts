@@ -15,7 +15,7 @@ const types = {
     '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json',
     '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm'
 };
-const origin = 'http://layout.test';
+const origin = 'http://layout.localhost';
 
 /** The layout the editor saved last, read from IndexedDB without creating the database. */
 const readSavedLayout = (page: Page) => page.evaluate(async () => {
@@ -602,7 +602,7 @@ test('extension controls sit at the end of the menu bar and the stage can still 
     await expect(camera).toBeVisible();
 });
 
-test('the enabled debugger opens from its own menu bar button, outside the extension controls', {timeout: 30_000}, async t => {
+test('the debugger opens from the Panels menu and has no menu bar button', {timeout: 30_000}, async t => {
     const page = await openBrowser(t, path.join(pinnedGui(), 'build'), buildPrefix);
     const editor = origin + buildPrefix + 'editor.html?lang=en';
     const group = page.getByRole('group', {name: 'Extension controls', exact: true});
@@ -611,8 +611,8 @@ test('the enabled debugger opens from its own menu bar button, outside the exten
     await expect(projectInfoMenuButton(page)).toBeVisible();
     await expect(debuggerButton).toHaveCount(0);
     await expect(group).toHaveCount(0);
-    // The stage recorder is on by default and stands on its own in the same way: a round 🎥 of the
-    // row's height, not a text item after the File menu and not in the extension tray.
+    // The stage recorder is on by default and stands on its own: a round 🎥 of the row's height, not a
+    // text item after the File menu and not in the extension tray.
     const record = page.getByRole('button', {name: 'Record', exact: true});
     await expect(record).toHaveText('🎥');
     await expect(page.locator('.sa-record')).toHaveCount(0);
@@ -630,38 +630,27 @@ test('the enabled debugger opens from its own menu bar button, outside the exten
     await settings.close();
     await page.reload();
 
-    // The debugger is always on the bar once enabled, so it stands on its own: with no project
-    // extensions there is no tray at all, and the button is a round 🐞 of the row's height, the mark the
-    // editor uses for debugging.
-    const open = page.getByRole('button', {name: 'Debugger', exact: true});
-    await expect(open).toBeVisible();
-    await expect(debuggerButton).toHaveCount(1);
+    // The enabled debugger adds nothing to the menu bar: the Panels menu opens it.
+    await expect(record).toBeVisible();
+    const panels = page.locator('[class*="menu-bar_"]').getByText('Panels', {exact: true}).first();
+    await panels.click();
+    await page.locator('.tw-project-file-menu__submenu-trigger').filter({hasText: 'Debugger'}).click();
+    await page.getByRole('menuitemradio', {name: 'Show in a tab'}).click();
+    await expect(debuggerButton).toHaveCount(0);
     await expect(group).toHaveCount(0);
-    const bounds = await open.boundingBox();
-    assert.deepEqual([bounds.width, bounds.height], [32, 32]);
-    assert.equal(await open.evaluate(element =>
-        getComputedStyle(element.querySelector('[class*="button_content"]'), '::before').content), '"🐞"');
-    await expect(open.locator('img')).toBeHidden();
 
-    // Stage launcher, recorder, debugger and extension tray follow one another in that order.
+    // Stage launcher, recorder and extension tray follow one another in that order.
     await page.evaluate(() => {
         const dock = document[Symbol.for('@kubohiroya/turbowarp-app-shell/runtime-controls-dock/v1')];
         dock.stageControls.addButton({id: 'camera', label: 'Camera', icon: '📷', onClick() {}}).update({visible: true});
     });
     await expect(group).toBeVisible();
-    await expect(group.locator('.sa-debugger-container')).toHaveCount(0);
     const launcher = await page.getByRole('button', {name: 'Run view opening options'}).boundingBox();
     const tray = await group.boundingBox();
-    const debuggerBounds = await open.boundingBox();
     const recordBounds = await record.boundingBox();
     assert.ok(launcher.x + launcher.width <= recordBounds.x);
-    assert.ok(recordBounds.x + recordBounds.width <= debuggerBounds.x);
-    assert.ok(debuggerBounds.x + debuggerBounds.width <= tray.x);
+    assert.ok(recordBounds.x + recordBounds.width <= tray.x);
     assert.equal(tray.height, 32);
-
-    await expect(page.locator('[data-plus-stage-frame]').locator('.sa-debugger-container')).toHaveCount(0);
-    await open.focus();
-    await page.keyboard.press('Enter');
     // It opens as a workspace tab, and closing the tab closes the debugger.
     const panel = page.locator('.sa-debugger-interface');
     const tab = page.locator('.dv-tab').filter({hasText: 'Debugger'});
