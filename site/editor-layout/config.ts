@@ -1,5 +1,5 @@
 import {createLayoutPreference} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
-import type {ExternalYamlFilePort} from '@kubohiroya/turbowarp-plus-editor-document-editor';
+import type {ExternalEditorPort, ExternalYamlFilePort} from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {connectDesktopWorkspaceLayouts, type DesktopWorkspaceLayouts} from './desktop-workspace-layout.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
 
@@ -18,6 +18,7 @@ export const dockviewSpriteTabsEnabled = layoutFlags.standardLayout &&
 const desktopHost = typeof window !== 'undefined' && (window as Window & {
     EditorPreload?: {
         externalYaml?: ExternalYamlFilePort;
+        externalEditor?: ExternalEditorPort | null;
         localGitAuthor?(): Promise<unknown>;
         /** The key the Dockview layout of an opened SB3 is kept under. */
         workspaceProjectKey?(fileId: string): string | null;
@@ -28,6 +29,8 @@ const desktopHost = typeof window !== 'undefined' && (window as Window & {
 export const dockviewMultiViewEnabled = dockviewSpriteTabsEnabled && startupParams.get('twPlusDockview') !== '0' &&
     (!desktopHost || Boolean(desktopHost.externalYaml) || typeof desktopHost.localGitAuthor === 'function');
 export const externalYamlPort = dockviewMultiViewEnabled && desktopHost && desktopHost.externalYaml;
+// TurboWarp Plus Desktop opens the working copies of project folder files itself; a browser uses the loopback companion.
+export const externalEditorPort = desktopHost ? desktopHost.externalEditor ?? undefined : undefined;
 export const desktopProjectKey = desktopHost && desktopHost.workspaceProjectKey;
 export const desktopWorkspaceLayoutStore = desktopHost?.workspaceLayouts ?
     connectDesktopWorkspaceLayouts(desktopHost.workspaceLayouts) : undefined;
