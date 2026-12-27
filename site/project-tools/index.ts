@@ -1,5 +1,6 @@
 import {layoutPreference} from '../editor-layout/config.ts';
 import {createProjectTools} from '@kubohiroya/turbowarp-plus-editor-workbench/project-tools';
+import {plusCatalog} from '../plus-catalog.ts';
 import {installProjectProperties} from './properties.ts';
 import {createProjectDialogs} from './dialog.ts';
 import {installEditorExtensionHost} from '../extension-host/editor-host.ts';
@@ -20,6 +21,7 @@ declare const __TW_PLUS_PROJECT_PARSER__: Parameters<typeof createSharedProjectP
 declare const __TW_PLUS_PROJECT_VALIDATOR__: Parameters<typeof createSharedProjectParser>[1];
 
 const tools = createProjectTools({
+    extensionCatalog: plusCatalog,
     layoutPreference,
     installEditorExtensionHost, installProjectProperties, createProjectDialogs, editorProjectArchives,
     projectToolsEnabled: PROJECT_TOOLS_ENABLED, manualProjectURIEnabled: MANUAL_PROJECT_URI_ENABLED,
