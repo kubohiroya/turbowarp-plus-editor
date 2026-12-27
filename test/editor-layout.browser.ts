@@ -1864,6 +1864,8 @@ test('the project information menu stays above the block palette', {timeout: 45_
     await page.goto(secureOrigin + buildPrefix + 'editor.html?lang=en&twPlusDockview=0');
 
     const sprites = page.getByRole('button', {name: 'Reveal sprite list', exact: true});
+    // Loading the project draws the list again, with its first pin.
+    await expect(page.locator('[data-backdrop-placement] img').first()).toBeVisible();
     await page.getByRole('button', {name: 'Pin sprite list', exact: true}).press('Enter');
     await sprites.press('Escape');
     await page.getByRole('button', {name: 'Motion', exact: true}).click();
@@ -1914,12 +1916,16 @@ test('the editor layout menu opens the live block palette and the Dockview panel
     await expect(toolbox).toBeVisible();
     await expect(categories.getByRole('button', {name: 'Motion', exact: true}).locator('span'))
         .toHaveCSS('background-image', /^url\(/);
+    // Each group opens in a window of its own when it is pressed.
     const move = palette.getByRole('button', {name: /^move 10 steps$/i});
+    await expect(move).toHaveCount(0);
+    await categories.getByRole('button', {name: 'Motion', exact: true}).click();
     await expect(move.locator('svg')).toBeVisible();
     await move.click();
     await expect(blocks).toHaveCount(1);
     await categories.getByRole('button', {name: 'Pen', exact: true}).click();
-    await expect(palette.getByRole('group', {name: 'Pen', exact: true})).toBeVisible();
+    await expect(palette.getByRole('region', {name: 'Pen', exact: true})).toBeVisible();
+    await expect(move).toHaveCount(0);
     await categories.getByRole('button', {name: 'Motion', exact: true}).click();
     await move.click();
     await expect(blocks).toHaveCount(2);
