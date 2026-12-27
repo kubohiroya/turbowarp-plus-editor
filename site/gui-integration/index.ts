@@ -15,13 +15,13 @@ import {stageLauncherSlot, stageLauncherSlotClass} from '../editor-layout/contex
 import {createSpriteInfoAdapter} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 import '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties.css';
 import {createFileMenuItem as createIconFileMenuItem} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
-import {canSelectStageSprite, canStartSpriteDrag, projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle,
+import {canSelectStageSprite, canStartSpriteDrag, projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, restoreProjectTitle,
     prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
 import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
 import {connectProjectSave as connectSave} from '@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
-export {canSelectStageSprite, restoreProjectTitle} from '../project-tools/index.ts';
+export {canSelectStageSprite} from '../project-tools/index.ts';
 // The workspace hub asks the other tabs first (turbowarp-plus-editor#991); without a hub it is the tools' own preparation.
 export const prepareProjectSb3Save = withSaveArbitration(prepareToolsSave);
 import {projectFolderOpenRemote, projectFolderWorkflows} from '../project-folder-host.ts';
@@ -105,7 +105,10 @@ export const extendSecurityManager = (SecurityManager, parts) => connect(state =
     }, onDisposeError: error => console.error('Could not dispose the extension host', error)}));
 export * from './lib/tw-plus-extension-permissions.ts';
 export * from './lib/tw-plus-extension-load-failure.ts';
-export {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
+import {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
+import {extendVMManager as extendProjectLoad} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
+export {reduceProjectState} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
+export const extendVMManager = VMManager => extendProjectLoad(VMManager, {loaded: restoreProjectTitle, recoverLoad: recoverProjectLoad});
 export {default as getBlockEditorService} from './lib/tw-block-editor-service.ts';
 export {default as createPreviewVm} from './lib/tw-preview-vm.ts';
 import createBlocksWrapper from './containers/tw-plus-blocks.tsx';
@@ -264,8 +267,9 @@ const projectFileTypes = [
     {description: 'Scratch 3 Project', accept: {'*/*': ['.sb3']}},
     {description: 'Scratch 1 and 2 Projects', accept: {'*/*': ['.sb', '.sb2']}}
 ];
-export const extendFileUploader = Uploader => extendUploader(Uploader, {fileTypes: projectFileTypes,
-    openInNewTab: openProjectInNewTab, loadedTitle: loadedProjectTitle, fileOpened: projectFileOpened});
+export const extendFileUploader = (Uploader, {closeLoadingProject}) => extendUploader(Uploader, {fileTypes: projectFileTypes,
+    openInNewTab: openProjectInNewTab, loadedTitle: loadedProjectTitle, fileOpened: projectFileOpened,
+    recoverLoad: error => recoverProjectLoad(error, () => window.ReduxStore.dispatch(closeLoadingProject()))});
 
 // Overwriting and saving into the project folder collect other windows' edits first, as Save As does.
 const collectingSaves = (storage, folder) => collectBeforeSaving(storage, folder, () => flushPendingSurfaceEdits());

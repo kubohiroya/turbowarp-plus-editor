@@ -34,7 +34,6 @@ const plusBlockEditor = createPlusBlockEditor({styles: blockEditorStyles});
 declare const __TW_PLUS_ADDON_SETTINGS__: EventTarget & {setAddonEnabled(id: string, enabled: boolean): void};
 import {installProjectToolsHost, projectScreenState, projectToolsOwnKeyEvent} from './project-tools/index.ts';
 import {plusSecurityReview} from './extension-host/review.ts';
-import {stoppedProjectLoadState} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-failure';
 import {extensionLibraryTranslations} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
 import {extensionLoadErrors} from './extension-host/load-errors.ts';
 import {createPlusLibraryTab} from './extension-library/tab.ts';
@@ -278,8 +277,6 @@ export const createPlusIntegration = ({
      * its lock and the extensions it already trusts, and hands all of that in.
      */
     securityReview,
-    createCancelSecurityLoad: (initial, _defaultProjectId, states, current) =>
-        stoppedProjectLoadState(initial, states, current),
     extensionLoadErrors,
     /**
      * Whether the editor should leave a key event alone because it happened inside this
