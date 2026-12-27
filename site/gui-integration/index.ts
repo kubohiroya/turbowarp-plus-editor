@@ -12,9 +12,12 @@ import {dockviewMultiViewEnabled, externalYamlPort, stageLauncherEnabled, layout
 import {stageLauncherSlot, stageLauncherSlotClass} from '../editor-layout/context.ts';
 import {createSpriteInfoAdapter} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 import '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties.css';
-import {createFileMenuItem as createIconFileMenuItem, renderExtensionFileMenu} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
-import {projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, renderFileMenu as renderProjectFileMenu,
+import {createFileMenuItem as createIconFileMenuItem} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
+import {projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle,
     prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
+import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
+import {connectProjectSave as connectSave} from '@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection';
+import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 export {canSelectStageSprite, canStartSpriteDrag, projectFileOpened} from '../project-tools/index.ts';
 // The workspace hub asks the other tabs first (turbowarp-plus-editor#991); without a hub it is the tools' own preparation.
@@ -36,7 +39,7 @@ import '@kubohiroya/turbowarp-plus-editor-workbench/project-search.css';
 import '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls.css';
 import {collectBeforeSaving, projectSaveShortcut} from '@kubohiroya/turbowarp-plus-editor-workbench/project-file-dialogs';
 import {GitFileMenu} from '@kubohiroya/turbowarp-plus-editor-git';
-import {projectFolderActions, renderProjectFolderMenu} from '@kubohiroya/turbowarp-plus-editor-project-folder';
+import {projectFolderActions} from '@kubohiroya/turbowarp-plus-editor-project-folder';
 import {attachRestartIndicator} from '@kubohiroya/turbowarp-plus-editor-workbench/restart-indicator';
 import StageControlsView from '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls-view';
 import {attachBackpackDrop, receiveBackpackDrop} from '../editor-backpack/index.tsx';
@@ -227,20 +230,16 @@ const externalYamlMenuAction = (vm, locale) => {
     }
     return entry.action;
 };
-const renderExternalYamlMenu = ({vm, locale, MenuItem, MenuSection, onRequestClose}) => {
-    const action = externalYamlMenuAction(vm, locale);
-    if (!action) return null;
-    return React.createElement(MenuSection, null,
-        React.createElement(MenuItem, {command: 'open-external-yaml', onClick: () => {
-            onRequestClose();
-            void action.open();
-        }}, action.label));
-};
-export const renderFileMenu = startup.standardLayout ? props => React.createElement(React.Fragment, null,
-    renderProjectFileMenu(props), renderProjectFolderMenu(React.createElement, props), React.createElement(GitFileMenu, props),
-    renderExternalYamlMenu(props), extensionInFileMenu && renderExtensionFileMenu(props)) : undefined;
 
 export {serializeProjectForExport} from '../packager/handoff.ts';
+export {ProjectLoadProgress} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-progress-view';
+// The stage's fullscreen keeps the editor's URL.
+export const keepEditorPathInFullscreen = true;
+// The web editor reads a project URL through the Workbench; Desktop keeps the GUI's own fetch.
+export const loadProjectUrl = typeof EditorPreload === 'undefined' ?
+    load => withWaitCursor([document], () => load(fetchProjectUrl)) : undefined;
+export const connectProjectSave = (component, downloadBlob) => connectSave(component, downloadBlob,
+    {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu});
 
 export const projectFileTypes = [
     {description: 'Scratch 3 Project', accept: {'*/*': ['.sb3']}},

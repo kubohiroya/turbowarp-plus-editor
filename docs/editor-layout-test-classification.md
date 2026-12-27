@@ -175,6 +175,8 @@ sprite-panes の実 SpriteAssetPane とCSSで、所有範囲の説明、変数/�
 
 「Add a system font」は scratch-gui の通常のシステムフォント画面と実paint editorが所有し、fontsパッケージのWebフォントとは異なる。上流ではPlusホストを使わず、native paintのメニューからフォントを追加し、別assetのドロップダウンで選択できることをヘッドレスで確認する。[scratch-gui #186](https://github.com/kubohiroya/scratch-gui/pull/186) の [上流CI](https://github.com/kubohiroya/scratch-gui/actions/runs/45714621589) で新ケースの実行・成功（skip 0）を確認し、developへマージ済み。
 
+2026-12-27 に、このケースは [scratch-gui #197](https://github.com/kubohiroya/scratch-gui/pull/197) でフォークから外した。本家にもある機能を確かめるもので、対応するフォーク独自の変更がないため、本家との差分を減らすことを優先した。以後、システムフォントの追加と選択を自動で確かめるテストはない。
+
 Plus EditorではPlusボタンから costume/backdrop の各フォント画面が開き、編集対象や未保存状態が変わらないこと、および日本語classic起動で既存paint画面に接続できることを保持する。切り戻しはPlus Editorの追加・選択シナリオを先に復元する。元ファイルは通常のPlus Editor CI対象外のため時短は計上しない。
 
 ## 起動時の実行画面メニュー（#823・分類14）

@@ -127,6 +127,11 @@ injections.__TW_PLUS_REVISION_GUI__ = [path.join(gui, 'src/containers/gui.jsx'),
 injections.__TW_PLUS_REVISION_APP_STATE__ = [path.join(gui, 'src/lib/app-state-hoc.jsx'), 'default'];
 injections.__TW_PLUS_REVISION_RUN_ADDONS__ = [path.join(gui, 'src/addons/entry.js'), 'default'];
 injections.__TW_PLUS_REVISION_PROJECT_STATE__ = path.join(gui, 'src/reducers/project-state.js');
+injections.__TW_PLUS_EDITOR_INTERFACE__ = [path.join(gui, 'src/playground/render-interface.jsx'), 'default'];
+injections.__TW_PLUS_EDITOR_RENDER__ = [path.join(gui, 'src/playground/app-target.js'), 'default'];
+injections.__TW_PLUS_CONNECT_BLOCKS__ = [path.join(gui, 'src/lib/blocks.js'), 'default'];
+injections.__TW_PLUS_DYNAMIC_BLOCK__ = [path.join(gui, 'src/lib/define-dynamic-block.js'), 'default'];
+injections.__TW_PLUS_THEME__ = [path.join(gui, 'src/lib/themes/index.js'), 'Theme'];
 injections.__TW_PLUS_REVISION_BLOCKLY__ = [path.join(gui, 'src/lib/tw-lazy-scratch-blocks.js'), 'default'];
 injections.__TW_PLUS_REVISION_DESERIALIZE_BLOCKS__ = [hostRequire.resolve('scratch-vm/src/serialization/sb3.js'), 'deserializeBlocks'];
 if (saveCommitEntry) {
@@ -156,42 +161,6 @@ if (historyPreview || rootRequire('./package.json').devDependencies['@kubohiroya
     historySources.push(path.dirname(traceEntry), path.dirname(playbackEntry));
 }
 config.plugins.push(new (hostRequire('webpack').ProvidePlugin)(injections));
-config.module.rules.push({
-    include: ['fonts-modal.jsx', 'manage-font.jsx'].map(file =>
-        fs.realpathSync(path.join(gui, 'src/components/tw-fonts-modal', file))),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-fonts-modal.cts')
-});
-config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/containers/sb3-downloader.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-project-save.cts')
-});
-config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/components/menu-bar/menu-bar.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-menu-bar-controls.cts')
-});
-config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/components/menu-bar/tw-save-status.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-save-status.cts')
-});
-config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/lib/sb-file-uploader-hoc.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-project-file-picker.cts')
-});
-config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/lib/tw-packager-integration-hoc.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-project-export.cts')
-});
-config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/lib/tw-state-manager-hoc.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-stage-fullscreen-routing.cts')
-});
 // Local integration tests can use a built Workbench checkout before its npm release.
 const localWorkbench = process.env.TW_PLUS_WORKBENCH_PREVIEW_ROOT;
 if (localWorkbench && !path.isAbsolute(localWorkbench)) throw new Error('Expected an absolute Workbench path');
@@ -203,21 +172,6 @@ if (workbenchExports['./panel-host']) {
     config.plugins.push(new (hostRequire('webpack').ProvidePlugin)({
         __TW_PLUS_PANEL_HOST__: workbenchPackage.resolve('@kubohiroya/turbowarp-plus-editor-workbench/panel-host')
     }));
-}
-if (!process.env.TW_PLUS_DESKTOP_SOURCE) {
-    // Give only the GUI project URL fetcher the browser host's URL resolution.
-    config.module.rules.push({
-        include: fs.realpathSync(path.join(gui, 'src/lib/project-fetcher-hoc.jsx')),
-        enforce: 'pre',
-        use: path.join(__dirname, 'connect-project-fetch.cts')
-    });
-    // The web editor supplies its own project-title callback at the existing mount.
-    config.module.rules.push({
-        include: fs.realpathSync(path.join(gui, 'src/playground/editor.jsx')),
-        enforce: 'pre',
-        use: {loader: path.join(__dirname, 'connect-editor-tab-title.cts'),
-            options: {projectView: Boolean(workbenchExports['./project-view'])}}
-    });
 }
 // Resolve shared packages to the host's copies, once.
 //
@@ -402,6 +356,10 @@ config.module.rules.push({
     use: ['style-loader', {loader: 'css-loader', options: {modules: false}},
         path.join(__dirname, 'load-preview-reload-css.cts')]
 });
+if (!process.env.TW_PLUS_DESKTOP_SOURCE) {
+    // The web editor's page mounts the GUI with this distribution's title and project view.
+    config.entry.editor = [path.join(gui, 'src/playground/import-first.js'), path.join(siteSource, 'editor-page.tsx')];
+}
 config.entry['git-project-preview'] = path.join(siteSource, 'git-project-preview-player.tsx');
 config.plugins.push(new (hostRequire('html-webpack-plugin'))({
     chunks: ['git-project-preview'],
@@ -431,11 +389,6 @@ config.module.rules.push({test: /\.tsx?$/, include: [
     siteSource,
     path.resolve(__dirname, '../desktop'), workbenchSource
 ], loader: path.join(__dirname, 'transpile-local-typescript.cts')});
-config.module.rules.push({
-    include: path.join(gui, 'src/components/loader/loader.jsx'),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-project-load-progress.cts')
-});
 const vmRequire = createRequire(hostRequire.resolve('scratch-vm/package.json'));
 config.module.rules.push({
     include: vmRequire.resolve('scratch-parser'),

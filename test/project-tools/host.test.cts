@@ -139,9 +139,9 @@ test('real VM streams Standard and Plus saves from a verified snapshot', async (
 });
 
 test('the pinned GUI prepares a save before opening its writable and honors an explicit save override', async () => {
-    const patch = require('../../scripts/site/connect-project-save.cts');
+    const {connectProjectSave} = await import('@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection');
     const source = readFileSync(join(root, 'src/containers/sb3-downloader.jsx'), 'utf8');
-    const {code} = transformSync(patch(source), {loader: 'jsx', format: 'cjs'});
+    const {code} = transformSync(source, {loader: 'jsx', format: 'cjs'});
     const steps = [];
     const digestError = new Error('Extension digest mismatch');
     let valid = false;
@@ -157,8 +157,8 @@ test('the pinned GUI prepares a save before opening its writable and honors an e
         };
     };
     const modules = {
-        '../addons/hooks.js': {getHostIntegration: () => ({prepareProjectSb3Save: prepare})},
-        '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor': {withWaitCursor: (_documents, run) => run()},
+        '../addons/hooks.js': {getHostIntegration: () => ({connectProjectSave: (component, download) =>
+            connectProjectSave(component, download, {document: undefined, prepare})})},
         'react-redux': {connect: () => component => component},
         '../lib/tw-file-system-access': {getShowSaveFilePicker: () => undefined},
         '../lib/download-blob': () => { steps.push('download'); }

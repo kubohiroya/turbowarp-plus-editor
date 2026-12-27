@@ -25,6 +25,7 @@
     "site/editor-layout/stage-display-menu.tsx",
     "site/editor-layout/stage-panel.tsx",
     "site/editor-layout/target-list.tsx",
+    "site/editor-page.tsx",
     "site/editor-views/code-popout.tsx",
     "site/editor-views/desktop-code.ts",
     "site/extension-host/builtins.ts",

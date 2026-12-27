@@ -23,6 +23,6 @@
 ## 本リポジトリに関わる決定
 
 - 既定で有効にする（段階1・2）。結線のコミットを戻すと、従来の単独のタブの動作に戻る。
-- 保存の口 `prepareProjectSb3Save` に、`scripts/site/connect-project-save.cts` が4つ目の引数で保存先を渡す（2026-12-08 合意）。
+- 保存の口 `prepareProjectSb3Save` に、Workbench の `connectProjectSave` が4つ目の引数で保存先を渡す（2026-12-08 合意）。
 - 作品フォルダの保存は `saveWithLock` を包んで調停する。
 - Desktop は段階1の対象外とする（2026-12-08 合意）。
