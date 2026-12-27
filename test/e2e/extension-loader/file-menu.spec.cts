@@ -1,4 +1,5 @@
 const {test, expect} = require('./fixtures.cts');
+const {dismissDownloadNotice} = require('./catalog.cts');
 const Zip = require('@turbowarp/jszip');
 const {readFile} = require('node:fs/promises');
 const path = require('node:path');
@@ -67,6 +68,11 @@ test('Save Project without a target assigns the overwrite destination, and Save 
     await copyDialog(page).getByRole('textbox', {name: '名前'}).fill('写し');
     await copyDialog(page).getByRole('button', {name: '保存先を選ぶ…'}).click();
     await expect(copyDialog(page)).toHaveCount(0);
+    // The copy can be opened in place of the original, so the editor asks which one to continue with.
+    const saved = page.getByRole('dialog', {name: 'プロジェクトのコピーを保存しました', exact: true});
+    await expect(saved).toContainText('写し');
+    await saved.getByRole('button', {name: '元のプロジェクトで続ける', exact: true}).click();
+    await expect(saved).toHaveCount(0);
 
     await page.evaluate(() => {globalThis.fileWorkflow.cancel = true;});
     await fileMenu(page).click();
@@ -97,6 +103,7 @@ test('downloads produce an editable SB3 and leave the project without a writable
     expect(download.suggestedFilename()).toBe('downloaded.sb3');
     const zip = await Zip.loadAsync(await readFile(await download.path()));
     expect(JSON.parse(await zip.file('project.json').async('string')).targets.length).toBeGreaterThan(0);
+    await dismissDownloadNotice(page);
     // Without a file to overwrite, Save Project asks where to save again.
     await fileMenu(page).click();
     await menuItem(page, 'プロジェクトを保存').click();
