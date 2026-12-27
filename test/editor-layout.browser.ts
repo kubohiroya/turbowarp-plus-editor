@@ -15,7 +15,7 @@ const types = {
     '.html': 'text/html', '.js': 'application/javascript', '.json': 'application/json',
     '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm'
 };
-const origin = 'http://layout.test';
+const origin = 'http://layout.localhost';
 
 /** The layout the editor saved last, read from IndexedDB without creating the database. */
 const readSavedLayout = (page: Page) => page.evaluate(async () => {
