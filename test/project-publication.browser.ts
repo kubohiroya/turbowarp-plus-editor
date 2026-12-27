@@ -184,7 +184,11 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
         let connected = false;
         let job: PublicationJob | null = null;
         if (!cloud) view.EditorPreload = {localGitAuth: {
-            async restore() {connected = true; return true;},
+            async begin(remember: boolean) {
+                if (remember !== false) throw new Error('Unexpected credential persistence');
+                return {userCode: 'TEST-ONLY', verificationUri: 'https://github.com/login/device', expiresAt: Date.now() + 60_000};
+            },
+            async finish() {connected = true;},
             async authorizeRepository(_remote: string, write: boolean) {return connected && write ? session() : null;},
             async getSession() {return connected ? session() : null;},
             async disconnect() {connected = false;}
@@ -272,7 +276,7 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
         const popup = await opening;
         await expect(popup.getByText('Fixture authorization')).toBeVisible();
         await popup.close();
-    } else await settings.getByRole('button', {name: 'Restore saved Desktop connection'}).click();
+    } else await settings.getByRole('button', {name: 'Authenticate with a GitHub device code'}).click();
     await expect(settings).toBeHidden();
     // The repository config alone does not supply the connected account’s commit identity.
     await page.getByRole('button', {name: /^Accounts and pair programming .*@fixture/}).click();
