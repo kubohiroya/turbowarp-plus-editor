@@ -71,7 +71,7 @@ export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
 import {extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
-export {extendAssetPanel, extendAssetSelector, extendAssetTab, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendStageHeader, extendStageSelector, extendStageWrapper,
+export {extendAssetPanel, extendAssetSelector, extendAssetTab, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
     extendTargetPane, extendTargetPaneComponent} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export const extendExtensionLibrary = ExtensionLibrary => addLibraryTab(ExtensionLibrary, (hostIntegration() as {libraryTab?: any} | null)?.libraryTab);
