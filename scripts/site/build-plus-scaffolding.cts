@@ -17,13 +17,13 @@ const hostRequire = createRequire(path.join(gui, 'package.json'));
 const webpack = hostRequire('webpack');
 const vmRoot = path.dirname(hostRequire.resolve('scratch-vm/package.json'));
 const vmSource = fs.realpathSync(path.join(vmRoot, 'src'));
-const manager = fs.readFileSync(path.join(vmRoot, 'src/extension-support/extension-manager.js'), 'utf8');
-if (!manager.includes('getExtensionServicePort ()')) throw new Error('VM extension service port patch is required');
+const vm = fs.readFileSync(path.join(vmRoot, 'src/virtual-machine.js'), 'utf8');
+if (!vm.includes('getHostParts ()')) throw new Error('The VM must expose its host parts');
 const output = path.resolve(process.env.TW_PLUS_SCAFFOLDING_ROOT || '.host/issue-4-artifacts/scaffolding');
 // The upstream inline worker loader resolves its real worker-loader at execution time.
 process.env.NODE_PATH = [path.join(gui, 'node_modules'), path.resolve('node_modules'), process.env.NODE_PATH || ''].filter(Boolean).join(path.delimiter);
 require('node:module').Module._initPaths();
-const buildId = createHash('sha256').update(revision).update(manager).digest('hex');
+const buildId = createHash('sha256').update(revision).update(vm).digest('hex');
 class BuildIdPlugin {
     apply(compiler) {
         compiler.hooks.emit.tap('PlusScaffoldingBuildId', compilation => {
@@ -72,7 +72,7 @@ webpack(config, (error, stats) => {
         sourceHashes[name] = createHash('sha256').update(fs.readFileSync(path.join(output, name))).digest('hex');
     }
     fs.writeFileSync(path.join(output, 'build-info.json'), `${JSON.stringify({packagerRevision: revision,
-        vmVersion: hostRequire('scratch-vm/package.json').version, vmManagerSha256: createHash('sha256').update(manager).digest('hex'),
+        vmVersion: hostRequire('scratch-vm/package.json').version, vmSha256: createHash('sha256').update(vm).digest('hex'),
         buildId, sourceHashes}, null, 2)}\n`);
     console.log(output);
 });

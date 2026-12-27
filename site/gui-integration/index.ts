@@ -71,6 +71,7 @@ export {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/p
 export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
+export {extendAssetTab, extendTargetPane} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
 // The Code menu runs its commands in the code area beside the menu bar. The Panels menu follows it.

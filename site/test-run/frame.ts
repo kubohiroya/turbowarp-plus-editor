@@ -2,6 +2,7 @@ import VirtualMachine from 'scratch-vm';
 import ScratchRender from 'scratch-render';
 import ScratchStorage from '@turbowarp/scratch-storage';
 import {BitmapAdapter} from '@turbowarp/scratch-svg-renderer';
+import {useFastRendererReadback} from '@kubohiroya/turbowarp-plus-editor-workbench/renderer-readback';
 import {startTestFrame} from '@kubohiroya/turbowarp-plus-editor-test/frame-host';
 import {installPlusExtensionHost} from '../extension-host/host.ts';
 import {connectExtensionIdentities, getExtensionIdentities} from '../extension-host/loader-connections.ts';
@@ -14,6 +15,7 @@ startTestFrame({
     catalog: plusTrustedExtensions.catalog,
     createVM(canvas, policy) {
         const vm = new VirtualMachine();
+        useFastRendererReadback(vm);
         vm.attachStorage(new ScratchStorage());
         vm.attachRenderer(new ScratchRender(canvas));
         // As the editor's stage does: projects with bitmap costumes at resolution 1 need it to load.

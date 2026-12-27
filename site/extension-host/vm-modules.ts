@@ -3,7 +3,7 @@
  *
  * Only the runtime bundle for a distributed single HTML imports this. That bundle is the one place
  * where there is no GUI to ask: the HTML's VM is TurboWarp's own scaffolding bundle, which exposes
- * an extension service port instead of sharing a module cache, so bundling these utilities here is
+ * its host parts instead of sharing a module cache, so bundling these utilities here is
  * both safe and necessary. The editor never reaches this file — its GUI passes its own instances,
  * and `registrar.ts` says why that distinction matters.
  */
