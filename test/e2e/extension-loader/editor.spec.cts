@@ -70,6 +70,9 @@ for (const type of ['embedded-file', 'remote-cacheable']) {
         await answer(page);
         await expect.poll(() => executions(page)).toBe(1);
         expect(await page.evaluate(() => vm.runtime._primitives.plusfixture_value())).toBe('verified VM');
+        // The extension runs before loading ends, and the Loader refuses to save until then.
+        await page.waitForFunction(() =>
+            globalThis.ReduxStore.getState().scratchGui.projectState.loadingState.startsWith('SHOWING_'));
         const values = await page.evaluate(async () => [...new Uint8Array(await vm.saveProjectSb3('arraybuffer'))]);
         const saved = Buffer.from(values);
         const zip = await Zip.loadAsync(saved);
