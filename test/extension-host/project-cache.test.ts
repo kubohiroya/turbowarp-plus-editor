@@ -191,7 +191,8 @@ test('a built single HTML does not bundle the IndexedDB cache or the save-time a
         execFileSync(process.execPath, ['scripts/site/build-extension-runtime.cts'], {
             env: {...process.env, E2E_GUI_ROOT: guiRoot, TW_PLUS_RUNTIME_OUTPUT: output}, stdio: 'pipe'});
         const bundle = fs.readFileSync(output, 'utf8');
-        const modules = [...bundle.matchAll(/CONCATENATED MODULE: (\S+)/g)].map(match => match[1]);
+        // Webpack 4 writes `// CONCATENATED MODULE: ./file`, webpack 5 `;// ./file`.
+        const modules = [...bundle.matchAll(/^(?:\/\/ CONCATENATED MODULE:|;\/\/) (\S+)$/gm)].map(match => match[1]);
         assert.ok(modules.some(file => file.endsWith('/turbowarp-extension-loader/dist/memory-cache.js')), 'sanity');
         assert.equal(modules.filter(file => /indexeddb-cache|project-address|editor-host/.test(file)).length, 0,
             modules.join('\n'));

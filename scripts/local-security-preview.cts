@@ -94,12 +94,16 @@ interface PreviewManifest {
     hostCommit?: string;
     hostDirty?: boolean;
 }
+type PreviewChunk = {files: Iterable<string>};
+type PreviewModule = {resource?: string; chunksIterable: Iterable<PreviewChunk>};
 interface PreviewStats {
     hasWarnings(): boolean;
     toString(options: {all: boolean; warnings?: boolean}): string;
     compilation: {
-        modules: Array<{resource?: string; chunksIterable: Iterable<{files: string[]}>}>;
-        entrypoints: Map<string, {chunks: Array<{files: string[]}>}>;
+        // Webpack 5 keeps sets where webpack 4 kept arrays, and a module's chunks in the chunk graph.
+        modules: Iterable<PreviewModule>;
+        entrypoints: Map<string, {chunks: Iterable<PreviewChunk>}>;
+        chunkGraph?: {getModuleChunksIterable(module: PreviewModule): Iterable<PreviewChunk>};
     };
 }
 async function createManifest (directory: string, port: number): Promise<PreviewManifest> {
@@ -237,11 +241,13 @@ async function buildSnapshot (port) {
         }
     }
     const manifest = await createManifest(directory, port);
-    const iframeWorker = stats.compilation.modules.find(module => module.resource &&
+    const {modules, chunkGraph} = stats.compilation;
+    const iframeWorker = [...modules].find(module => module.resource &&
         module.resource.endsWith('/extension-support/tw-iframe-extension-worker.js'));
     const editorChunks = new Set(stats.compilation.entrypoints.get('editor')?.chunks);
-    const workerChunk = iframeWorker && [...iframeWorker.chunksIterable].find(chunk => editorChunks.has(chunk));
-    const workerAsset = workerChunk?.files.find(name => name.endsWith('.js'));
+    const workerChunk = iframeWorker && [...chunkGraph ? chunkGraph.getModuleChunksIterable(iframeWorker) :
+        iframeWorker.chunksIterable].find(chunk => editorChunks.has(chunk));
+    const workerAsset = [...workerChunk?.files ?? []].find(name => name.endsWith('.js'));
     if (workerAsset) manifest.iframeWorkerAsset = workerAsset;
     if (securityPreview) manifest.securityPreview = securityPreview;
     if (projectOpenTabsPreview) manifest.projectOpenTabsPreview = projectOpenTabsPreview;

@@ -11,6 +11,8 @@ const React = require('react');
 const {MessageChannel} = globalThis;
 globalThis.MessageChannel = undefined;
 const ReactDOM = require('react-dom');
+// JSZip 4, which the VM loads, also opens a channel at once and would keep this process alive.
+const VM = require('scratch-vm');
 globalThis.MessageChannel = MessageChannel;
 const {IntlProvider} = require('react-intl');
 const Controls = require('../../../src/components/controls/controls.jsx').default;
@@ -127,7 +129,6 @@ test('the GUI container passes its current VM and size to the optional host rend
         else globalThis.__TW_GUI_HOST__ = previous;
     });
     const Container = require('../../../src/containers/controls.jsx').default.WrappedComponent;
-    const VM = require('scratch-vm');
     const first = Object.create(VM.prototype);
     const second = Object.create(VM.prototype);
     const contexts = [];

@@ -44,8 +44,8 @@ const filename = path.resolve('site/gui-integration/containers/tw-block-editor-m
 // Reuse the project's JSX compiler. Keep the real ReactModal portal, replacing only its GUI/Redux wrapper.
 const {code} = babel.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, babelrc: false, configFile: false,
-    presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}}],
-        guiRequire.resolve('@babel/preset-react')]
+    presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
+        [guiRequire.resolve('@babel/preset-react'), {runtime: 'classic'}]]
 });
 const imports = {
     'prop-types': guiRequire('prop-types'), react: React, 'react-intl': intl,

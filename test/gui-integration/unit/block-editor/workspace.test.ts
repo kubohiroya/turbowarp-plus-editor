@@ -32,8 +32,8 @@ const {code: source} = transformSync(readFileSync(filename, 'utf8'), {loader: 't
 const {code} = babel.transformSync(source, {
     babelrc: false,
     configFile: false,
-    presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}}],
-        guiRequire.resolve('@babel/preset-react')]
+    presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
+        [guiRequire.resolve('@babel/preset-react'), {runtime: 'classic'}]]
 });
 const modal = integration.BLOCK_EDITOR_MODAL;
 const tick = () => new Promise(resolve => setImmediate(resolve));

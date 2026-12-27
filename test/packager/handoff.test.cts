@@ -18,7 +18,7 @@ const babel = guiRequire('@babel/core');
 const source = path.join(root, 'src/lib/tw-packager-integration-hoc.jsx');
 const transformed = babel.transformFileSync(source, {babelrc: false, configFile: false,
     presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
-        guiRequire.resolve('@babel/preset-react')]}).code;
+        [guiRequire.resolve('@babel/preset-react'), {runtime: 'classic'}]]}).code;
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const buffer = manifest => new TextEncoder().encode(JSON.stringify({targets: [], extensions: [], extensionURLs: {},

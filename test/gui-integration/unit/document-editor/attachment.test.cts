@@ -11,7 +11,7 @@ const {transformSync} = require('esbuild');
 const filename = path.resolve(__dirname, '../../../../site/gui-integration/containers/tw-plus-workspace-attachment.tsx');
 const {code: source} = transformSync(fs.readFileSync(filename, 'utf8'), {loader: 'tsx'});
 const {code} = babel.transformSync(source, {
-    babelrc: false, presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}}], guiRequire.resolve('@babel/preset-react')]
+    babelrc: false, presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}], [guiRequire.resolve('@babel/preset-react'), {runtime: 'classic'}]]
 });
 
 function fixture (integration) {

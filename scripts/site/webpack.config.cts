@@ -7,6 +7,8 @@ if (!process.env.E2E_GUI_ROOT || !path.isAbsolute(process.env.E2E_GUI_ROOT)) thr
 const gui = process.env.E2E_GUI_ROOT;
 const config = require(path.join(gui, 'webpack.config.js'))[0];
 const hostRequire = createRequire(path.join(gui, 'package.json'));
+const {usesWebpack5, writeAssets} = require('./host-webpack.cts');
+const webpack5 = usesWebpack5(hostRequire);
 // Resolved from this file, not the working directory: the site build runs with the GUI checkout as
 // its cwd, so `path.resolve` here would have reached the GUI's install instead of this one.
 const rootRequire = createRequire(path.join(__dirname, '..', '..', 'package.json'));
@@ -61,10 +63,8 @@ const preview = projectSavePreviewRoot ? {
 } : {};
 config.plugins.push({
     apply(compiler) {
-        compiler.hooks.emit.tap('EditorRevision', compilation => {
-            const json = JSON.stringify({[revisionField]: editorRevision, ...preview}) + '\n';
-            compilation.assets['build-info.json'] = {source: () => json, size: () => Buffer.byteLength(json)};
-        });
+        writeAssets(hostRequire('webpack'), compiler, 'EditorRevision', () => (
+            {'build-info.json': JSON.stringify({[revisionField]: editorRevision, ...preview}) + '\n'}));
     }
 });
 const localCatalogFile = process.env.TW_PLUS_LOCAL_CATALOG_INPUT;
@@ -399,13 +399,14 @@ const documentSourceRoot = path.dirname(documentSourcePackage);
 config.resolve.alias['@kubohiroya/turbowarp-document-source/protocol$'] = path.resolve(
     documentSourceRoot, documentDataRequire(documentSourcePackage).exports['./protocol'].import
 );
-// The Code Views geometry dependency ships static class blocks in its CommonJS entry.
+// The Code Views geometry dependency ships static class blocks in its CommonJS entry. Babel 8, which comes
+// with webpack 5, compiles them in preset-env and no longer has the plugin.
 config.module.rules.push({
     include: pathPropertiesEntry,
     loader: hostRequire.resolve('babel-loader'),
     options: {
         babelrc: false, configFile: false,
-        plugins: [hostRequire.resolve('@babel/plugin-proposal-class-static-block')],
+        plugins: webpack5 ? [] : [hostRequire.resolve('@babel/plugin-proposal-class-static-block')],
         presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]
     }
 });
@@ -473,5 +474,13 @@ config.module.rules.push({
     options: {babelrc: false, configFile: false,
         presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]}
 });
+if (webpack5) {
+    // JSZip's internals, which the Workbench's compression imports, only ask whether Node streams exist.
+    config.resolve.fallback = {...config.resolve.fallback, stream: false};
+    // The Git package's bundle looks for Node's `module.exports` export on React, and copies the namespace
+    // when it is missing. Webpack 5 would report the missing export as an error.
+    config.module.rules.push({test: /\.js$/, include: [path.dirname(projectSaveRequire.resolve('@kubohiroya/turbowarp-plus-editor-git'))],
+        parser: {exportsPresence: false}});
+}
 module.exports = withBlockEditorWebpack4(
     withExtensionLoaderWebpack4(withDocumentEditorWebpack4(config), {hostRoot: gui}), {hostRoot: gui});

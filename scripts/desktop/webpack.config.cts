@@ -27,6 +27,8 @@ config.resolve.alias['@tw-plus/backpack-window-host$'] = path.join(__dirname, 'o
 config.module.rules.push({
     test: /\.jsx?$/,
     include: [desktop, __dirname],
+    // Desktop's package.json declares CommonJS, which webpack 5 would apply to these ES modules.
+    type: 'javascript/auto',
     loader: guiRequire.resolve('babel-loader'),
     options: {
         babelrc: false,
@@ -36,7 +38,7 @@ config.module.rules.push({
 });
 config.plugins = config.plugins.filter(plugin =>
     !(plugin instanceof HtmlWebpackPlugin) || ['backpack-popout.html', 'stage-popout.html', 'git-project-preview.html', 'test-frame.html']
-        .includes(plugin.options.filename)
+        .includes((plugin.userOptions ?? plugin.options).filename)
 );
 for (const [id, title] of [['sprite-properties', 'Sprite properties'], ['sprite-list', 'Sprite list']]) {
     config.plugins.push(new HtmlWebpackPlugin({
