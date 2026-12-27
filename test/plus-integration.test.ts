@@ -16,6 +16,7 @@ const service = () => ({
     placePanel: () => {},
     panel: () => null,
     snapshot: () => [],
+    extensionSettings: () => [],
     subscribe: () => () => true,
     clear: () => {}
 });
