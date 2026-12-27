@@ -351,11 +351,6 @@ for (const entry of Object.keys(workbenchExports).filter(key => key.startsWith('
     const specifier = `@kubohiroya/turbowarp-plus-editor-workbench/${entry.slice(2)}`;
     config.resolve.alias[`${specifier}$`] = workbenchPackage.resolve(specifier);
 }
-config.module.rules.push({
-    include: fs.realpathSync(workbenchPackage.resolve('@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-sprite-tabs.cts')
-});
 for (const specifier of ['@kubohiroya/turbowarp-plus-editor-project-folder', '@kubohiroya/turbowarp-plus-editor-project-folder/explorer',
     '@kubohiroya/turbowarp-plus-editor-project-folder/snapshot-workflows',
     '@kubohiroya/turbowarp-plus-editor-git', '@kubohiroya/turbowarp-plus-editor-git/style.css',
@@ -517,21 +512,10 @@ if (!vmSource.includes(`${path.sep}node_modules${path.sep}`)) {
 // no longer does, so the side that imports the package is the side that configures it. The helper
 // resolves against the copy that provides it, which is this repository's install.
 const {withDocumentEditorWebpack4} = rootRequire('@kubohiroya/turbowarp-plus-editor-document-editor/webpack4');
-config.module.rules.push({
-    include: fs.realpathSync(path.join(path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-document-editor/webpack4')), 'src/client.js')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-document-edit-state.cts')
-});
 // The Loader's own helper, for the same reason: this repository imports the package, so it is the
 // side that transpiles it for webpack 4's parser. `hostRoot` is still the GUI, because that is
 // where babel-loader and preset-env are installed.
 const {withExtensionLoaderWebpack4} = rootRequire('@kubohiroya/turbowarp-extension-loader/webpack4');
-// Override only the add-mode intro in the pinned security review bundle.
-const securityReview = rootRequire.resolve('@kubohiroya/turbowarp-extension-security-dialog/react');
-config.module.rules.push({
-    include: [securityReview, path.join(path.dirname(securityReview), 'react.mjs')],
-    use: path.join(__dirname, 'extension-add-copy-loader.cts')
-});
 // The block editor helper aliases its subpaths to precompiled entries in this repository's install.
 const {withBlockEditorWebpack4} = rootRequire('@kubohiroya/turbowarp-extension-data-editor/webpack4');
 const {installPackageExports, packageDirectory} = require('./package-exports.cts');
