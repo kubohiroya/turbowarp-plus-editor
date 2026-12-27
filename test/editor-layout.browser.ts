@@ -1866,9 +1866,13 @@ test('the project information menu stays above the block palette', {timeout: 45_
     await page.goto(secureOrigin + buildPrefix + 'editor.html?lang=en&twPlusDockview=0');
 
     const sprites = page.getByRole('button', {name: 'Reveal sprite list', exact: true});
-    // Loading the project draws the list again, with its first pin.
+    // The default project's first load can remount the pinned list.
+    await page.waitForFunction(() => window.ReduxStore?.getState().scratchGui.projectState.loadingState.startsWith('SHOWING_'));
     await expect(page.locator('[data-backdrop-placement] img').first()).toBeVisible();
-    await page.getByRole('button', {name: 'Pin sprite list', exact: true}).press('Enter');
+    const pin = page.getByRole('button', {name: 'Pin sprite list', exact: true});
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await pin.click();
+    await expect(sprites).toBeVisible();
     await sprites.press('Escape');
     await page.getByRole('button', {name: 'Motion', exact: true}).click();
     const flyout = page.locator('.blocklyFlyout').first();
