@@ -341,7 +341,7 @@ export const createPlusIntegration = ({
         // stage instead of sitting in the bar.
         attached.push(installControlsDock(hostDocument, stageControls(vm)));
         // Before the guide, so that a recording link can hold its tour until the reader starts recording.
-        attached.push(attachScreenRecorder({vm, document: hostDocument, locale, controls: stageControls(vm).api}));
+        attached.push(attachScreenRecorder({vm, document: hostDocument, locale, controls: stageControls(vm).recordActions}));
         attached.push(attachGuide({vm, document: hostDocument, locale, getBlockly,
             requestTutorialLayout: isCurrent => requestTutorialLayout(layoutPreference, hostDocument, locale,
                 enabled => prepareLayoutChange(vm, enabled, locale, hostDocument), isCurrent)}));

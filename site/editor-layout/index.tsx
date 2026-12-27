@@ -2,6 +2,8 @@ import React from 'react';
 import {createTargetSwitchFeedback} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
 import {getDocumentWorkspace, useDockviewStage} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {createStandardLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/standard-layout';
+import {openDebuggerLogs} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
+import getStageControls from '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls';
 import {useLayoutPreference} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
 import styles from '@kubohiroya/turbowarp-plus-editor-workbench/editor.css';
 import targetStyles from '@kubohiroya/turbowarp-plus-editor-workbench/targets.css';
@@ -78,7 +80,8 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
     React.useLayoutEffect(() => targetSwitch.cancel, [targetSwitch]);
     const stage = useDockviewStage(dockviewMultiViewEnabled && layoutFlags.stageDisplayMenu, props.locale, newLayoutEnabled);
     const launcher = React.useMemo(() => stageLauncherEnabled && newLayoutEnabled ?
-        {vm, mount: stageLauncherSlot(vm), styles, MenuButton: IconMenuButton, menuItems: testRunMenuItems} : undefined, [vm, newLayoutEnabled]);
+        {vm, mount: stageLauncherSlot(vm), styles, MenuButton: IconMenuButton, menuItems: testRunMenuItems,
+            debuggerLogs: {onUnread: getStageControls(vm).onDebuggerUnread, open: () => openDebuggerLogs(vm)}} : undefined, [vm, newLayoutEnabled]);
     // The project folder and the local Git panel need a folder picker, or the browser's own storage (OPFS) where there is
     // none, as in Safari and Firefox (#660); both views show what those already hold. The AI agent menu needs neither.
     const drawerViews = React.useMemo(() => {

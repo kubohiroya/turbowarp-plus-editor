@@ -6,8 +6,11 @@ import {createPlusIntegration, plusIntegration} from '../site/plus-integration.t
 
 const service = () => ({
     api: {addButton() {throw new Error('Unexpected control registration');}},
+    recordActions: {addButton() {throw new Error('Unexpected record action');}},
+    recordActionsSnapshot: () => [],
     setDebuggerButton: () => {},
     debuggerButton: () => null,
+    onDebuggerUnread: () => () => {},
     setRecordButton: () => {},
     recordButton: () => null,
     placePanel: () => {},
@@ -79,14 +82,14 @@ test('Guide receives the existing workspace context and is disposed with the att
     assert.equal(disposed, 1);
 });
 
-test('the recorder is attached before the guide, with the menu bar controls of the same VM', () => {
+test('the recorder is attached before the guide, with the record actions of the same VM', () => {
     const calls: string[] = [];
     const bar = service();
     const attach = (name: string) => () => {calls.push(name); return {dispose() {calls.push(name + ' disposed');}};};
     const integration = createPlusIntegration({
         mountEditor: () => ({dispose() {}}),
         stageControls: () => bar,
-        attachScreenRecorder: options => {assert.equal(options.controls, bar.api); return {open() {}, ...attach('recorder')()};},
+        attachScreenRecorder: options => {assert.equal(options.controls, bar.recordActions); return {open() {}, ...attach('recorder')()};},
         attachGuide: () => ({guide: null, ready: Promise.resolve(false), ...attach('guide')()})
     });
     const attachment = integration.attachToWorkspace(context());
