@@ -20,6 +20,7 @@
 
 ## Scratch GUI の変更を最小限にする
 
+- この節の決まりは、`scratch-vm` など、本家からフォークしたほかのリポジトリにも当てはめる。
 - この境界は、GPL 3.0 の本家コードが機能パッケージへ持ち込まれる範囲を抑え、本家への追従と本家向け PR の作成・レビューを容易にするために維持する。分離時は本家コードを移植せず、必要なデータ・コールバック・公開 API を渡す。コードの由来とライセンスを確認し、移動だけでライセンス上の扱いが変わると判断しない。
 - 機能の UI、文言、状態管理、対象の照合、更新処理は、機能を所有する独立パッケージで実装・検証する。TurboWarp Plus Editor 本体は、依存の固定、起動設定、既存の接続口への組み込みを担当する。機能本体を TurboWarp Plus Editor 本体や Scratch GUI に実装してはならない。
 - テストも同じ扱いにする。TurboWarp Plus Editor 本体では、コードと同じくテストの実装も原則として行わない。機能の振る舞いは、その機能を所有するパッケージのテストで確かめる。上流で検証すれば、Plus Editor の CI が速くなり、開発が楽になる。Plus Editor に置いてよいのは、版の固定と GUI への結線を確かめる最小限のテストと、この境界を守らせる検査（`test/package/feature-ownership.test.ts`）だけとする。既存テストの移管記録は [#741](https://github.com/kubohiroya/turbowarp-plus-editor/issues/741)、残件・実行証拠・切り戻しは [#823](https://github.com/kubohiroya/turbowarp-plus-editor/issues/823) を参照する。
