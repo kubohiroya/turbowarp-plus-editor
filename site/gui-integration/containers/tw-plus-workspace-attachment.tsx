@@ -27,9 +27,11 @@ export const createWorkspaceAttachment = ({LazyScratchBlocks, log}) => {
         declare static propTypes: React.WeakValidationMap<AttachmentProps>;
 
         componentDidMount () {
+            this.setPageLanguage();
             this.attach();
         }
         componentDidUpdate (previous: AttachmentProps) {
+            if (previous.locale !== this.props.locale) this.setPageLanguage();
             // Only the VM identity matters. The host is handed the current locale when it attaches and
             // what it mounts is not rebuilt for a language change, which is how this behaved before.
             if (previous.vm !== this.props.vm) {
@@ -39,6 +41,10 @@ export const createWorkspaceAttachment = ({LazyScratchBlocks, log}) => {
         }
         componentWillUnmount () {
             this.detach();
+        }
+        // Packages that are handed no locale read the page's language, so it has to be set before they attach.
+        setPageLanguage () {
+            document.documentElement.lang = this.props.locale;
         }
         attach () {
             try {
