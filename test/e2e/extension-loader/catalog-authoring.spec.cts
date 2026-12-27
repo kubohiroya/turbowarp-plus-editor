@@ -296,10 +296,16 @@ test('the File menu changes a loaded extension form with the same digest and ask
     await page.getByRole('button', {name: '作品の設定', exact: true}).click();
     await page.getByRole('button', {name: '機能拡張…', exact: true}).click();
     const dialog = page.getByRole('dialog', {name: '機能拡張', exact: true});
-    const storage = dialog.getByRole('combobox', {name: spec.id, exact: true});
+    const extension = dialog.locator(`[data-extension-id="${spec.id}"]`);
+    const storage = extension.getByRole('combobox', {name: '保存形式', exact: true});
     await expect(storage).toHaveValue('remote-non-cacheable');
     await storage.selectOption('embedded-data');
-    await dialog.getByRole('button', {name: '格納方式を適用'}).click();
+    // Applying takes a check first, which shows the digest the change keeps.
+    const apply = dialog.getByRole('button', {name: '適用', exact: true});
+    await expect(apply).toBeDisabled();
+    await dialog.getByRole('button', {name: '変更内容を確認', exact: true}).click();
+    await expect(extension.locator('[data-extension-plan]')).toContainText(`SHA-256 ${spec.sha256}`);
+    await apply.click();
     await expect(dialog).toHaveCount(0);
     await expect(permission(page)).toHaveCount(0);
     await assertModes(page, [spec]);

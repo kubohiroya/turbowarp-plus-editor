@@ -79,12 +79,22 @@ async function openCatalog(page, count = specifications.length, fileLabel, addLa
     await expect(selection(page).locator('.twextsec-row')).toHaveCount(count);
 }
 
+// A copy that was downloaded cannot be opened from here, so a message says how, over the project that stays open.
+async function dismissDownloadNotice(page) {
+    const notice = page.getByRole('dialog', {name: 'コピーのダウンロードを開始しました', exact: true});
+    await expect(notice).toContainText('元の作品を開いたままにします。');
+    await notice.getByRole('button', {name: 'OK', exact: true}).click();
+    await expect(notice).toHaveCount(0);
+}
+
 async function saveSB3(page) {
     await page.getByText('ファイル', {exact: true}).click();
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', {name: 'プロジェクトのコピーを保存…', exact: true}).click();
     await page.getByRole('dialog', {name: 'プロジェクトのコピーを保存'}).getByRole('button', {name: '保存', exact: true}).click();
-    return readFile(await (await downloading).path());
+    const bytes = await readFile(await (await downloading).path());
+    await dismissDownloadNotice(page);
+    return bytes;
 }
 
 async function reopenSB3(page, bytes, name = 'catalog-authored.sb3') {
@@ -99,4 +109,4 @@ async function reopenSB3(page, bytes, name = 'catalog-authored.sb3') {
 }
 
 module.exports = {catalogURL, fixture, specifications, installFixtures, selection, row, form, openExtensionLibrary, openCatalog,
-    saveSB3, reopenSB3};
+    dismissDownloadNotice, saveSB3, reopenSB3};
