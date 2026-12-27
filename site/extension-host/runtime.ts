@@ -7,7 +7,9 @@
  * filled in from the copy the bundle was built with.
  */
 
+import {installHostServices} from '@kubohiroya/turbowarp-extension-loader/scratch-vm/runtime';
 import {installPlusExtensionHost as install} from './host.ts';
+import {useFastRendererReadback} from '@kubohiroya/turbowarp-plus-editor-workbench/renderer-readback';
 import {createProjectPayloadHost} from '../project-payloads/host.ts';
 import * as vmModules from './vm-modules.ts';
 import {registerPackagedBuiltins} from './builtins.ts';
@@ -19,6 +21,8 @@ import {registerPackagedBuiltins} from './builtins.ts';
  * @returns {object} The installed host.
  */
 export const installPlusExtensionHost = (vm, {embeddedProjectData = false, ...options}: Record<string, unknown> = {}) => {
+    installHostServices(vm);
+    useFastRendererReadback(vm);
     // The built-in extensions are registered before the project loads, as in the editor.
     registerPackagedBuiltins(vm, typeof options.locale === 'string' ? options.locale : 'en');
     // No authoring controller is supplied: a built HTML plays a project, and the library that would

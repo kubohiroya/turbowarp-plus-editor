@@ -38,9 +38,9 @@ const published = path.dirname(rootRequire.resolve('@turbowarp/packager/package.
 if (rootRequire('@turbowarp/packager/package.json').version !== '3.14.0') throw new Error('Packager 3.14.0 is required');
 const scaffoldRoot = path.resolve(process.env.TW_PLUS_SCAFFOLDING_ROOT || '.host/issue-4-artifacts/scaffolding');
 const scaffoldInfo = JSON.parse(fs.readFileSync(path.join(scaffoldRoot, 'build-info.json'), 'utf8'));
-const manager = fs.readFileSync(hostRequire.resolve('scratch-vm/src/extension-support/extension-manager.js'));
-if (scaffoldInfo.packagerRevision !== expected || scaffoldInfo.vmManagerSha256 !== createHash('sha256').update(manager).digest('hex')) {
-    throw new Error('Patched scaffolding source does not match the host VM');
+const vm = fs.readFileSync(hostRequire.resolve('scratch-vm/src/virtual-machine.js'));
+if (scaffoldInfo.packagerRevision !== expected || scaffoldInfo.vmSha256 !== createHash('sha256').update(vm).digest('hex')) {
+    throw new Error('Scaffolding source does not match the host VM');
 }
 const scaffold = fs.readFileSync(path.join(scaffoldRoot, 'scaffolding-full.js'), 'utf8');
 const buildId = /\/\/ ([a-f0-9]+) =\^\.\.\^=$/.exec(scaffold)?.[1];

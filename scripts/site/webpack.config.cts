@@ -132,6 +132,9 @@ injections.__TW_PLUS_EDITOR_RENDER__ = [path.join(gui, 'src/playground/app-targe
 injections.__TW_PLUS_CONNECT_BLOCKS__ = [path.join(gui, 'src/lib/blocks.js'), 'default'];
 injections.__TW_PLUS_DYNAMIC_BLOCK__ = [path.join(gui, 'src/lib/define-dynamic-block.js'), 'default'];
 injections.__TW_PLUS_THEME__ = [path.join(gui, 'src/lib/themes/index.js'), 'Theme'];
+const vmRequire = createRequire(hostRequire.resolve('scratch-vm/package.json'));
+injections.__TW_PLUS_PROJECT_PARSER__ = vmRequire.resolve('scratch-parser');
+injections.__TW_PLUS_PROJECT_VALIDATOR__ = vmRequire.resolve('scratch-parser/lib/validate');
 injections.__TW_PLUS_REVISION_BLOCKLY__ = [path.join(gui, 'src/lib/tw-lazy-scratch-blocks.js'), 'default'];
 injections.__TW_PLUS_REVISION_DESERIALIZE_BLOCKS__ = [hostRequire.resolve('scratch-vm/src/serialization/sb3.js'), 'deserializeBlocks'];
 if (saveCommitEntry) {
@@ -389,12 +392,6 @@ config.module.rules.push({test: /\.tsx?$/, include: [
     siteSource,
     path.resolve(__dirname, '../desktop'), workbenchSource
 ], loader: path.join(__dirname, 'transpile-local-typescript.cts')});
-const vmRequire = createRequire(hostRequire.resolve('scratch-vm/package.json'));
-config.module.rules.push({
-    include: vmRequire.resolve('scratch-parser'),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-shared-project-archive.cts')
-});
 // Webpack 4 needs an alias for the protocol export used by the pinned document-data package.
 const documentDataRequire = createRequire(rootRequire.resolve('@kubohiroya/turbowarp-document-data/package.json'));
 const documentSourcePackage = documentDataRequire.resolve('@kubohiroya/turbowarp-document-source/package.json');
@@ -425,25 +422,6 @@ config.module.rules.push({test: /\.jsx?$/, include: [
             hostRequire.resolve('@babel/preset-react')]}});
 // Also transpile a local VM source checkout used by integration previews.
 const vmSource = fs.realpathSync(path.join(path.dirname(hostRequire.resolve('scratch-vm/package.json')), 'src'));
-const paintSource = path.join(path.dirname(hostRequire.resolve('scratch-paint/package.json')), 'src');
-config.module.rules.push({
-    include: fs.realpathSync(path.join(paintSource, 'components/paint-editor/paint-editor.jsx')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-paint-fonts-button.cts')
-});
-config.module.rules.push({
-    include: [
-        path.join(gui, 'src/containers/sound-editor.jsx'),
-        path.join(gui, 'src/containers/record-modal.jsx'),
-        path.join(gui, 'src/lib/audio/audio-util.js'),
-        path.join(gui, 'src/containers/paint-editor-wrapper.jsx'),
-        path.join(paintSource, 'containers/paint-editor.jsx'),
-        path.join(paintSource, 'helper/bitmap.js'),
-        path.join(vmSource, 'virtual-machine.js')
-    ].map(filename => fs.realpathSync(filename)),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-asset-edits.cts')
-});
 if (!vmSource.includes(`${path.sep}node_modules${path.sep}`)) {
     config.module.rules.push({test: /\.jsx?$/, include: [vmSource], loader: hostRequire.resolve('babel-loader'),
         options: {babelrc: false, configFile: false,

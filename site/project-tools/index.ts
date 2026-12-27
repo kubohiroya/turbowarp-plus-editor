@@ -3,13 +3,21 @@ import {createProjectTools} from '@kubohiroya/turbowarp-plus-editor-workbench/pr
 import {installProjectProperties} from './properties.ts';
 import {createProjectDialogs} from './dialog.ts';
 import {installEditorExtensionHost} from '../extension-host/editor-host.ts';
-import {editorProjectArchives} from '@kubohiroya/turbowarp-extension-loader/shared-project-archive';
+import {installHostServices} from '@kubohiroya/turbowarp-extension-loader/scratch-vm/runtime';
+import {createSharedProjectParser, editorProjectArchives} from '@kubohiroya/turbowarp-extension-loader/shared-project-archive';
+import {useNativeProjectCompression} from '@kubohiroya/turbowarp-plus-editor-workbench/native-project-compression';
+import {useFastRendererReadback} from '@kubohiroya/turbowarp-plus-editor-workbench/renderer-readback';
+import {installBlockImportReceipts} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
+import {commitCostumeImage} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
 import {MANUAL_PROJECT_URI_ENABLED, PROJECT_TOOLS_ENABLED} from './config.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
 import {installProjectOpenTabs} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 import {extensionLoadErrors} from '../extension-host/load-errors.ts';
 import {setFullScreen, setPlayer} from '@tw-plus/gui-mode';
 import '@kubohiroya/turbowarp-plus-editor-workbench/project-catalog.css';
+
+declare const __TW_PLUS_PROJECT_PARSER__: Parameters<typeof createSharedProjectParser>[0] | undefined;
+declare const __TW_PLUS_PROJECT_VALIDATOR__: Parameters<typeof createSharedProjectParser>[1];
 
 const tools = createProjectTools({
     layoutPreference,
@@ -52,7 +60,16 @@ export const {projectScreenState, canStartSpriteDrag, canSelectStageSprite, load
     renderFileMenu, projectToolsOwnKeyEvent, bindProjectCatalogFolder, projectCatalog, projectFileOpened, cacheManagerProject,
     projectFormatSource, prepareProjectSb3Save, bindAssetPublication} = tools;
 export const installProjectToolsHost: typeof tools.installProjectToolsHost = (vm, settings = {}, ...args) => {
+    // Each fills one of the VM's sockets. The packages below use them, so they come first.
+    installHostServices(vm);
+    installBlockImportReceipts(vm);
+    useNativeProjectCompression(vm);
+    useFastRendererReadback(vm);
     const host = tools.installProjectToolsHost(vm, settings, ...args);
+    vm.onCostumeImageUpdate = commitCostumeImage;
+    if (typeof __TW_PLUS_PROJECT_PARSER__ !== 'undefined') {
+        vm.projectParser = createSharedProjectParser(__TW_PLUS_PROJECT_PARSER__, __TW_PLUS_PROJECT_VALIDATOR__);
+    }
     const document = settings.document ?? globalThis.document;
     const store = document?.defaultView?.ReduxStore;
     const dispose = store && installProjectOpenTabs(vm, {document,
