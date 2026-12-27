@@ -865,20 +865,16 @@ export const getHostIntegration = () =&gt;
   <h4 id="spec-2-rewrite">ビルド時の書き換え（減らしていく例外）</h4>
   <div class="prose">
     <p>追加機能は口だけでつなぐのが目標の形です。ただし今は、口がまだ無い箇所を <code>scripts/site/connect-*.cts</code> の webpack ローダーが補っています。ローダーは、固定したソースの決まった行をビルド中に置き換えます。フォークや依存パッケージのファイルそのものは変わりません。目印の行が見つからなければ、ビルドはエラーで止まります。</p>
-    <p>この17本は、次の方針で減らします。<strong>新しいローダーは足しません。</strong>表の名前は <code>connect-</code> と <code>.cts</code> を省いています。</p>
+    <p>この15本は、次の方針で減らします。<strong>新しいローダーは足しません。</strong>表の名前は <code>connect-</code> と <code>.cts</code> を省いています。</p>
   </div>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>減らし方</th><th>ローダー</th><th>補足</th></tr></thead>
       <tbody>
-        <tr><td>所有パッケージへ移す</td><td><code>sprite-tabs</code> <code>document-edit-state</code></td><td>Workbench と Document Editor のソースが対象。フォークは変えない</td></tr>
         <tr><td>フォークの口に置き換える</td><td><code>project-export</code> <code>project-file-picker</code> <code>save-status</code> <code>menu-bar-controls</code> <code>project-save</code> <code>project-load-progress</code> <code>fonts-modal</code> <code>project-fetch</code> <code>editor-tab-title</code> <code>stage-fullscreen-routing</code></td><td>GUI のソースが対象。フォークに口を呼ぶ行を足す</td></tr>
-        <tr><td>口だけでは置き換えきれない</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>本家から取り込むアドオンや、<code>scratch-paint</code>・<code>scratch-parser</code>・VM のソースを含む。本家への修正の提案も含めて、個別に決める</td></tr>
+        <tr><td>口だけでは置き換えきれない</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>本家から取り込むアドオンや、<code>scratch-paint</code>・<code>scratch-parser</code>・VM のソースを含む。フォークやパッケージの中でできる形を個別に決める</td></tr>
       </tbody>
     </table>
-  </div>
-  <div class="prose">
-    <p>同じ仕組みで、<code>extension-add-copy-loader.cts</code> が拡張の審査ダイアログの文言を置き換えています。これも所有パッケージの <code>turbowarp-extension-security-dialog</code> へ移します。</p>
   </div>
 
   <h3 id="spec-3">3. 口の一覧</h3>

@@ -861,20 +861,16 @@ export const getHostIntegration = () =&gt;
   <h4 id="spec-2-rewrite">Build-time rewriting (an exception being phased out)</h4>
   <div class="prose">
     <p>The goal is to connect added features through sockets alone. For now, webpack loaders in <code>scripts/site/connect-*.cts</code> cover the places that have no socket yet. During the build, they replace specific lines of the pinned sources. The files of the fork and of the dependencies themselves stay unchanged. If a loader can't find the lines it expects, the build stops with an error.</p>
-    <p>These 17 loaders are to be reduced as follows. <strong>Don't add new ones.</strong> Names in the table omit <code>connect-</code> and <code>.cts</code>.</p>
+    <p>These 15 loaders are to be reduced as follows. <strong>Don't add new ones.</strong> Names in the table omit <code>connect-</code> and <code>.cts</code>.</p>
   </div>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>How to remove it</th><th>Loaders</th><th>Notes</th></tr></thead>
       <tbody>
-        <tr><td>Move into the owning package</td><td><code>sprite-tabs</code> <code>document-edit-state</code></td><td>They rewrite Workbench and Document Editor sources. No fork change</td></tr>
         <tr><td>Replace with a socket in the fork</td><td><code>project-export</code> <code>project-file-picker</code> <code>save-status</code> <code>menu-bar-controls</code> <code>project-save</code> <code>project-load-progress</code> <code>fonts-modal</code> <code>project-fetch</code> <code>editor-tab-title</code> <code>stage-fullscreen-routing</code></td><td>They rewrite GUI sources. The fork gains lines that call a socket</td></tr>
-        <tr><td>Sockets alone are not enough</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>These include addons imported from upstream and the sources of <code>scratch-paint</code>, <code>scratch-parser</code> and the VM. Decide case by case, including proposing fixes upstream</td></tr>
+        <tr><td>Sockets alone are not enough</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>These include addons imported from upstream and the sources of <code>scratch-paint</code>, <code>scratch-parser</code> and the VM. Decide case by case what can be done inside the fork and the packages</td></tr>
       </tbody>
     </table>
-  </div>
-  <div class="prose">
-    <p>In the same way, <code>extension-add-copy-loader.cts</code> replaces wording in the extension review dialog. It is also to move into its owning package, <code>turbowarp-extension-security-dialog</code>.</p>
   </div>
 
   <h3 id="spec-3">3. List of sockets</h3>
