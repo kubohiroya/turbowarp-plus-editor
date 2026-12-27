@@ -143,19 +143,6 @@ export const installHostExtensionHost = (vm, settings, integration) =>
     integration?.installExtensionHost?.(vm, settings) || noExtensionHost;
 
 /**
- * The one library tab the host may add beside this fork's own.
- *
- * The extension library makes room for a tag it does not own and renders what the tab returns when
- * that tag is selected. What the tab offers, what it is called, what it looks like and what it asks
- * before anything runs are all the distributor's, so this fork takes a description and renders it.
- * With none supplied the library is exactly the one upstream ships.
- * @param {object} [integration] The host's integration.
- * @returns {object|null} `tagProps`, optional layout `classes` and
- * `render(filterQuery, context, onBusyChange)`, or null.
- */
-export const hostLibraryTab = integration => integration?.libraryTab || null;
-
-/**
  * Where a project goes when the Packager button is pressed, if the host packages some itself.
  *
  * Upstream's integration opens packager.turbowarp.org and sends the project there. A build that
