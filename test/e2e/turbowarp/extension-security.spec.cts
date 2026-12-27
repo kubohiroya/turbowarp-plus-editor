@@ -57,6 +57,8 @@ const projectURL = async ({required = true, mixed = false} = {}) => {
 const dialog = page => page.getByRole('dialog').filter({has: page.locator('.twextsec-review')});
 const rows = page => dialog(page).locator('.twextsec-row');
 const executions = page => page.evaluate(() => globalThis.__securityFixtureStarted || 0);
+const projectShown = page => page.waitForFunction(() =>
+    globalThis.ReduxStore.getState().scratchGui.projectState.loadingState.startsWith('SHOWING_'));
 const labels = {
     ja:{title:'確認: この作品は機能拡張を使います',deny:'動かさない',sandboxed:'様子を見るためにサンドボックス内で動かす',
         unsandboxed:'信頼してサンドボックスなしで動かす',cancel:'実行しない',required:'⚠️ サンドボックスなしが必要',
@@ -117,6 +119,8 @@ for (const language of ['ja','en']) {
         await action(page, language, 'enableAll').click();
         await expect(dialog(page)).toHaveCount(0);
         await expect.poll(() => executions(page)).toBe(1);
+        // The extension runs before loading ends, and the answer is remembered only after that.
+        await projectShown(page);
         // A reload shows the review again. The same project still requires an explicit answer.
         await page.reload();
         await expect(dialog(page)).toBeVisible();
