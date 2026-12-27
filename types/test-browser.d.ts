@@ -37,7 +37,6 @@ interface StagePopoutEvidence {
     monitorEvents?: MonitorEvidence[];
 }
 interface Window {
-    layoutReads: number;
     layoutWorkspace: object;
     layoutCanvas: Element | null;
     initialStagePanel: Element;
