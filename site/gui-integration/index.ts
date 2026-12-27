@@ -70,12 +70,14 @@ import {isObservedProjectVersion, registerPlaytestDebugger, type PlaytestDebugge
 export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
+// The Workbench's menu bar reads the GUI's state with it.
+export {connect};
 import {extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export {extendAssetPanel, extendAssetSelector, extendAssetTab, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
     extendTargetPane, extendTargetPaneComponent} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export const extendExtensionLibrary = ExtensionLibrary => addLibraryTab(ExtensionLibrary, (hostIntegration() as {libraryTab?: any} | null)?.libraryTab);
-export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
+export {extendFontsModal} from '@kubohiroya/turbowarp-plus-editor-fonts/gui-fonts-modal';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
 // The Code menu runs its commands in the code area beside the menu bar. The Panels menu follows it.
 export const renderCodeMenu = props => React.createElement(React.Fragment, null,
