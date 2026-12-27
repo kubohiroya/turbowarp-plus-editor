@@ -15,13 +15,13 @@ import {stageLauncherSlot, stageLauncherSlotClass} from '../editor-layout/contex
 import {createSpriteInfoAdapter} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 import '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties.css';
 import {createFileMenuItem as createIconFileMenuItem} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
-import {projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle,
+import {canSelectStageSprite, canStartSpriteDrag, projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle,
     prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
 import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
 import {connectProjectSave as connectSave} from '@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
-export {canSelectStageSprite, canStartSpriteDrag, projectFileOpened} from '../project-tools/index.ts';
+export {canSelectStageSprite, restoreProjectTitle} from '../project-tools/index.ts';
 // The workspace hub asks the other tabs first (turbowarp-plus-editor#991); without a hub it is the tools' own preparation.
 export const prepareProjectSb3Save = withSaveArbitration(prepareToolsSave);
 import {projectFolderOpenRemote, projectFolderWorkflows} from '../project-folder-host.ts';
@@ -66,12 +66,13 @@ import {flushPendingSurfaceEdits} from '@kubohiroya/turbowarp-plus-editor-window
 import {bindProjectOpenTabActions, openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 import {isObservedProjectVersion, registerPlaytestDebugger, type PlaytestDebugger}
     from '@kubohiroya/turbowarp-plus-editor-git/project-version-preview';
-export {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 
 export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
+import {extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export {extendAssetTab, extendTargetPane} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
+export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
 // The Code menu runs its commands in the code area beside the menu bar. The Panels menu follows it.
@@ -80,7 +81,6 @@ export const renderCodeMenu = props => React.createElement(React.Fragment, null,
         getCode: () => getDockedScriptLayout(props.vm), renderIcon: renderMenuIcon}),
     renderPanelMenu({...props, inspectData: inspectorCommand()}));
 export const renderEditMenuRestore = label => renderRestoreLabel(label, renderMenuIcon);
-export {loadedProjectTitle, restoreProjectTitle} from '../project-tools/index.ts';
 export {ProjectInfoMenu} from '../project-tools/info-menu.tsx';
 const getProjectSearchMessages = () => window.ScratchBlocks?.Msg ?? {};
 export const renderProjectSearch = ({vm, locale}) => React.createElement(ProjectSearch, {
@@ -214,7 +214,6 @@ export const wrapSpriteInfo = (startup.spriteProperties || layoutFlags.standardL
 export {spriteListClasses} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 
 export {BackpackSurface} from '../editor-backpack/index.tsx';
-export {attachStageInput} from '@kubohiroya/turbowarp-plus-editor-workbench';
 export {StagePanel, attachStageMonitorDrag} from '../editor-layout/stage-panel.tsx';
 export {StageDisplayMenu} from '../editor-layout/stage-display-menu.tsx';
 export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile, BackdropListActions} from '../editor-layout/target-list.tsx';
@@ -247,10 +246,12 @@ export const loadProjectUrl = typeof EditorPreload === 'undefined' ?
 export const connectProjectSave = (component, downloadBlob) => connectSave(component, downloadBlob,
     {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu});
 
-export const projectFileTypes = [
+const projectFileTypes = [
     {description: 'Scratch 3 Project', accept: {'*/*': ['.sb3']}},
     {description: 'Scratch 1 and 2 Projects', accept: {'*/*': ['.sb', '.sb2']}}
 ];
+export const extendFileUploader = Uploader => extendUploader(Uploader, {fileTypes: projectFileTypes,
+    openInNewTab: openProjectInNewTab, loadedTitle: loadedProjectTitle, fileOpened: projectFileOpened});
 
 // Overwriting and saving into the project folder collect other windows' edits first, as Save As does.
 const collectingSaves = (storage, folder) => collectBeforeSaving(storage, folder, () => flushPendingSurfaceEdits());
