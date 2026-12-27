@@ -35,6 +35,11 @@ const workspaceMenu = async page => {
 const countImported = page => page.evaluate(() => Object.values<any>(vm.editingTarget.blocks._blocks)
     .filter(block => block.opcode === 'data_changevariableby').length);
 const menuItem = (page, text) => page.getByRole('menuitem', {name: text, exact: true});
+// The actions on a whole script are in a submenu of the block menu.
+const scriptMenuItem = async (page, text) => {
+    await menuItem(page, 'Entire Script').hover();
+    return page.getByRole('menu', {name: 'Entire Script', exact: true}).getByRole('menuitem', {name: text, exact: true});
+};
 
 test('script file export/import from menus available by default without any query', async ({page}, info) => {
     await startTransfer(page);
@@ -45,10 +50,10 @@ test('script file export/import from menus available by default without any quer
     await expect(menuItem(page, 'Paste')).toBeVisible();
     await page.keyboard.press('Escape');
     await blockMenu(page);
-    await expect(menuItem(page, 'Copy Whole Stack')).toBeVisible();
-    await expect(menuItem(page, 'Copy This Block Only')).toBeVisible();
+    await expect(menuItem(page, 'Copy Block')).toBeVisible();
+    await expect(await scriptMenuItem(page, 'Copy')).toBeVisible();
     const pending = page.waitForEvent('download');
-    await menuItem(page, 'Save Stack to File…').click();
+    await (await scriptMenuItem(page, 'Save to File…')).click();
     const download = await pending;
     expect(download.suggestedFilename()).toBe('script.blocks3');
     const filename = info.outputPath('script.blocks3');
@@ -73,12 +78,13 @@ test('two windows copy/paste using menus and Ctrl+C/V despite denied OS clipboar
     await startTransfer(page);
     await seedScript(page);
     await blockMenu(page);
-    await menuItem(page, 'Copy Whole Stack').click();
+    await (await scriptMenuItem(page, 'Copy')).click();
     // Open after copying: localStorage must serve a late-joining window too.
     const other = await context.newPage(); evidence.observe(other);
     await startTransfer(other);
     await workspaceMenu(other);
-    await menuItem(other, 'Paste').click();
+    // The other window knows what was copied, so the item names it.
+    await other.getByRole('menuitem', {name: /^Paste: /}).click();
     await expect.poll(() => countImported(other)).toBe(1);
     await page.bringToFront();
     await page.locator('[data-transfer-root]').click();
@@ -145,7 +151,7 @@ test('OS clipboard includes scratchblocks text and imports JSON across origins',
     await startTransfer(page);
     await seedScript(page);
     await blockMenu(page);
-    await menuItem(page, 'Copy Whole Stack').click();
+    await (await scriptMenuItem(page, 'Copy')).click();
     await expect.poll(() => page.evaluate(async () => {
         const items = await navigator.clipboard.read();
         return items.flatMap(item => [...item.types]);
