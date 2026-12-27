@@ -861,14 +861,14 @@ export const getHostIntegration = () =&gt;
   <h4 id="spec-2-rewrite">Build-time rewriting (an exception being phased out)</h4>
   <div class="prose">
     <p>The goal is to connect added features through sockets alone. For now, webpack loaders in <code>scripts/site/connect-*.cts</code> cover the places that have no socket yet. During the build, they replace specific lines of the pinned sources. The files of the fork and of the dependencies themselves stay unchanged. If a loader can't find the lines it expects, the build stops with an error.</p>
-    <p>These 15 loaders are to be reduced as follows. <strong>Don't add new ones.</strong> Names in the table omit <code>connect-</code> and <code>.cts</code>.</p>
+    <p>These 13 loaders are to be reduced as follows. <strong>Don't add new ones.</strong> Names in the table omit <code>connect-</code> and <code>.cts</code>.</p>
   </div>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>How to remove it</th><th>Loaders</th><th>Notes</th></tr></thead>
       <tbody>
         <tr><td>Replace with a socket in the fork</td><td><code>project-export</code> <code>project-file-picker</code> <code>save-status</code> <code>menu-bar-controls</code> <code>project-save</code> <code>project-load-progress</code> <code>fonts-modal</code> <code>project-fetch</code> <code>editor-tab-title</code> <code>stage-fullscreen-routing</code></td><td>They rewrite GUI sources. The fork gains lines that call a socket</td></tr>
-        <tr><td>Sockets alone are not enough</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>These include addons imported from upstream and the sources of <code>scratch-paint</code>, <code>scratch-parser</code> and the VM. Decide case by case what can be done inside the fork and the packages</td></tr>
+        <tr><td>Sockets alone are not enough</td><td><code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>These include the sources of <code>scratch-paint</code>, <code>scratch-parser</code> and the VM. Decide case by case what can be done inside the fork and the packages</td></tr>
       </tbody>
     </table>
   </div>
@@ -891,7 +891,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><th>State and project loading</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code> <code>openProjectInNewTab</code></td><td><code>modals</code></td><td><code>reducers/</code>, <code>vm-manager-hoc.jsx</code>, <code>sb-file-uploader-hoc.jsx</code></td></tr>
         <tr><th>Extension loading and review</th><td><code>installSecurityHost</code> <code>getPlusReviewedMode</code> <code>createPreviewVm</code> <code>hostLibraryTab</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>, <code>extension-library.jsx</code></td></tr>
         <tr><th>Input and translation</th><td><code>hostIgnoresKeyEvent</code> <code>hostTranslationsFor</code></td><td><code>shouldIgnoreKeyEvent</code> <code>translations</code></td><td><code>vm-listener-hoc.jsx</code>, <code>tw-translations/</code></td></tr>
-        <tr><th>Touchpoints with addons</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code></td></tr>
+        <tr><th>Touchpoints with addons</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code> <code>isAddonEnabled</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code>, <code>addons/addons/debugger</code>, <code>addons/addons/mediarecorder</code></td></tr>
         <tr><th>Packager</th><td><code>hostProjectPackager</code></td><td><code>projectPackager</code></td><td><code>tw-packager-integration-hoc.jsx</code></td></tr>
         <tr><th>API for extensions</th><td><code>hostStageControls</code> <code>getBlockEditorService</code> <code>createPreviewVm</code></td><td><code>stageControls</code> <code>blockEditor</code></td><td><code>tw-extension-gui-api.js</code></td></tr>
       </tbody>
@@ -900,7 +900,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
 
   <div class="prose">
     <p>The calls added by <a href="#spec-2-rewrite">build-time rewriting</a> use the names below. Those calls don't appear in the fork's source, so the commands above can't confirm them (<code>renderStageControls</code> is used in both).</p>
-    <p><code>bindPaletteExtensionLibrary</code> <code>bindProjectOpenTabStorage</code> <code>prepareProjectSb3Save</code> <code>projectFileOpened</code> <code>projectFileTypes</code> <code>renderCodeMenu</code> <code>renderEditMenu</code> <code>renderEditMenuRestore</code> <code>renderProjectFileWorkflow</code> <code>renderProjectSaveMenu</code> <code>renderStageControls</code> <code>saveProjectFromFileMenu</code> <code>serializeProjectForExport</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code> <code>webFontDialogs</code></p>
+    <p><code>bindPaletteExtensionLibrary</code> <code>bindProjectOpenTabStorage</code> <code>prepareProjectSb3Save</code> <code>projectFileOpened</code> <code>projectFileTypes</code> <code>renderCodeMenu</code> <code>renderEditMenu</code> <code>renderEditMenuRestore</code> <code>renderProjectFileWorkflow</code> <code>renderProjectSaveMenu</code> <code>renderStageControls</code> <code>saveProjectFromFileMenu</code> <code>serializeProjectForExport</code> <code>webFontDialogs</code></p>
   </div>
 
   <h3 id="spec-4">4. Socket rules</h3>

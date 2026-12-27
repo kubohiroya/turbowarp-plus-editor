@@ -163,11 +163,6 @@ config.module.rules.push({
     use: path.join(__dirname, 'connect-fonts-modal.cts')
 });
 config.module.rules.push({
-    include: fs.realpathSync(path.join(gui, 'src/addons/addons/hide-flyout/userscript.js')),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-hide-flyout.cts')
-});
-config.module.rules.push({
     include: fs.realpathSync(path.join(gui, 'src/containers/sb3-downloader.jsx')),
     enforce: 'pre',
     use: path.join(__dirname, 'connect-project-save.cts')
@@ -181,12 +176,6 @@ config.module.rules.push({
     include: fs.realpathSync(path.join(gui, 'src/components/menu-bar/tw-save-status.jsx')),
     enforce: 'pre',
     use: path.join(__dirname, 'connect-save-status.cts')
-});
-config.module.rules.push({
-    include: ['addons/debugger/userscript.js', 'addons/debugger/logs.js', 'addons/mediarecorder/userscript.js',
-        'settings-store.js'].map(file => fs.realpathSync(path.join(gui, 'src/addons', file))),
-    enforce: 'pre',
-    use: path.join(__dirname, 'connect-addon-menu-buttons.cts')
 });
 config.module.rules.push({
     include: fs.realpathSync(path.join(gui, 'src/lib/sb-file-uploader-hoc.jsx')),

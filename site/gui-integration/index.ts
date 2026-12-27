@@ -129,6 +129,10 @@ export const renderStageControls = props => React.createElement(React.Fragment, 
     React.createElement(ExtensionControls, props),
     props.menuLocale === undefined && React.createElement(RestartIndicator, {vm: props.vm}));
 
+// The isolated player of a shared version runs the debugger alone; elsewhere the browser's settings decide.
+export const isAddonEnabled = (addonId: string) =>
+    isObservedProjectVersion(window) ? addonId === 'debugger' : undefined;
+
 export const setDebuggerMenuButton = (vm: object, element: HTMLElement | null) => {
     if (isObservedProjectVersion(window)) return false;
     const service = hostStageControls(vm, hostIntegration());
