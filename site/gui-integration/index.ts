@@ -70,7 +70,7 @@ import {isObservedProjectVersion, registerPlaytestDebugger, type PlaytestDebugge
 export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
-import {extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
+import {extendBlocks as extendCodeArea, extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export {extendAssetTab, extendTargetPane} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
@@ -94,7 +94,12 @@ export * from './lib/tw-plus-extension-load-failure.ts';
 export {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
 export {default as getBlockEditorService} from './lib/tw-block-editor-service.ts';
 export {default as createPreviewVm} from './lib/tw-preview-vm.ts';
-export {default as createBlocksWrapper} from './containers/tw-plus-blocks.tsx';
+import createBlocksWrapper from './containers/tw-plus-blocks.tsx';
+export const extendBlocks = (Blocks, {AddonHooks, ModalComponent, openHostModal, closeHostModal, onError}) =>
+    createBlocksWrapper({ModalComponent, openHostModal, closeHostModal, onError})(extendCodeArea(Blocks, {
+        attachCodeWorkspace: attachSpriteCodeWorkspace, attachScriptTools, onError,
+        startupReady: () => AddonHooks.startupAwaitedAddonsReady
+    }));
 export {createWorkspaceAttachment} from './containers/tw-plus-workspace-attachment.tsx';
 
 export {renderAccountControls} from './lib/tw-plus-pair-programming.ts';
@@ -181,9 +186,9 @@ const presentationElements = (injection: HTMLElement) => {
     };
 };
 
-export const attachHostScriptTransfer = (context, integration) => {
+const attachScriptTools = context => {
     if (!startup.standardLayout) setDockedRelationVisibility(context.vm, {function: false, message: false});
-    const transfer = attachScriptTransfer(context, integration, attachBackpackDrop);
+    const transfer = attachScriptTransfer(context, hostIntegration(), attachBackpackDrop);
     const code = attachDesktopCode({...context, receiveBackpackDrop});
     const extensions = attachDockedCodeExtensions(context);
     const prewarm = startup.stageCodePrewarm ? attachStageCodePrewarm(context) : undefined;
@@ -206,7 +211,7 @@ export {EditorLayout} from '../editor-layout/index.tsx';
 
 const startupSearch = typeof window === 'undefined' ? '' : window.location.search;
 const startup = readWebStartupFeatureFlags(startupSearch);
-export const attachSpriteCodeWorkspace = (startup.spriteCodeWindows || layoutFlags.standardLayout) && !desktopCodeEnabled ?
+const attachSpriteCodeWorkspace = (startup.spriteCodeWindows || layoutFlags.standardLayout) && !desktopCodeEnabled ?
     context => attachCodeWorkspace({...context, presentationElements}) : undefined;
 export {useSpriteCodeWindows} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-code-windows';
 export const wrapSpriteInfo = (startup.spriteProperties || layoutFlags.standardLayout) ?
