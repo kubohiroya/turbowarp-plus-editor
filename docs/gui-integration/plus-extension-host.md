@@ -2,7 +2,7 @@
 
 この契約の実装と検証は `turbowarp-plus-editor` が所有します。GUI側は本家に存在するファイル内の呼び出し箇所と、VM・Modal・Redux等の引き渡しだけを持ちます。
 
-GUIは標準の権限フックを設定した後、作品を読み込む前に `installSecurityHost` を呼びます。
+GUIは権限の部品を `extendSecurityManager` に渡します。Security Dialog がその部品を広げ、標準の権限フックを設定した後、作品を読み込む前に `installSecurityHost` を呼びます。
 配信側は呼出元の権限ポリシーを尊重し、一括レビューを先に、作品ローダーを後に取り付けます。
 破棄は逆順です。Loaderが無効な場合も、作品情報や診断の接続を破棄します。
 

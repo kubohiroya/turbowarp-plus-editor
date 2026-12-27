@@ -71,7 +71,7 @@ export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
 import {extendBlocks as extendCodeArea, extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
-export {extendAssetTab, extendTargetPane} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
+export {extendAssetTab, extendMenuBar, extendTargetPane} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export {default as webFontDialogs} from '@kubohiroya/turbowarp-plus-editor-fonts/web-font-dialogs';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
@@ -89,6 +89,18 @@ export const renderProjectSearch = ({vm, locale}) => React.createElement(Project
 export {finalizeHostTransferMenu} from './lib/tw-plus-transfer.ts';
 export const hostStageTransferMenu = (context, integration) => createStageMenu(context, integration, dockviewMultiViewEnabled);
 export * from './lib/tw-plus-extension-host.ts';
+import {installSecurityHost} from './lib/tw-plus-extension-host.ts';
+import {getPlusReviewedMode} from './lib/tw-plus-extension-permissions.ts';
+import {extendSecurityManager as extendManager} from '@kubohiroya/turbowarp-extension-security-dialog/gui-security-manager';
+declare const __TW_PLUS_PROJECT_FOLDER_SET_TITLE__: (title: string) => unknown;
+declare const __TW_PLUS_REVISION_PROJECT_STATE__: {getIsAnyCreatingNewState(state: string): boolean};
+const guiState = () => window.ReduxStore.getState().scratchGui;
+export const extendSecurityManager = (SecurityManager, parts) => connect(state => ({locale: state.locales.locale}))(
+    extendManager(SecurityManager, parts, {installSecurityHost, getReviewedMode: getPlusReviewedMode, projectState: {
+        getTitle: () => guiState().projectTitle,
+        setTitle: title => window.ReduxStore.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_TITLE__(title)),
+        isNew: () => __TW_PLUS_REVISION_PROJECT_STATE__.getIsAnyCreatingNewState(guiState().projectState.loadingState)
+    }, onDisposeError: error => console.error('Could not dispose the extension host', error)}));
 export * from './lib/tw-plus-extension-permissions.ts';
 export * from './lib/tw-plus-extension-load-failure.ts';
 export {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
