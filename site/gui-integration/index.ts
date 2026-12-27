@@ -4,6 +4,8 @@ import React from 'react';
 import {PairProgrammingControls} from './lib/tw-plus-pair-programming.ts';
 import '@kubohiroya/turbowarp-plus-editor-pair-programming/styles.css';
 import {connect} from 'react-redux';
+import {injectIntl} from 'react-intl';
+import PaintFontsButton from '@kubohiroya/turbowarp-plus-editor-fonts/paint-fonts-button';
 import {createExternalYamlMenuAction} from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachDebuggerPanel, type DebuggerInterface} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
@@ -231,6 +233,9 @@ const externalYamlMenuAction = (vm, locale) => {
     return entry.action;
 };
 
+export {captureRecordingTarget, createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+const PaintFonts = injectIntl(PaintFontsButton);
+export const renderPaintToolbar = ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts});
 export {serializeProjectForExport} from '../packager/handoff.ts';
 export {ProjectLoadProgress} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-progress-view';
 // The stage's fullscreen keeps the editor's URL.

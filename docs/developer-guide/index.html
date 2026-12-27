@@ -862,18 +862,10 @@ export const getHostIntegration = () =&gt;
     <figcaption><b>図9</b>画面の部品は橋渡しから直接読み、設定値やサービスは補助関数を通して統合オブジェクトから読みます。補助関数が「無いときの既定値」を一か所で決めます。</figcaption>
   </figure>
 
-  <h4 id="spec-2-rewrite">ビルド時の書き換え（減らしていく例外）</h4>
+  <h4 id="spec-2-rewrite">ビルド時の書き換えは使わない</h4>
   <div class="prose">
-    <p>追加機能は口だけでつなぐのが目標の形です。ただし今は、口がまだ無い箇所を <code>scripts/site/connect-*.cts</code> の webpack ローダーが補っています。ローダーは、固定したソースの決まった行をビルド中に置き換えます。フォークや依存パッケージのファイルそのものは変わりません。目印の行が見つからなければ、ビルドはエラーで止まります。</p>
-    <p>この3本は、次の方針で減らします。<strong>新しいローダーは足しません。</strong>表の名前は <code>connect-</code> と <code>.cts</code> を省いています。</p>
-  </div>
-  <div class="table-wrap">
-    <table class="wide">
-      <thead><tr><th>減らし方</th><th>ローダー</th><th>補足</th></tr></thead>
-      <tbody>
-        <tr><td>口だけでは置き換えきれない</td><td><code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td><code>scratch-paint</code>・<code>scratch-parser</code>・VM のソースを含む。フォークやパッケージの中でできる形を個別に決める</td></tr>
-      </tbody>
-    </table>
+    <p>以前は、口がまだ無い箇所を <code>scripts/site/connect-*.cts</code> の webpack ローダーが補い、固定したソースの決まった行をビルド中に置き換えていました。いまはすべて口に置き換え、ローダーは残っていません。<strong>新しいローダーは足しません。</strong></p>
+    <p><code>scratch-paint</code> と <code>scratch-vm</code> の中に口が要る箇所は、GUI と同じ約束でそれぞれのフォークに口を開け、GUI の <code>package.json</code> がその版を固定します。<code>scratch-paint</code> には GUI が props で渡し、VM にはホストが <code>projectParser</code>（読み込み済みの作品を使い回す解析）と <code>onCostumeImageUpdate</code>（画像の確定が最新かどうかの判定）を設定します。</p>
   </div>
 
   <h3 id="spec-3">3. 口の一覧</h3>
@@ -893,7 +885,8 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><th>ワークスペースとブロック</th><td><code>createWorkspaceAttachment</code> <code>registerHostBlockShapes</code> <code>createBlocksWrapper</code> <code>getBlockEditorService</code> <code>attachHostScriptTransfer</code></td><td><code>attachToWorkspace</code> <code>registerBlockShapes</code> <code>blockEditor</code> <code>attachWorkspaceMinimap</code></td><td><code>gui.jsx</code>、<code>blocks.js</code>、<code>blocks.jsx</code></td></tr>
         <tr><th>状態と作品の読み込み</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code> <code>openProjectInNewTab</code> <code>projectFileTypes</code> <code>projectFileOpened</code> <code>loadProjectUrl</code> <code>ProjectLoadProgress</code> <code>keepEditorPathInFullscreen</code></td><td><code>modals</code></td><td><code>reducers/</code>、<code>vm-manager-hoc.jsx</code>、<code>sb-file-uploader-hoc.jsx</code>、<code>project-fetcher-hoc.jsx</code>、<code>loader.jsx</code>、<code>tw-state-manager-hoc.jsx</code></td></tr>
         <tr><th>保存</th><td><code>connectProjectSave</code></td><td>（直接の値）</td><td><code>sb3-downloader.jsx</code></td></tr>
-        <tr><th>フォント</th><td><code>webFontDialogs</code></td><td>（直接の値）</td><td><code>fonts-modal.jsx</code></td></tr>
+        <tr><th>フォント</th><td><code>webFontDialogs</code> <code>renderPaintToolbar</code></td><td>（直接の値）</td><td><code>fonts-modal.jsx</code>、<code>paint-editor-wrapper.jsx</code></td></tr>
+        <tr><th>画像と音の編集</th><td><code>createAssetEditSession</code> <code>moveSoundHistory</code> <code>captureRecordingTarget</code></td><td>（直接の値）</td><td><code>paint-editor-wrapper.jsx</code>、<code>sound-editor.jsx</code>、<code>record-modal.jsx</code></td></tr>
         <tr><th>拡張の読み込みと審査</th><td><code>installSecurityHost</code> <code>getPlusReviewedMode</code> <code>createPreviewVm</code> <code>hostLibraryTab</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>、<code>extension-library.jsx</code></td></tr>
         <tr><th>入力と翻訳</th><td><code>hostIgnoresKeyEvent</code> <code>hostTranslationsFor</code></td><td><code>shouldIgnoreKeyEvent</code> <code>translations</code></td><td><code>vm-listener-hoc.jsx</code>、<code>tw-translations/</code></td></tr>
         <tr><th>アドオンとの接点</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code> <code>isAddonEnabled</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code>、<code>addons/addons/debugger</code>、<code>addons/addons/mediarecorder</code></td></tr>
@@ -913,7 +906,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
       <li><strong>VM ごとに同じサービスを返すこと。</strong>操作欄のように二か所から読まれるサービスは、VM をキーにした <code>WeakMap</code> で1つに保ちます。</li>
       <li><strong>CSS の口は作らないこと。</strong>本家の CSS モジュールのクラス名はビルド時にハッシュされ、外から狙えません。新しい部品は自分のクラスとスタイルをパッケージ側に持ち、色は GUI の公開テーマ変数を使います。</li>
       <li><strong>独自のファイルをフォークに足さないこと。</strong>フォークに残すのは口を呼ぶ行だけです。テストもフォークには足さず、このリポジトリの <code>test/</code> とパッケージ側に置きます。</li>
-      <li><strong>ソースの書き換えを増やさないこと。</strong>口が無い箇所をつなぐときは、<code>connect-*.cts</code> を足さず、口を開けるか所有パッケージを変えます。</li>
+      <li><strong>ビルド時にソースを書き換えないこと。</strong>口が無い箇所をつなぐときは、口を開けるか所有パッケージを変えます。</li>
     </ol>
   </div>
 
@@ -1337,7 +1330,7 @@ if (controls) {
     <li>本家の DOM をクラス名で探して書き換える（それはアドオンの方式で、口があるなら口を使う）</li>
     <li>パッケージから GPL のコード（フォークや Plus Editor の <code>site/</code>）を import する</li>
     <li>パッケージを tgz で Plus Editor に同梱する</li>
-    <li>口を開ける代わりに、<code>scripts/site/connect-*.cts</code> でソースを書き換える</li>
+    <li>口を開ける代わりに、webpack ローダーでソースを書き換える</li>
   </ul>
   <h3 id="howto-6">6. このリポジトリの保守者向けの注意</h3>
   <div class="callout warn">
