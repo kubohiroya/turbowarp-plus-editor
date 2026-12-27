@@ -19,6 +19,7 @@ const desktopHost = typeof window !== 'undefined' && (window as Window & {
     EditorPreload?: {
         externalYaml?: ExternalYamlFilePort;
         externalEditor?: ExternalEditorPort | null;
+        openProjectFile?(file: {path: string; size: number; lastModified: number}): Promise<boolean>;
         localGitAuthor?(): Promise<unknown>;
         /** The key the Dockview layout of an opened SB3 is kept under. */
         workspaceProjectKey?(fileId: string): string | null;
@@ -31,6 +32,10 @@ export const dockviewMultiViewEnabled = dockviewSpriteTabsEnabled && startupPara
 export const externalYamlPort = dockviewMultiViewEnabled && desktopHost && desktopHost.externalYaml;
 // TurboWarp Plus Desktop opens the working copies of project folder files itself; a browser uses the loopback companion.
 export const externalEditorPort = desktopHost ? desktopHost.externalEditor ?? undefined : undefined;
+// It also opens a file of the project folder in the default app, and finds the file by its place in the folder.
+export const openInSystemPort = desktopHost?.openProjectFile ?
+    (file: File, {path}: {path: string}) =>
+        desktopHost.openProjectFile({path, size: file.size, lastModified: file.lastModified}) : undefined;
 export const desktopProjectKey = desktopHost && desktopHost.workspaceProjectKey;
 export const desktopWorkspaceLayoutStore = desktopHost?.workspaceLayouts ?
     connectDesktopWorkspaceLayouts(desktopHost.workspaceLayouts) : undefined;
