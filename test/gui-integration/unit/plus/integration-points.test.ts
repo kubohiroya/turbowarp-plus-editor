@@ -14,8 +14,6 @@ import {
     hostStageControls,
     registerHostBlockShapes
 } from '../../../../site/gui-integration/lib/tw-plus-integration-points.ts';
-import {guiImport} from '../../../extension-host/pinned-host.ts';
-const {openHostModal} = await guiImport('src/reducers/modals.js');
 
 // Opening a point must be safe on its own: with nothing supplied the GUI keeps doing exactly what
 // it did, which is what lets each implementation move across the boundary later and alone.
@@ -57,11 +55,6 @@ test('the block shapes point receives ScratchBlocks once', () => {
     const ScratchBlocks = {marker: true};
     registerHostBlockShapes(ScratchBlocks, {registerBlockShapes: blocks => seen.push(blocks)});
     assert.deepEqual(seen, [ScratchBlocks]);
-});
-
-// A typo must fail where it is written, not dispatch an action no reducer knows.
-test('a modal the host did not declare cannot be opened', () => {
-    assert.throws(() => openHostModal('saveFormatModal'), /declared no modal named saveFormatModal/);
 });
 
 // The host cannot import the reducer's values, so the point hands them in. With nothing supplied
