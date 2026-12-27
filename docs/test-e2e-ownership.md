@@ -42,6 +42,7 @@ Desktop（アプリ起動）、macOS の実ファイルピッカー、OS クリ�
 | `extension-security` | Security Dialog（表示・選択）、Loader／VM（承認の適用） | 日英の起動画面、ダイレクト起動、選択／拒否／取消から実 VM に至る接続、モバイルの表示枠 |
 | `landing` | Plus Editor | 配布ページから渡す URL・言語・設定と、不正なプロトコルの拒否 |
 | `horizontal-block-palette`、`palette-delete-preview`、`workspace-minimap` | Workbench（パレット、検索、並べ替え、幅、削除予告）、Sprite Panes／Windows、GUI／Blocks | 実パレット・ブロック、ドラッグとタッチの接続、別窓でのパネル配置 |
+| `page-language` | Code Views（ミニマップのメニュー）、Git（画面とマージプラン） | ページの `lang` が表示言語になり、言語を渡していない部品も日英で切り替わること |
 | `project-search`、`project-replace` | Workbench、Project Model、Code Views、Document Editor | 実ワークスペースと YAML の移動・検証済み下書きとの接続 |
 | `script-layout` | Code Views（並べ替え、関係、Undo）、Workbench（パネルとカーソル） | 分割パネルで操作先が正しく切り替わり、ロード中のカーソルが実 GUI に反映されること |
 | `script-transfer` | Script Transfer（転送データ）、Workbench／GUI（メニュー、ウィンドウ）、Sprite Panes（ステージ） | 実メニュー、実ブラウザーの複数窓・別オリジン、ステージ素材。OS クリップボードは別途 |

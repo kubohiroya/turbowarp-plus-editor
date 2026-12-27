@@ -16,6 +16,7 @@ const {code} = babel.transformSync(source, {
 
 function fixture (integration) {
     const contexts = [], disposals = [], errors = [];
+    const page = {documentElement: {lang: ''}};
     const blockly = {};
     const deserializeBlocks = blocks => blocks;
     function Blocks(runtime, noGlow) {
@@ -41,9 +42,9 @@ function fixture (integration) {
     new Function('require', 'module', 'exports', 'document', code)(name => {
         assert(name in mocks, name);
         return mocks[name];
-    }, module, module.exports, {});
+    }, module, module.exports, page);
     return {Attachment: module.exports.default({LazyScratchBlocks: mocks['../lib/tw-lazy-scratch-blocks'], log: mocks['../lib/log']}),
-        contexts, disposals, errors, blockly, Blocks, deserializeBlocks};
+        contexts, disposals, errors, page, blockly, Blocks, deserializeBlocks};
 }
 
 const attaching = disposals => ({attachToWorkspace: () => ({dispose: () => disposals.push('dispose')})});
@@ -90,6 +91,24 @@ test('the host receives the block deserializer and a detached container for its 
     assert.equal(container.runtime, vm.runtime);
     assert.equal(container.noGlow, true);
     assert.notEqual(projectFolderBlocks.createBlockContainer(), container);
+});
+
+// The minimap menu and the Git panel read the page's language, so it has to be there when they attach (#1166).
+test('the page carries the display language before the host attaches, and follows a change', () => {
+    const seen = [];
+    const f = fixture({attachToWorkspace: ({document}) => {
+        seen.push(document.documentElement.lang);
+        return null;
+    }});
+    const vm = {};
+    const component = new f.Attachment({vm, locale: 'ja'});
+    component.componentDidMount();
+    assert.deepEqual(seen, ['ja']);
+    component.props = {vm, locale: 'en'};
+    component.componentDidUpdate({vm, locale: 'ja'});
+    assert.equal(f.page.documentElement.lang, 'en');
+    assert.deepEqual(seen, ['ja']);
+    assert.deepEqual(f.errors, []);
 });
 
 // Replacing the VM must dispose before attaching again, or two attachments would run at once.
