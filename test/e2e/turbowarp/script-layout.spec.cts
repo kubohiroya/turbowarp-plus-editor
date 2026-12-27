@@ -37,7 +37,7 @@ test('message styles and script editing survive Z/N projection without moving fr
     for (const layout of ['Z', 'N']) {
         const background = layout === 'Z' ? workspace.locator('.blocklyMainBackground') : surface;
         const position = await emptyLayoutPosition(background);
-        const menu = await openLayoutMenu(page, background, 'Change code layout view', position);
+        const menu = await openLayoutMenu(page, background, 'Code layout', position);
         await menu.trigger.hover();
         await menu.submenu.getByRole('menuitemradio', {name: (layout === 'Z' ? 'View by row (Z)' : 'View by column (N)'), exact: true}).click();
         await expect(surface).toBeVisible();
@@ -64,7 +64,7 @@ test('message styles and script editing survive Z/N projection without moving fr
         await expect(surface).toBeVisible();
         await expectMessages(surface);
     }
-    const menu = await openLayoutMenu(page, surface, 'Change code layout view', await emptyLayoutPosition(surface));
+    const menu = await openLayoutMenu(page, surface, 'Code layout', await emptyLayoutPosition(surface));
     await menu.trigger.hover();
     await menu.submenu.getByRole('menuitemradio', {name: 'Show actual positions', exact: true}).click();
     await expect(surface).toBeHidden();
@@ -88,8 +88,9 @@ async function emptyLayoutPosition(background) {
     });
 }
 
-// The menu bar's Code menu, found by its icon: its label is also the name of the code tab.
-const codeMenu = page => page.locator('[class*="menu-bar_menu-bar-item"]').filter({has: page.locator('.tw-code-menu__icon')});
+// The menu bar's Code menu: its label is also the name of the code tab, and the Panels menu has the same icon class.
+const codeMenu = page => page.locator('[class*="menu-bar_menu-bar-item"]')
+    .filter({has: page.locator('.tw-code-menu__icon'), hasText: /^(コード|Code)/});
 
 for (const locale of ['ja', 'en']) {
     test(`semantic rearrangement from the free background preserves messages and supports undo (${locale})`, async ({page}) => {
@@ -194,7 +195,7 @@ test('code view order and rearrangement preview preserve script connections and 
     const background = workspace.locator('.blocklyMainBackground');
     const backgroundPosition = {x: 255, y: 185};
     const serialPosition = {x: 175, y: 145};
-    const layoutLabel = 'コードの並びの見え方を変更する';
+    const layoutLabel = 'コードの表示方法';
     await edit.hover();
     await expect(workspace.locator('[data-workspace-minimap]')).toBeHidden();
     await expect(workspace.locator('.blocklyZoom')).toBeHidden();
@@ -215,7 +216,7 @@ test('code view order and rearrangement preview preserve script connections and 
     const items = page.locator('.blocklyWidgetDiv .blocklyContextMenu').getByRole('menuitem');
     await expect(page.getByRole('menuitem', {name: '取り消し', exact: true})).toHaveCount(0);
     await expect(items.first()).toHaveText(/^ファイルから読み込み…|^貼り付け/);
-    await expect(items.last()).toHaveText(/ブロックを削除$/);
+    await expect(items.last()).toHaveText('削除');
     await normal.trigger.hover();
     await expectLayoutSelection(normal.submenu, '配置どおりに表示');
     await normal.submenu.getByRole('menuitemradio', {name: '行順で縦に表示（Z）', exact: true}).click();
@@ -294,7 +295,7 @@ test('the hovered code panel owns its controls in a split editor', async ({page}
     const inactive = page.locator('[data-code-preview]');
     const surface = page.locator('.tw-script-view-surface');
     const editing = page.locator('.injectionDiv').filter({has: surface});
-    const label = 'Change code layout view';
+    const label = 'Code layout';
     await expect(inactive.locator('.tw-script-view-surface')).toHaveCount(1);
     await inactive.hover({position: {x: 90, y: 180}});
     await expect(inactive.locator('[data-dockview-costume-thumbnail] img[src]')).toBeVisible();

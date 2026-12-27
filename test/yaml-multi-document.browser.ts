@@ -19,7 +19,7 @@ const withoutExpectedSaveChanges = project => {
     return value;
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const saveLabel = '表示されている形式に変換して検証・保存';
+const saveLabel = '検証して保存';
 
 test('real SB3 edits two same-named test-owner YAML documents with independent schemas and saves both', {timeout: 180000}, async () => {
     const siteInput = process.env.TWPE_YAML_SITE, fixture = process.env.TWPE_YAML_FIXTURE;

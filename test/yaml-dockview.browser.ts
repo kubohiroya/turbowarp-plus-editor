@@ -147,7 +147,7 @@ test('same-named project YAML documents retain drafts across Dockview moves and 
     await docTab(page, 'labels').hover();
     await docTab(page, 'labels').locator('.dv-default-tab-action').click();
     await expect(confirm(page)).toBeVisible();
-    await confirm(page).getByRole('button', {name: 'Cancel', exact: true}).click();
+    await confirm(page).getByRole('button', {name: 'キャンセル', exact: true}).click();
     await docTab(page, 'labels').click();
     await expect(source(page, 'labels')).toHaveValue(labels);
     await docTab(page, 'labels').press('Delete');
