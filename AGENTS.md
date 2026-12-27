@@ -1,5 +1,11 @@
 # TurboWarp Plus Editor 作業ルール
 
+## 差分を最小限にする
+
+- 変更は、依頼された目的に必要な行だけに絞る。関係のない整形、名前の変更、リファクタリング、依存の更新を混ぜない。
+- PR を作る前に、最新の `main` との差分をすべて読み、なくても目的を果たせる変更を外す。
+- 作業中に見つけた別の問題は、同じ PR で直さずに報告する。
+
 ## 実装の置き場所
 
 - 新しい機能の実装本体は、turbowarp-plus family の別パッケージ（MPL-2.0、`turbowarp-plus-editor-*`）に置く。本リポジトリには、版の固定と、パッケージの口を GUI に渡す結線だけを置く（[構成・責務・ライセンス](https://github.com/kubohiroya/turbowarp-plus-packages/blob/main/docs/editor-architecture.ja.md)）。
