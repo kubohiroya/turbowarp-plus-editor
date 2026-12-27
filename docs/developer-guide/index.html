@@ -877,11 +877,10 @@ export const getHostIntegration = () =&gt;
 
   <h3 id="spec-3">3. 口の一覧</h3>
   <div class="prose">
-    <p>フォークが参照している口を用途ごとに並べます。左の名前はフォークが <code>getHostIntegration()?.</code> の後に書く名前、右の項目は統合オブジェクトの項目です。<code>extension-library.jsx</code> は <code>getHostIntegration()</code> をいったん変数 <code>host</code> に受けてから読むので、最新の一覧はフォークの checkout で次の2つのコマンドを合わせて取り出します。<code>hostIntegration</code> は口ではなく、<code>host…</code> 補助関数に統合オブジェクトを渡すための getter です。</p>
+    <p>フォークが参照している口を用途ごとに並べます。左の名前はフォークが <code>getHostIntegration()?.</code> の後に書く名前、右の項目は統合オブジェクトの項目です。最新の一覧は、フォークの checkout で次のコマンドを使って取り出します。<code>hostIntegration</code> は口ではなく、<code>host…</code> 補助関数に統合オブジェクトを渡すための getter です。</p>
     <p>対象は <code>site/source.json</code> の <code>guiRevision</code> に固定した GUI です。固定先を更新したら、その checkout でコマンドを実行し、表と見比べます。接続を変更するときは <code>site/gui-integration/index.ts</code>・<code>site/plus-integration.ts</code> と照合し、下記の固定GUI接続テストで確認します。</p>
   </div>
-  <pre><code>grep -rhoE "getHostIntegration\(\)\?\.[A-Za-z]+" src | sort | uniq -c
-grep -hoE "host\??\.[A-Za-z]+" src/containers/extension-library.jsx | sort -u</code></pre>
+  <pre><code>grep -rhoE "getHostIntegration\(\)\?\.[A-Za-z]+" src | sort | uniq -c</code></pre>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>用途</th><th>フォークが読む名前</th><th>統合オブジェクトの項目</th><th>主な呼び出し元</th></tr></thead>
@@ -894,7 +893,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/containers/extension-library.jsx | sort -u</c
         <tr><th>保存</th><td><code>connectProjectSave</code></td><td>（直接の値）</td><td><code>sb3-downloader.jsx</code></td></tr>
         <tr><th>フォント</th><td><code>webFontDialogs</code> <code>renderPaintToolbar</code></td><td>（直接の値）</td><td><code>fonts-modal.jsx</code>、<code>paint-editor-wrapper.jsx</code></td></tr>
         <tr><th>画像と音の編集</th><td><code>createAssetEditSession</code> <code>moveSoundHistory</code> <code>captureRecordingTarget</code> <code>extendAssetTab</code> <code>extendAssetPanel</code> <code>extendAssetSelector</code></td><td>（直接の値）</td><td><code>paint-editor-wrapper.jsx</code>、<code>sound-editor.jsx</code>、<code>record-modal.jsx</code>、<code>costume-tab.jsx</code>、<code>sound-tab.jsx</code>、<code>asset-panel.jsx</code>、<code>selector.jsx</code></td></tr>
-        <tr><th>拡張の読み込みと審査</th><td><code>extendSecurityManager</code> <code>createPreviewVm</code> <code>hostLibraryTab</code> <code>extendLibrary</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>、<code>extension-library.jsx</code>、<code>library.jsx</code></td></tr>
+        <tr><th>拡張の読み込みと審査</th><td><code>extendSecurityManager</code> <code>createPreviewVm</code> <code>extendExtensionLibrary</code> <code>extendLibrary</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>、<code>extension-library.jsx</code>、<code>library.jsx</code></td></tr>
         <tr><th>入力と翻訳</th><td><code>hostIgnoresKeyEvent</code> <code>hostTranslationsFor</code></td><td><code>shouldIgnoreKeyEvent</code> <code>translations</code></td><td><code>vm-listener-hoc.jsx</code>、<code>tw-translations/</code></td></tr>
         <tr><th>アドオンとの接点</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code> <code>isAddonEnabled</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code>、<code>addons/addons/debugger</code>、<code>addons/addons/mediarecorder</code></td></tr>
         <tr><th>Packager</th><td><code>hostProjectPackager</code> <code>serializeProjectForExport</code></td><td><code>projectPackager</code></td><td><code>tw-packager-integration-hoc.jsx</code></td></tr>

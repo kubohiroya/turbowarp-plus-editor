@@ -5,7 +5,6 @@ import {
     hostAwaitedAddonIds,
     hostIgnoresKeyEvent,
     hostIntegration,
-    hostLibraryTab,
     hostTrustedCatalog,
     hostModalDefaults,
     hostModalNames,
@@ -114,21 +113,4 @@ test('the host says what its catalog trusts', async () => {
     }};
     assert.equal(await hostTrustedCatalog(integration).isTrustedURL('https://example.test/listed.js'), true);
     assert.equal(await hostTrustedCatalog(integration).isTrustedURL('https://example.test/other.js'), false);
-});
-
-// The extension library makes room for one tab it does not own. What that tab offers, what it is
-// called and what it asks before anything runs are the distributor's, so this fork takes a
-// description; with none, the library is exactly the one upstream ships.
-test('with no tab supplied the extension library stays upstream\'s own', () => {
-    assert.equal(hostLibraryTab(null), null);
-    assert.equal(hostLibraryTab({}), null);
-});
-
-test('the tab arrives as a description the library renders, name and icon included', () => {
-    const tagProps = {tag: 'twplus', intlLabel: 'TurboWarp Plus', iconSrc: 'icon.svg', className: 'tag_x'};
-    const tab = {tagProps, render: (query, context) => ({filterQuery: query, vm: context.vm})};
-    assert.equal(hostLibraryTab({libraryTab: tab}), tab);
-    // Rendering is the host's: the GUI hands over the current filter and library context.
-    const rendered = hostLibraryTab({libraryTab: tab}).render('x', {vm: 'vm'});
-    assert.deepEqual(rendered, {filterQuery: 'x', vm: 'vm'});
 });
