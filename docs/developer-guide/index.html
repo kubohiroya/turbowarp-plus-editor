@@ -865,14 +865,14 @@ export const getHostIntegration = () =&gt;
   <h4 id="spec-2-rewrite">ビルド時の書き換え（減らしていく例外）</h4>
   <div class="prose">
     <p>追加機能は口だけでつなぐのが目標の形です。ただし今は、口がまだ無い箇所を <code>scripts/site/connect-*.cts</code> の webpack ローダーが補っています。ローダーは、固定したソースの決まった行をビルド中に置き換えます。フォークや依存パッケージのファイルそのものは変わりません。目印の行が見つからなければ、ビルドはエラーで止まります。</p>
-    <p>この15本は、次の方針で減らします。<strong>新しいローダーは足しません。</strong>表の名前は <code>connect-</code> と <code>.cts</code> を省いています。</p>
+    <p>この13本は、次の方針で減らします。<strong>新しいローダーは足しません。</strong>表の名前は <code>connect-</code> と <code>.cts</code> を省いています。</p>
   </div>
   <div class="table-wrap">
     <table class="wide">
       <thead><tr><th>減らし方</th><th>ローダー</th><th>補足</th></tr></thead>
       <tbody>
         <tr><td>フォークの口に置き換える</td><td><code>project-export</code> <code>project-file-picker</code> <code>save-status</code> <code>menu-bar-controls</code> <code>project-save</code> <code>project-load-progress</code> <code>fonts-modal</code> <code>project-fetch</code> <code>editor-tab-title</code> <code>stage-fullscreen-routing</code></td><td>GUI のソースが対象。フォークに口を呼ぶ行を足す</td></tr>
-        <tr><td>口だけでは置き換えきれない</td><td><code>addon-menu-buttons</code> <code>hide-flyout</code> <code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td>本家から取り込むアドオンや、<code>scratch-paint</code>・<code>scratch-parser</code>・VM のソースを含む。フォークやパッケージの中でできる形を個別に決める</td></tr>
+        <tr><td>口だけでは置き換えきれない</td><td><code>paint-fonts-button</code> <code>shared-project-archive</code> <code>asset-edits</code></td><td><code>scratch-paint</code>・<code>scratch-parser</code>・VM のソースを含む。フォークやパッケージの中でできる形を個別に決める</td></tr>
       </tbody>
     </table>
   </div>
@@ -895,7 +895,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
         <tr><th>状態と作品の読み込み</th><td><code>hostModalNames</code> <code>hostModalDefaults</code> <code>createCancelSecurityLoad</code> <code>recoverProjectLoad</code> <code>loadedProjectTitle</code> <code>restoreProjectTitle</code> <code>openProjectInNewTab</code></td><td><code>modals</code></td><td><code>reducers/</code>、<code>vm-manager-hoc.jsx</code>、<code>sb-file-uploader-hoc.jsx</code></td></tr>
         <tr><th>拡張の読み込みと審査</th><td><code>installSecurityHost</code> <code>getPlusReviewedMode</code> <code>createPreviewVm</code> <code>hostLibraryTab</code></td><td><code>installExtensionHost</code> <code>securityReview</code> <code>trustedExtensions</code> <code>libraryTab</code> <code>extensionLoadErrors</code></td><td><code>tw-security-manager.jsx</code>、<code>extension-library.jsx</code></td></tr>
         <tr><th>入力と翻訳</th><td><code>hostIgnoresKeyEvent</code> <code>hostTranslationsFor</code></td><td><code>shouldIgnoreKeyEvent</code> <code>translations</code></td><td><code>vm-listener-hoc.jsx</code>、<code>tw-translations/</code></td></tr>
-        <tr><th>アドオンとの接点</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code></td></tr>
+        <tr><th>アドオンとの接点</th><td><code>hostAwaitedAddonIds</code> <code>finalizeHostTransferMenu</code> <code>hostStageTransferMenu</code> <code>isAddonEnabled</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code></td><td><code>awaitStartupAddons</code> <code>scriptTransfer</code></td><td><code>addons/api.js</code>、<code>addons/addons/debugger</code>、<code>addons/addons/mediarecorder</code></td></tr>
         <tr><th>Packager</th><td><code>hostProjectPackager</code></td><td><code>projectPackager</code></td><td><code>tw-packager-integration-hoc.jsx</code></td></tr>
         <tr><th>拡張に公開する API</th><td><code>hostStageControls</code> <code>getBlockEditorService</code> <code>createPreviewVm</code></td><td><code>stageControls</code> <code>blockEditor</code></td><td><code>tw-extension-gui-api.js</code></td></tr>
       </tbody>
@@ -904,7 +904,7 @@ grep -hoE "host\??\.[A-Za-z]+" src/components/menu-bar/menu-bar.jsx src/containe
 
   <div class="prose">
     <p>次の名前は、<a href="#spec-2-rewrite">ビルド時の書き換え</a>が足す呼び出しで使います。フォークのソースには現れない呼び出しなので、上のコマンドだけでは確かめられません（<code>renderStageControls</code> は両方にあります）。</p>
-    <p><code>bindPaletteExtensionLibrary</code> <code>bindProjectOpenTabStorage</code> <code>prepareProjectSb3Save</code> <code>projectFileOpened</code> <code>projectFileTypes</code> <code>renderCodeMenu</code> <code>renderEditMenu</code> <code>renderEditMenuRestore</code> <code>renderProjectFileWorkflow</code> <code>renderProjectSaveMenu</code> <code>renderStageControls</code> <code>saveProjectFromFileMenu</code> <code>serializeProjectForExport</code> <code>setDebuggerInterface</code> <code>setDebuggerMenuButton</code> <code>setRecordMenuButton</code> <code>webFontDialogs</code></p>
+    <p><code>bindPaletteExtensionLibrary</code> <code>bindProjectOpenTabStorage</code> <code>prepareProjectSb3Save</code> <code>projectFileOpened</code> <code>projectFileTypes</code> <code>renderCodeMenu</code> <code>renderEditMenu</code> <code>renderEditMenuRestore</code> <code>renderProjectFileWorkflow</code> <code>renderProjectSaveMenu</code> <code>renderStageControls</code> <code>saveProjectFromFileMenu</code> <code>serializeProjectForExport</code> <code>webFontDialogs</code></p>
   </div>
 
   <h3 id="spec-4">4. 口の約束</h3>
