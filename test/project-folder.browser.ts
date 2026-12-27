@@ -113,6 +113,33 @@ const editFolderBlock = (page: Page, kind: 'value' | 'position' | 'append', valu
         }
     }, {kind, value});
 
+// Headless pages all report that they are in front, so tell the tabs which one the user is looking at.
+const lookAt = async (front: Page, behind?: Page) => {
+    for (const [tab, visible] of [[behind, false], [front, true]] as const) await tab?.evaluate(shown => {
+        Object.defineProperty(document, 'visibilityState', {value: shown ? 'visible' : 'hidden', configurable: true});
+        document.hasFocus = () => shown;
+        window.dispatchEvent(new Event(shown ? 'focus' : 'blur'));
+        document.dispatchEvent(new Event('visibilitychange'));
+    }, visible);
+    // Tabs that share a project take input one at a time; wait until the right to edit has moved here.
+    await expect.poll(() => front.evaluate(() => {
+        let arrived = false;
+        const note = () => {arrived = true;};
+        document.documentElement.addEventListener('pointerup', note, {once: true});
+        document.documentElement.dispatchEvent(new PointerEvent('pointerup'));
+        document.documentElement.removeEventListener('pointerup', note);
+        return arrived;
+    })).toBe(true);
+};
+// Undefined while a project is loading, as when a tab joins the others.
+const stepsOf = (page: Page) => page.evaluate(() => {
+    const cat = JSON.parse(window.vm.toJSON(undefined, {allowOptimization: false})).targets.find(entry => entry.name === 'Cat');
+    return cat?.blocks.move_B?.inputs.STEPS[1][1];
+}).catch((error: Error) => {
+    if (error.message.includes('Wait for project loading')) return undefined;
+    throw error;
+});
+
 // Exact source representation of the block created by editFolderBlock's append event.
 const appendSayToSource = (blocks: ReturnType<typeof fixture>['project']['targets'][number]['blocks']) => {
     Object.assign(blocks.move_B, {next: 'say_C'});
@@ -251,7 +278,7 @@ for (const restoreEnabled of [true, false]) test(restoreEnabled ?
     // The History drawer opens the same commit in Local Git, not just in its own list.
     const localGit = page.getByRole('tab', {name: 'Local Git', exact: true});
     const panel = page.locator('.twgit-panel');
-    const historyView = panel.getByRole('button', {name: 'Create PR', exact: true});
+    const historyView = panel.getByRole('button', {name: 'Commit', exact: true});
     const panelCommit = panel.getByRole('button', {name: /^Past project, /});
     const addedScript = panel.getByRole('region', {name: 'Changes by project element'})
         .getByRole('button', {name: 'Code: 1 change Added Committed', exact: true}).first();
@@ -295,7 +322,7 @@ for (const restoreEnabled of [true, false]) test(restoreEnabled ?
         return;
     }
     await history.getByRole('menuitem', {name: 'Restore This Version…'}).click();
-    await expect(history.getByRole('status')).toContainText('Stop the project');
+    await expect(history.getByRole('status').filter({hasText: 'Stop the project'})).toBeVisible();
     assert.equal(git('rev-parse', 'HEAD'), current);
     await page.evaluate(() => {
         const vm = window.vm;
@@ -376,16 +403,17 @@ test('opens a device folder in a new Editor tab and saves a block edit without c
     const snapshot = stringify(expected);
     await expect.poll(() => readFile(source, 'utf8')).toBe(snapshot);
 
+    // These edits skip Blockly, as a reload from disk does, so the copy the tabs share is older than the folder.
+    // The second tab shows that copy and must not write it over the folder unasked.
     const reopened = await openAgain();
-    await expect(reopened.locator('[data-project-folder-status]')).toHaveText('Project folder opened.');
-    assert.deepEqual(await reopened.evaluate(() => {
-        const cat = JSON.parse(window.vm.toJSON(undefined, {allowOptimization: false}))
-            .targets.find(entry => entry.name === 'Cat');
-        return [cat.blocks.move_B.inputs.STEPS[1][1], cat.blocks.flag_A.x, cat.blocks.say_C.parent];
-    }), ['20', 160, 'move_B']);
-    await save('No changes to save.', reopened);
+    await lookAt(reopened, editor);
+    await expect.poll(() => stepsOf(reopened)).toBe('10');
+    await reopened.getByText('File', {exact: true}).click();
+    await reopened.getByRole('button', {name: 'Save Project', exact: true}).click();
+    await reopened.getByRole('dialog', {name: 'Different from the Project Folder'}).getByRole('button', {name: 'Cancel', exact: true}).click();
     assert.equal(await readFile(source, 'utf8'), snapshot);
     await reopened.close();
+    await lookAt(editor);
 
     // Refuse edits made just before saving, or after a writable stream has opened.
     const conflict = 'The project folder changed outside the editor or is no longer open. Your edits are still in the editor.';
@@ -524,6 +552,57 @@ test('saves real Editor sprite state and costume assets back to the device folde
 });
 
 
+test('two tabs on one project folder share edits and both save to it', {timeout: 60000}, async t => {
+    const build = process.env.E2E_PROJECT_FOLDER_BUILD;
+    assert.ok(build && path.isAbsolute(build), 'Set E2E_PROJECT_FOLDER_BUILD to the built Editor directory');
+    await verifyWebEditor(build);
+    const {folder, project} = await createDiskProject(t, 'tw-project-shared-');
+    const source = path.join(folder, projectFile);
+    const {editor: first, openAgain, errors} = await openDeviceFolder(t, build, folder, '&twPlusLocalGit=0');
+    const onDisk = async () => JSON.parse(await readFile(source, 'utf8')).targets[1].blocks.move_B.inputs.STEPS[1][1];
+    // A real edit: Blockly tells the VM and the other tabs.
+    const edit = async (tab: Page, value: string) => {
+        await tab.getByRole('tab', {name: 'Cat', exact: true}).click();
+        await expect.poll(() => tab.evaluate(() => !!window.ScratchBlocks?.getMainWorkspace()?.getBlockById('move_B'))).toBe(true);
+        await tab.evaluate(text => window.ScratchBlocks.getMainWorkspace().getBlockById('move_B')
+            .getInputTargetBlock('STEPS').setFieldValue(text, 'NUM'), value);
+        await expect.poll(() => stepsOf(tab)).toBe(value);
+    };
+    const save = async (tab: Page, message: string) => {
+        await tab.getByText('File', {exact: true}).click();
+        await tab.getByRole('button', {name: 'Save Project', exact: true}).click();
+        await expect(tab.locator('[data-project-folder-status]')).toHaveText(message);
+    };
+    await expect(first.locator('[data-project-folder-status]')).toHaveText('Project folder opened.');
+    await edit(first, '20');
+    await save(first, 'Project folder saved.');
+
+    const second = await openAgain();
+    await lookAt(second, first);
+    await expect(second.getByText('This project is also open in another tab.')).toBeVisible();
+    await expect.poll(() => stepsOf(second)).toBe('20');
+    await save(second, 'No changes to save.');
+    await edit(second, '35');
+    await save(second, 'Project folder saved.');
+    await expect.poll(onDisk).toBe('35');
+
+    // The first tab has the edit, does not take the save for an external change, and saves on top of it.
+    await lookAt(first, second);
+    await expect.poll(() => stepsOf(first)).toBe('35');
+    await edit(first, '50');
+    await save(first, 'Project folder saved.');
+    await expect.poll(onDisk).toBe('50');
+    // An edit made after that save is not lost when the second tab saves it.
+    await edit(first, '60');
+    await lookAt(second, first);
+    await expect.poll(() => stepsOf(second)).toBe('60');
+    await save(second, 'Project folder saved.');
+    await expect.poll(onDisk).toBe('60');
+    project.targets[1].blocks.move_B.inputs.STEPS[1][1] = '60';
+    assert.deepEqual(JSON.parse(await readFile(source, 'utf8')), project);
+    assert.deepEqual(errors, []);
+});
+
 test('routes project and active-file saves from the current Editor folder drawer', {timeout: 60000}, async t => {
     const root = process.env.E2E_PROJECT_FOLDER_BUILD;
     assert.ok(root && path.isAbsolute(root), 'Set E2E_PROJECT_FOLDER_BUILD to the built Editor directory');
@@ -647,11 +726,12 @@ test('routes project and active-file saves from the current Editor folder drawer
     await expect(preview.getByRole('status')).toContainText('The file changed outside this tab.');
     assert.equal(await readFile(path.join(folder, noteFile), 'utf8'), note('external'));
     await expect(editor).toContainText('conflicting draft');
-    page.once('dialog', dialog => dialog.dismiss());
+    const unsaved = page.getByRole('dialog', {name: 'Unsaved Edits'});
     await closeFile(noteFile);
+    await unsaved.getByRole('button', {name: 'Cancel', exact: true}).click();
     await expect(fileTab(noteFile)).toBeVisible();
-    page.once('dialog', dialog => dialog.accept());
     await closeFile(noteFile);
+    await unsaved.getByRole('button', {name: 'Discard', exact: true}).click();
     await expect(fileTab(noteFile)).toHaveCount(0);
     git('restore', '--', noteFile);
 
@@ -750,7 +830,7 @@ test('switches branches of the open project folder and refuses to discard unsave
     await snackbar.getByRole('button', {name: 'Open Local Git'}).click();
     const panel = page.locator('.twgit-panel');
     await expect(panel.getByText(refusal)).toBeVisible();
-    await page.getByRole('button', {name: 'Close Local Git', exact: true}).click();
+    await page.getByRole('tab', {name: 'Cat', exact: true}).click();
 
     git('branch', 'from-another-tool');
     await branchButton('variant').click();
@@ -894,8 +974,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     await expect(page.locator('[data-project-folder-status]')).toHaveText('Project folder opened.');
     await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
     await editFolderBlock(page, 'value', '26');
-    await page.getByRole('button', {name: 'Branch: main', exact: true}).click();
-    await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitem', {name: 'Open Local Git'}).click();
+    await page.getByRole('tab', {name: 'Local Git', exact: true}).click();
     const panel = page.locator('.twgit-panel');
     await expect(panel).toBeVisible();
 
@@ -956,7 +1035,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     await select.check();
     await savedPane.getByLabel('Commit message').fill('Record only the project edit');
     await commit.click();
-    await expect(panel.getByText('Recorded the changes (commit).')).toBeVisible();
+    await expect(page.locator('[data-git-snackbar]').getByText('Added commit “Record only the project edit” to the history.')).toBeVisible();
     assert.equal(git('log', '-1', '--format=%s|%an'), 'Record only the project edit|Editor review fixture');
     assert.equal(git('diff-tree', '--no-commit-id', '--name-only', '-r', 'HEAD'), projectFile);
     assert.equal(git('show', 'HEAD:' + projectFile), stringify(project).trimEnd());
@@ -966,8 +1045,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     git('fsck', '--no-progress');
 
     // The successful commit has already refreshed the Record history; don't click Refresh to find it.
-    await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
-    const record = panel.getByRole('button', {name: /^Record only the project edit, /});
+    const record = panel.locator('.twgit-timeline-point[title^="Record only the project edit"]');
     await record.click();
     await expect(record).toHaveAttribute('aria-pressed', 'true');
     await expect(panel.getByRole('region', {name: 'Changes by project element'})).toContainText('Cat');
@@ -1124,9 +1202,8 @@ test('a clean device-folder update reads only the changed project payload', {tim
     const indexBefore = await readFile(index);
     const refsBefore = git('show-ref', '--head');
 
-    const {editor: page, errors} = await openDeviceFolder(t, build, folder, '', true);
+    const {editor: page, errors} = await openDeviceFolder(t, build, folder, '&twPlusLocalGit=0', true);
     await expect(page.locator('[data-project-folder-status]')).toHaveText('Project folder opened.');
-    await expect(page.locator('.twgit-branch-button')).toHaveAttribute('data-git-branch', 'main');
     await expect(page.locator('.twgit-panel:visible')).toHaveCount(0);
     await page.getByRole('tab', {name: 'Cat', exact: true}).click();
     const workspaceValue = () => page.evaluate(() => window.ScratchBlocks?.getMainWorkspace()
@@ -1528,8 +1605,7 @@ test('saves a dirty device-file tab from Local Git without staging it', {timeout
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.insertText('From the Git panel');
 
-    await page.getByRole('button', {name: 'Branch: main', exact: true}).click();
-    await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitem', {name: 'Open Local Git'}).click();
+    await page.getByRole('tab', {name: 'Local Git', exact: true}).click();
     const panel = page.locator('.twgit-panel');
     const save = panel.getByRole('button', {name: 'Save files', exact: true});
     const savePane = panel.getByRole('region', {name: 'Save files', exact: true});
@@ -1575,8 +1651,7 @@ test('refreshes external staging but preserves an open project review until aske
 
     const {editor: page, errors} = await openDeviceFolder(t, build, folder);
     await expect(page.locator('[data-project-folder-status]')).toHaveText('Project folder opened.');
-    await page.getByRole('button', {name: 'Branch: main', exact: true}).click();
-    await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitem', {name: 'Open Local Git'}).click();
+    await page.getByRole('tab', {name: 'Local Git', exact: true}).click();
     const panel = page.locator('.twgit-panel');
     const saved = panel.getByRole('button', {name: 'Commit', exact: true});
     if (await saved.getAttribute('aria-expanded') !== 'true') await saved.click();
