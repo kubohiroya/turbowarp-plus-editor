@@ -289,8 +289,10 @@ test('the real editor resizes both dividers and preserves editing and stage inpu
         .some(block => block.opcode === 'event_whenflagclicked' && block.x > 220)));
 
     await start('&twPlusWindowLayout=1');
-    assert.equal(await readUndockButtonsChecked(page), false);
     await expect.poll(() => position(columns)).toBe(saved);
+    await menu.click();
+    await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+    await checkbox.press('Escape');
     const projectURL = origin + '/roundtrip.sb3';
     await page.context().route(projectURL, route => route.fulfill({
         body: archive, contentType: 'application/octet-stream'
