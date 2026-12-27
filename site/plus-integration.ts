@@ -42,6 +42,7 @@ import {createPlusLibrary} from './extension-library/plus-library.tsx';
 import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
+import {followProjectFolder, keepProjectFolder, noteSharedProjectSave} from '@kubohiroya/turbowarp-plus-editor-project-folder';
 import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
 import {attachProjectComparisonLink, attachProjectHistoryLink, createScratchBlocksDiffRenderer, showRepository} from '@kubohiroya/turbowarp-plus-editor-git';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
@@ -142,18 +143,26 @@ export const plusWorkspaceHub = (vm, options) => {
             return id && id !== '0' ? id : null;
         },
         readTitle: () => gui().projectTitle || undefined,
-        subscribe: listener => store.subscribe(listener),
+        // The folder opens after the last change to the store, so it is followed as well.
+        subscribe: listener => {
+            const stops = [store.subscribe(listener), followProjectFolder(vm, () => listener())];
+            return () => {for (const stop of stops) stop();};
+        },
         getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en',
         // Stage 2: tabs on the same project share its edits. The canon is loaded the way the GUI
         // loads a restore point, keeping the file handle and the title; the package owns the rest.
         vmModules: {loadCostume: __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__, loadSound: __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__},
-        replaceProject: async (json: string) => {
+        // It is the project of the open folder too, so the folder stays open and takes over the other tabs' saves.
+        replaceProject: (json: string) => keepProjectFolder(vm, async () => {
             const target = vm as HubVm;
             target.quit();
             await target.loadProject(json);
             setTimeout(() => target.renderer?.draw());
-        },
-        setProjectChanged: (changed: boolean) => store.dispatch(changed ? __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__() : __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__())
+        }),
+        setProjectChanged: (changed: boolean) => {
+            if (!changed) noteSharedProjectSave(vm);
+            store.dispatch(changed ? __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__() : __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__());
+        }
     });
 };
 
