@@ -28,6 +28,10 @@ const hostRequire = createRequire(path.join(gui, 'package.json'));
 const vmSource = fs.realpathSync(path.join(path.dirname(hostRequire.resolve('scratch-vm/package.json')), 'src'));
 const rootRequire = createRequire(path.resolve('package.json'));
 const webpack = hostRequire('webpack');
+const {usesWebpack5, withoutNodeFs, inlineFiles} = require('./host-webpack.cts');
+const webpack5 = usesWebpack5(hostRequire);
+// Packager's SHA-256 fallback needs Node's Buffer, which webpack 4 supplied without being asked.
+const bufferEntry = rootRequire.resolve('buffer/');
 // This repository's copy: the GUI no longer depends on the Loader at all. The helper's babel rule
 // covers exactly that copy, so the alias below pins resolution to it — the host's module path is
 // searched first, and a stale copy there would be bundled untranspiled.
@@ -65,12 +69,14 @@ const config = withExtensionLoaderWebpack4({
     entry: path.resolve('site/packager/page.ts'),
     output: {path: output, filename: 'plus-packager.js'},
     optimization: {minimize: false},
-    resolve: {modules: [path.join(gui, 'node_modules'), path.resolve('node_modules'), 'node_modules'],
+    ...withoutNodeFs(webpack5, {modules: [path.join(gui, 'node_modules'), path.resolve('node_modules'), 'node_modules'],
         alias: {'@turbowarp/packager-web$': path.join(packager, 'src/packager/web/export.js'),
             '@kubohiroya/turbowarp-extension-loader': loaderRoot,
             '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor$': rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor'),
             '@kubohiroya/turbowarp-plus-editor-actor-state$': actorStateEntry,
-            '@kubohiroya/turbowarp-plus-editor-guide/extension$': guideExtensionEntry}},
+            '@kubohiroya/turbowarp-plus-editor-guide/extension$': guideExtensionEntry,
+            // Packager's macOS icon writer needs more of Node. This page writes HTML only, so leave it out.
+            ...(webpack5 ? {'@fiahfy/icns$': false} : {})}}, {buffer: bufferEntry}),
     module: {rules: [
         {test: /\.tsx?$/, include: [path.resolve('site')],
             loader: path.join(__dirname, 'transpile-local-typescript.cts')},
@@ -80,13 +86,13 @@ const config = withExtensionLoaderWebpack4({
             path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor')), path.dirname(actorStateEntry), yamlSource],
             loader: hostRequire.resolve('babel-loader'), options: {babelrc: false, configFile: false,
                 presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]}},
-        {test: /\.png$/, loader: hostRequire.resolve('url-loader'), options: {limit: 1000000}}
+        inlineFiles(hostRequire, /\.png$/)
     ]},
     plugins: [new webpack.DefinePlugin({'process.env.SCAFFOLDING_BUILD_ID': JSON.stringify(buildId),
         '__TW_PLUS_PACKAGER_ASSETS__': JSON.stringify(assets), '__TW_PLUS_EXTENSION_RUNTIME__': JSON.stringify(runtime),
         '__TW_PLUS_LOCAL_CATALOG__': JSON.stringify(localCatalog)}),
-        new webpack.optimize.LimitChunkCountPlugin({maxChunks: 1})],
-    node: {fs: 'empty'}
+        ...(webpack5 ? [new webpack.ProvidePlugin({Buffer: [bufferEntry, 'Buffer']})] : []),
+        new webpack.optimize.LimitChunkCountPlugin({maxChunks: 1})]
 }, {hostRoot: gui});
 const {installPackageExports} = require('./package-exports.cts');
 installPackageExports(config, rootRequire, [

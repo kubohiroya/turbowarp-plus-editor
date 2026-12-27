@@ -44,8 +44,8 @@ const compile = (module, filename) => {
         {loader: filename.endsWith('.tsx') ? 'tsx' : 'ts'}).code : source;
     const {code} = babel.transformSync(input, {
         filename, babelrc: false, configFile: false,
-        presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}}],
-            guiRequire.resolve('@babel/preset-react')]
+        presets: [[guiRequire.resolve('@babel/preset-env'), {targets: {node: 'current'}, modules: 'commonjs'}],
+            [guiRequire.resolve('@babel/preset-react'), {runtime: 'classic'}]]
     });
     module._compile(code, filename);
 };

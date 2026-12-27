@@ -110,6 +110,7 @@
     "@types/react-dom": "^18.3.7",
     "@types/vscode": "^1.144.0",
     "ajv": "8.20.0",
+    "buffer": "^6.0.3",
     "esbuild": "0.25.12",
     "jsdom": "26.1.0",
     "react-dom": "18.3.1",

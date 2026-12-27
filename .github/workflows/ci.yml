@@ -142,8 +142,8 @@ jobs:
             npm ci --no-audit --no-fund
           fi
           # prepublish writes static/microbit and src/generated, which are outside node_modules,
-          # so it runs whether or not the modules came from the cache.
-          node scripts/prepublish.mjs
+          # so it runs whether or not the modules came from the cache. The webpack 5 GUI has no such step.
+          if [ -f scripts/prepublish.mjs ]; then node scripts/prepublish.mjs; fi
       - name: Fetch upstream GUI history for the relocation check
         if: steps.scope.outputs.mode != 'scoped' || contains(steps.scope.outputs.checks, '|gui-integration|')
         working-directory: .host/scratch-gui

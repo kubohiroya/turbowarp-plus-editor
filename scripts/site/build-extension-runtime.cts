@@ -31,7 +31,8 @@ const config = withExtensionLoaderWebpack4({
     mode: 'production',
     context: gui,
     entry: path.resolve('site/extension-host/runtime.ts'),
-    output: {path: path.dirname(output), filename: path.basename(output),
+    // The bundle runs inline in a page, where webpack 5 cannot derive a public path from the script's URL.
+    output: {path: path.dirname(output), filename: path.basename(output), publicPath: '',
         library: 'TurboWarpPlusExtensionHost', libraryTarget: 'window'},
     optimization: {minimize: false},
     // The host's modules come first, so the packages both sides share are the host's single copy.

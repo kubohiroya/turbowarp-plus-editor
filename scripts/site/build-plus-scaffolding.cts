@@ -15,6 +15,8 @@ if (execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--',
 }
 const hostRequire = createRequire(path.join(gui, 'package.json'));
 const webpack = hostRequire('webpack');
+const {usesWebpack5, withoutNodeFs, cssModuleOptions, inlineFiles, writeAssets} = require('./host-webpack.cts');
+const webpack5 = usesWebpack5(hostRequire);
 const vmRoot = path.dirname(hostRequire.resolve('scratch-vm/package.json'));
 const vmSource = fs.realpathSync(path.join(vmRoot, 'src'));
 const vm = fs.readFileSync(path.join(vmRoot, 'src/virtual-machine.js'), 'utf8');
@@ -26,39 +28,43 @@ require('node:module').Module._initPaths();
 const buildId = createHash('sha256').update(revision).update(vm).digest('hex');
 class BuildIdPlugin {
     apply(compiler) {
-        compiler.hooks.emit.tap('PlusScaffoldingBuildId', compilation => {
-            for (const [name, asset] of Object.entries<any>(compilation.assets)) {
-                if (!name.endsWith('.js')) continue;
-                const content = `${asset.source().toString()}\n// ${buildId} =^..^=`;
-                compilation.assets[name] = {source: () => content, size: () => Buffer.byteLength(content)};
-            }
-        });
+        writeAssets(webpack, compiler, 'PlusScaffoldingBuildId', assets => Object.fromEntries(
+            Object.entries<any>(assets).filter(([name]) => name.endsWith('.js'))
+                .map(([name, asset]) => [name, `${asset.source().toString()}\n// ${buildId} =^..^=`])));
     }
 }
 const config = {
     mode: 'production', devtool: false, context: packager,
     entry: {'scaffolding-full': path.join(packager, 'src/scaffolding/export.js'), addons: path.join(packager, 'src/addons/index.js')},
-    output: {path: output, filename: '[name].js'},
+    // The bundle runs inline in a page, where webpack 5 cannot derive a public path from the script's URL.
+    output: {path: output, filename: '[name].js', publicPath: ''},
     optimization: {minimize: false},
-    resolve: {modules: [path.join(gui, 'node_modules'), path.resolve('node_modules'), 'node_modules'], alias: {
+    ...withoutNodeFs(webpack5, {modules: [path.join(gui, 'node_modules'), path.resolve('node_modules'), 'node_modules'], alias: {
         'scratch-vm$': path.join(vmRoot, 'src/index.js'),
         'check.svg$': path.join(packager, 'src/scaffolding/check.svg'),
-        'text-encoding$': path.join(packager, 'src/scaffolding/text-encoding'),
+        // Packager's copy needs a polyfill the webpack 5 GUI does not install; that GUI brings its own copy.
+        'text-encoding$': webpack5 ? path.join(gui, 'src/lib/tw-text-encoder.js') :
+            path.join(packager, 'src/scaffolding/text-encoding'),
         'htmlparser2$': path.join(packager, 'src/scaffolding/htmlparser2'),
         'scratch-translate-extension-languages$': path.join(packager, 'src/scaffolding/scratch-translate-extension-languages/languages.json'),
         'scratch-parser$': path.join(packager, 'src/scaffolding/scratch-parser')
-    }},
-    resolveLoader: {modules: [path.join(packager, 'src/build/inline-worker-loader'), path.join(gui, 'node_modules'), 'node_modules']},
+    }}),
+    // Packager's wrapper forces worker-loader 2 to inline. The webpack 5 GUI has worker-loader 3, whose
+    // options differ, and its storage package already asks for an inline worker by itself.
+    resolveLoader: {modules: [...(webpack5 ? [] : [path.join(packager, 'src/build/inline-worker-loader')]), path.join(gui, 'node_modules'), 'node_modules']},
     module: {rules: [
+        // The renderer of the webpack 5 GUI imports its shaders as `./sprite.vert?raw`.
+        ...(webpack5 ? [{resourceQuery: /raw/, type: 'asset/source'}] : []),
         {test: /\.jsx?$/, include: [path.join(packager, 'src'), vmSource, /node_modules[\\/]scratch-[^\\/]+[\\/]src/],
             loader: hostRequire.resolve('babel-loader'), options: {babelrc: false, configFile: false,
                 presets: [[hostRequire.resolve('@babel/preset-env'), {targets: {ie: '11'}, modules: false}]]}},
-        {test: /\.(svg|png|mp3)$/i, loader: hostRequire.resolve('url-loader'), options: {limit: true, esModule: false}},
+        inlineFiles(hostRequire, /\.(svg|png|mp3|woff2)$/i),
         {test: /\.css$/i, use: [hostRequire.resolve('style-loader'), {loader: hostRequire.resolve('css-loader'),
-            options: {modules: true, localIdentName: 'sc-[local]', camelCase: true}}]}
+            options: cssModuleOptions(webpack5, 'sc-[local]')}]}
     ]},
-    node: {fs: 'empty'},
-    plugins: [new BuildIdPlugin()]
+    // Packager's project parser reads Node's Buffer, which webpack 4 supplied without being asked.
+    plugins: [new BuildIdPlugin(), ...(webpack5 ? [new webpack.ProvidePlugin(
+        {Buffer: [createRequire(path.resolve('package.json')).resolve('buffer/'), 'Buffer']})] : [])]
 };
 webpack(config, (error, stats) => {
     if (error || stats.hasErrors()) {
