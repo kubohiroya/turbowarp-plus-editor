@@ -24,7 +24,7 @@ import {createFolderFromCurrentProject, projectScreenState} from '../project-too
 export {WindowLayoutContext} from './context.ts';
 export {layoutFlags, dockviewSpriteTabsEnabled, dockviewMultiViewEnabled, externalYamlPort,
     desktopProjectKey, desktopWorkspaceLayoutStore, stageDrawerEnabled, stageLauncherEnabled, stageCanUndock} from './config.ts';
-import {layoutFlags, dockviewSpriteTabsEnabled, dockviewMultiViewEnabled, externalYamlPort,
+import {layoutFlags, dockviewSpriteTabsEnabled, dockviewMultiViewEnabled, externalEditorPort, externalYamlPort,
     desktopWorkspaceLayoutStore, stageDrawerEnabled, stageLauncherEnabled, stageCanUndock, layoutPreference} from './config.ts';
 const layoutMenuIcon = (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -101,7 +101,7 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
             {id: 'project' as const, searchLabel: explorerSearchLabel,
                 render: ({locale, query}) =>
                     renderProjectFolderExplorer(React.createElement, {vm, locale, query, createFolder, fileStatuses, git,
-                        openFile: workspace.open, readBaseline, followFileEdits})},
+                        openFile: workspace.open, readBaseline, externalEditor: externalEditorPort, followFileEdits})},
             ...(layoutFlags.localGit ? [
                 {id: 'git-history' as const, searchLabel: historySearchLabel,
                     render: ({locale, query}) => renderHistoryView(React.createElement, {vm, locale, query})}
