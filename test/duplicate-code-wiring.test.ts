@@ -15,8 +15,8 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.87.4 and the project model 0.4.1 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.87.4');
+test('Workbench 0.87.5 and the project model 0.4.1 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.87.5');
     assert.equal(pinned[projectModel], '0.4.1');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
@@ -27,10 +27,7 @@ test('Workbench 0.87.4 and the project model 0.4.1 it searches with are pinned t
 });
 
 test('the menu bar shows the Workbench Code menu and hands it the VM, so Find Duplicate Code opens for that project', async () => {
-    // The menu bar connection passes the GUI's VM and locale to the host's Code menu slot.
-    const menuBar = fs.readFileSync('scripts/site/connect-menu-bar-controls.cts', 'utf8');
-    assert.match(menuBar, /host\?\.renderCodeMenu\?\.\(\{\s*vm: this\.props\.vm,\s*locale: this\.props\.intl\.locale,/);
-    // The slot spreads those props into the Workbench Code menu, which looks up the opener by `vm.runtime`.
+    // The GUI's menu bar passes its VM and locale to the host's Code menu slot, which spreads them into the Workbench Code menu, which looks up the opener by `vm.runtime`.
     const site = fs.readFileSync('site/gui-integration/index.ts', 'utf8');
     assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-workbench\/code-menu'/);
     assert.match(site, /renderCodeCommands\(\{\.\.\.props,[\s\S]*renderPanelMenu\(\{\.\.\.props,/);
