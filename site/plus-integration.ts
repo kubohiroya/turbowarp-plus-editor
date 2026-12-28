@@ -59,6 +59,7 @@ import {attachAssetContextMenuIcons, installBlockContextMenuIcons} from './conte
 import {installPaletteDeletePreview} from './palette-delete-preview/index.ts';
 import {installBlockArgumentText} from '@kubohiroya/turbowarp-plus-editor-code-views/block-argument-text';
 import {installCleanUpComments} from '@kubohiroya/turbowarp-plus-editor-code-views/clean-up-comments';
+import {attachNamedCallAlignment} from '@kubohiroya/turbowarp-plus-editor-code-views/named-call-alignment';
 import {attachSpriteCopyNotice} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-copy-notice';
 import {attachSpriteRestoreHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-restore-history';
 import {attachTargetUndoHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/target-undo-history';
@@ -403,6 +404,8 @@ export const createPlusIntegration = ({
         attached.push(attachSpriteCopyNotice({vm, document: hostDocument, locale}));
         // Renaming to an existing name offers a merge; the palette switches a variable's scope.
         attached.push(attachVariableMerge({vm, getBlockly, document: hostDocument, locale}));
+        // Call blocks with one input per argument follow the definitions of Named Functions.
+        attached.push(attachNamedCallAlignment({vm, getBlockly}));
         if (projectFolderBlocks) {
             const attachNavigation = workspaceMinimap || standardLayout ? (workspace, blocks, watermark) =>
                 attachReviewNavigation(workspace, blocks, watermark, {
