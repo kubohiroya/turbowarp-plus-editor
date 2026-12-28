@@ -508,7 +508,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 
   <h3 id="comparison-3">3. TurboWarp Plus Editor：ビルド時に口へ結び付ける</h3>
   <div class="prose">
-    <p>Plus Editor はフォークした scratch-gui に、本家に無いファイルを1つも置きません。本家にもある <code>src/addons/hooks.js</code> に <code>getHostIntegration()</code> を置き、hooks.js 以外の 41 のファイルが <code>getHostIntegration()?.extendLoader</code> のように名前を指定して問い合わせます。</p>
+    <p>Plus Editor はフォークした scratch-gui に、本家に無いファイルを1つも置きません。本家にもある <code>src/addons/hooks.js</code> に <code>getHostIntegration()</code> を置き、hooks.js 以外の 42 のファイルが <code>getHostIntegration()?.extendLoader</code> のように名前を指定して問い合わせます。</p>
     <p>配信用のビルドでは、webpack の <code>ProvidePlugin</code> が <code>__TW_GUI_HOST__</code> を本リポジトリの <code>site/gui-integration/index.ts</code> に結び付けます。そこから <code>site/plus-integration.ts</code> の統合オブジェクトと、npm で版を持つ <code>@kubohiroya/turbowarp-*</code> パッケージへつながります。GUI を単体でビルドすると <code>__TW_GUI_HOST__</code> は存在せず、getter は <code>null</code> を返し、本家どおりに動きます。</p>
   </div>
   <figure>

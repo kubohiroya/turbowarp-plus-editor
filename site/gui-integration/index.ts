@@ -128,7 +128,7 @@ export const extendGuiAPI = Scratch => {
     Scratch.gui.createPreviewVm = () => createPreviewVm(Scratch.vm.constructor);
     const stage = hostStageControls(Scratch.vm, hostIntegration());
     if (stage) Scratch.gui.stageControls = stage.api;
-    const blockEditor = getBlockEditorService(Scratch.vm);
+    const blockEditor = getBlockEditorService(Scratch.vm, undefined);
     if (blockEditor) Scratch.gui.blockEditors = blockEditor.api;
 };
 import createBlocksWrapper from './containers/tw-plus-blocks.tsx';

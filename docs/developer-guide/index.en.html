@@ -504,7 +504,7 @@ th.sa, td.sa-c { border-top: 3px solid var(--sa); } th.tw { border-top: 3px soli
 
   <h3 id="comparison-3">3. TurboWarp Plus Editor: bound to sockets at build time</h3>
   <div class="prose">
-    <p>Plus Editor does not add a single file to its scratch-gui fork that upstream doesn't have. It puts <code>getHostIntegration()</code> in <code>src/addons/hooks.js</code>, a file upstream also has, and 41 files other than hooks.js ask for values by name, as in <code>getHostIntegration()?.extendLoader</code>.</p>
+    <p>Plus Editor does not add a single file to its scratch-gui fork that upstream doesn't have. It puts <code>getHostIntegration()</code> in <code>src/addons/hooks.js</code>, a file upstream also has, and 42 files other than hooks.js ask for values by name, as in <code>getHostIntegration()?.extendLoader</code>.</p>
     <p>In the distributed build, webpack's <code>ProvidePlugin</code> binds <code>__TW_GUI_HOST__</code> to this repository's <code>site/gui-integration/index.ts</code>. From there it connects to the integration object in <code>site/plus-integration.ts</code> and to the versioned <code>@kubohiroya/turbowarp-*</code> npm packages. When the GUI is built on its own, <code>__TW_GUI_HOST__</code> doesn't exist, the getter returns <code>null</code>, and the GUI behaves like upstream.</p>
   </div>
   <figure>
