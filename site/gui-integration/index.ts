@@ -118,6 +118,7 @@ export const extendSecurityManager = (SecurityManager, parts) => connect(state =
 export * from './lib/tw-plus-extension-permissions.ts';
 export * from './lib/tw-plus-extension-load-failure.ts';
 import {createAddonStartup} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-addons';
+export {getSortableHOC} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-addons';
 import {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
 import {extendVMManager as extendProjectLoad} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
 export {reduceProjectState} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';

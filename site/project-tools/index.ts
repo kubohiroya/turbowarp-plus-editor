@@ -8,6 +8,7 @@ import {installHostServices} from '@kubohiroya/turbowarp-extension-loader/scratc
 import {createSharedProjectParser, editorProjectArchives} from '@kubohiroya/turbowarp-extension-loader/shared-project-archive';
 import {useNativeProjectCompression} from '@kubohiroya/turbowarp-plus-editor-workbench/native-project-compression';
 import {useFastRendererReadback} from '@kubohiroya/turbowarp-plus-editor-workbench/renderer-readback';
+import {keepRestorationSilent} from '@kubohiroya/turbowarp-plus-editor-workbench/project-restoration';
 import {limitDragSelection} from '@kubohiroya/turbowarp-plus-editor-workbench/stage-drag';
 import {installBlockImportReceipts} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
 import {trackCostumeImages} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
@@ -71,6 +72,7 @@ export const installProjectToolsHost: typeof tools.installProjectToolsHost = (vm
         {sb3: __TW_PLUS_VM_SB3__, newBlockIds: __TW_PLUS_VM_NEW_BLOCK_IDS__});
     useNativeProjectCompression(vm);
     useFastRendererReadback(vm);
+    keepRestorationSilent(vm);
     const host = tools.installProjectToolsHost(vm, settings, ...args);
     trackCostumeImages(vm);
     limitDragSelection(vm, canSelectStageSprite);
