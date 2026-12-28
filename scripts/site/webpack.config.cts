@@ -136,6 +136,8 @@ const vmRequire = createRequire(hostRequire.resolve('scratch-vm/package.json'));
 injections.__TW_PLUS_PROJECT_PARSER__ = vmRequire.resolve('scratch-parser');
 injections.__TW_PLUS_PROJECT_VALIDATOR__ = vmRequire.resolve('scratch-parser/lib/validate');
 injections.__TW_PLUS_REVISION_BLOCKLY__ = [path.join(gui, 'src/lib/tw-lazy-scratch-blocks.js'), 'default'];
+injections.__TW_PLUS_VM_SB3__ = hostRequire.resolve('scratch-vm/src/serialization/sb3.js');
+injections.__TW_PLUS_VM_NEW_BLOCK_IDS__ = hostRequire.resolve('scratch-vm/src/util/new-block-ids.js');
 injections.__TW_PLUS_REVISION_DESERIALIZE_BLOCKS__ = [hostRequire.resolve('scratch-vm/src/serialization/sb3.js'), 'deserializeBlocks'];
 if (saveCommitEntry) {
     injections.__TW_PLUS_CREATE_SAVE_COMMIT_QUEUE__ = [saveCommitEntry, 'createSaveCommitQueue'];

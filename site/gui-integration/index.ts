@@ -23,7 +23,6 @@ import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-c
 import {extendProjectSaver as extendSaver} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-save';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
-export {canSelectStageSprite} from '../project-tools/index.ts';
 // The workspace hub asks the other tabs first (turbowarp-plus-editor#991); without a hub it is the tools' own preparation.
 export const prepareProjectSb3Save = withSaveArbitration(prepareToolsSave);
 import {projectFolderOpenRemote, projectFolderWorkflows} from '../project-folder-host.ts';
