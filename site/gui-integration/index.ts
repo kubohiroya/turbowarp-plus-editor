@@ -64,6 +64,7 @@ import {createWebPanelHost} from '../editor-layout/desktop-panel-host.ts';
 import {decorateSurface} from '../editor-backpack/surface-styles.ts';
 import {renderMenuIcon} from '../context-menu-icons/index.ts';
 import {flushPendingSurfaceEdits} from '@kubohiroya/turbowarp-plus-editor-windows/surfaces';
+import {commitBeforeLeaving} from '@kubohiroya/turbowarp-plus-editor-windows/opener-document';
 import {bindProjectOpenTabActions, openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 import {isObservedProjectVersion, registerPlaytestDebugger, type PlaytestDebugger}
     from '@kubohiroya/turbowarp-plus-editor-git/project-version-preview';
@@ -71,6 +72,7 @@ import {isObservedProjectVersion, registerPlaytestDebugger, type PlaytestDebugge
 export * from './lib/tw-plus-integration-points.ts';
 // Desktop and the GUI call this before saving, leaving the normal layout or quitting.
 export {flushPendingSurfaceEdits};
+commitBeforeLeaving();
 // The Workbench's menu bar reads the GUI's state with it.
 export {connect};
 import {extendAssetTab as extendTabSelection, extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendSoundEditor as addSoundEdits, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
