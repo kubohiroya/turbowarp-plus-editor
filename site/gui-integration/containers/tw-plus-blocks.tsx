@@ -8,7 +8,7 @@ import BlockEditorModal from './tw-block-editor-modal.tsx';
 
 // The native Blocks component reports when its workspace is ready and when it is about to be
 // disposed. The host attaches its workspace features and presents its own modal.
-const createBlocksWrapper = ({ModalComponent, openHostModal, closeHostModal, onError}) => Blocks => {
+const createBlocksWrapper = ({ModalComponent, onError}) => Blocks => {
     interface Attachment {
         vm: object;
         minimap?: {dispose(): void};
@@ -134,8 +134,8 @@ const createBlocksWrapper = ({ModalComponent, openHostModal, closeHostModal, onE
         }
     }
     return connect(null, dispatch => ({
-        onModalOpen: () => dispatch(openHostModal(BLOCK_EDITOR_MODAL)),
-        onModalClose: () => dispatch(closeHostModal(BLOCK_EDITOR_MODAL))
+        onModalOpen: () => dispatch({type: 'scratch-gui/modals/OPEN_MODAL', modal: BLOCK_EDITOR_MODAL}),
+        onModalClose: () => dispatch({type: 'scratch-gui/modals/CLOSE_MODAL', modal: BLOCK_EDITOR_MODAL})
     }))(PlusBlocks);
 };
 

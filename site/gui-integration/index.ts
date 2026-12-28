@@ -1,3 +1,5 @@
+import JSZip from '@turbowarp/jszip';
+import {deserializeBlocks} from 'scratch-vm/src/serialization/sb3.js';
 import {historyButton, inspectorCommand} from '../operation-history.ts';
 import {extensionLoadErrors} from '../extension-host/load-errors.ts';
 import React from 'react';
@@ -91,7 +93,8 @@ const getProjectSearchMessages = () => window.ScratchBlocks?.Msg ?? {};
 export const renderProjectSearch = ({vm, locale}) => React.createElement(ProjectSearch, {
     project: vm.runtime, locale, getMessages: getProjectSearchMessages
 });
-export const hostStageTransferMenu = (context, integration) => createStageMenu(context, integration, dockviewMultiViewEnabled);
+export const hostStageTransferMenu = context => createStageMenu({...context, document, Zip: JSZip, deserializeBlocks},
+    hostIntegration(), dockviewMultiViewEnabled);
 export * from './lib/tw-plus-extension-host.ts';
 import {installSecurityHost} from './lib/tw-plus-extension-host.ts';
 import {getPlusReviewedMode} from './lib/tw-plus-extension-permissions.ts';
@@ -112,14 +115,22 @@ import {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
 import {extendVMManager as extendProjectLoad} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
 export {reduceProjectState} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
 export const extendVMManager = VMManager => extendProjectLoad(VMManager, {loaded: restoreProjectTitle, recoverLoad: recoverProjectLoad});
-export {default as getBlockEditorService} from './lib/tw-block-editor-service.ts';
-export {default as createPreviewVm} from './lib/tw-preview-vm.ts';
+import getBlockEditorService from './lib/tw-block-editor-service.ts';
+import createPreviewVm from './lib/tw-preview-vm.ts';
+// A service that this build does not have stays undefined, so that an extension can tell.
+export const extendGuiAPI = Scratch => {
+    Scratch.gui.createPreviewVm = () => createPreviewVm(Scratch.vm.constructor);
+    const stage = hostStageControls(Scratch.vm, hostIntegration());
+    if (stage) Scratch.gui.stageControls = stage.api;
+    const blockEditor = getBlockEditorService(Scratch.vm);
+    if (blockEditor) Scratch.gui.blockEditors = blockEditor.api;
+};
 import createBlocksWrapper from './containers/tw-plus-blocks.tsx';
 const addonStartup = createAddonStartup((hostIntegration() as {awaitStartupAddons?: string[]}).awaitStartupAddons ?? [],
     error => console.error(error));
 export const {watchAddons, watchAddonStartup} = addonStartup;
-export const extendBlocks = (Blocks, {ModalComponent, openHostModal, closeHostModal, onError}) =>
-    createBlocksWrapper({ModalComponent, openHostModal, closeHostModal, onError})(extendCodeArea(Blocks, {
+export const extendBlocks = (Blocks, {ModalComponent, onError}) =>
+    createBlocksWrapper({ModalComponent, onError})(extendCodeArea(Blocks, {
         attachCodeWorkspace: attachSpriteCodeWorkspace, attachScriptTools, onError,
         startupReady: addonStartup.ready
     }));
@@ -266,7 +277,7 @@ import {serializeProjectForExport} from '../packager/handoff.ts';
 export const extendPackagerIntegration = (PackagerIntegration, packagerURL) => extendPackager(PackagerIntegration, packagerURL,
     {connectPackager: hostProjectPackager, serialize: serializeProjectForExport});
 export {extendLoader} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-loader';
-// The stage's fullscreen keeps the editor's URL.
+// The stage's fullscreen keeps the editor's URL. Direct fullscreen links still work.
 export const keepEditorPathInFullscreen = true;
 // The web editor reads a project URL through the Workbench; Desktop keeps the GUI's own fetch.
 export const loadProjectUrl = typeof EditorPreload === 'undefined' ?

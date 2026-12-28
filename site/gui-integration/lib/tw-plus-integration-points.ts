@@ -30,21 +30,6 @@ export const getPaletteExtensionLibraryAction = () => paletteExtensionLibraryAct
 export const hostIntegration = () => plusIntegration() || {};
 
 /**
- * Extra modal names the host owns.
- * @param {object} [integration] The host's integration.
- * @returns {string[]} The names, empty when the host supplied none.
- */
-export const hostModalNames = integration => [...(integration?.modals || [])];
-
-/**
- * Those names as closed modals, to merge into the reducer's initial state.
- * @param {object} [integration] The host's integration.
- * @returns {object} A name to false map, empty when the host supplied none.
- */
-export const hostModalDefaults = integration =>
-    Object.fromEntries(hostModalNames(integration).map(name => [name, false]));
-
-/**
  * The host's messages for one locale. Locales match in lower case, as tw translations do.
  * @param {string} locale The locale being filled.
  * @param {object} [integration] The host's integration.

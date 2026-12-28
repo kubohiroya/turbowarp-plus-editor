@@ -22,9 +22,7 @@ globalThis.MessageChannel = MessageChannel;
 const reactRedux = guiRequire('react-redux');
 const {createStore} = guiRequire('redux');
 
-globalThis.__TW_GUI_HOST__ = points;
-const {default: modals, openHostModal, closeHostModal} = await guiImport('src/reducers/modals.js');
-delete globalThis.__TW_GUI_HOST__;
+const {default: modals} = await guiImport('src/reducers/modals.js');
 
 const babel = guiRequire('@babel/core');
 const filename = new URL('../../../../site/gui-integration/containers/tw-plus-blocks.tsx', import.meta.url);
@@ -96,7 +94,7 @@ function fixture (t) {
     }
     const Workspace = reactRedux.connect(state => ({
         anyModalVisible: Object.values(state).some(Boolean)
-    }))(module.exports.default({ModalComponent: undefined, openHostModal, closeHostModal, onError: assert.fail})(NativeBlocks));
+    }))(module.exports.default({ModalComponent: undefined, onError: assert.fail})(NativeBlocks));
     const store = createStore(modals);
     const container = document.createElement('div');
     document.body.appendChild(container);
