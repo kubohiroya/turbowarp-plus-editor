@@ -8,8 +8,9 @@ import {installHostServices} from '@kubohiroya/turbowarp-extension-loader/scratc
 import {createSharedProjectParser, editorProjectArchives} from '@kubohiroya/turbowarp-extension-loader/shared-project-archive';
 import {useNativeProjectCompression} from '@kubohiroya/turbowarp-plus-editor-workbench/native-project-compression';
 import {useFastRendererReadback} from '@kubohiroya/turbowarp-plus-editor-workbench/renderer-readback';
+import {limitDragSelection} from '@kubohiroya/turbowarp-plus-editor-workbench/stage-drag';
 import {installBlockImportReceipts} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
-import {commitCostumeImage} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+import {trackCostumeImages} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
 import {MANUAL_PROJECT_URI_ENABLED, PROJECT_TOOLS_ENABLED} from './config.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
 import {installProjectOpenTabs} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
@@ -19,6 +20,8 @@ import '@kubohiroya/turbowarp-plus-editor-workbench/project-catalog.css';
 
 declare const __TW_PLUS_PROJECT_PARSER__: Parameters<typeof createSharedProjectParser>[0] | undefined;
 declare const __TW_PLUS_PROJECT_VALIDATOR__: Parameters<typeof createSharedProjectParser>[1];
+declare const __TW_PLUS_VM_SB3__: Parameters<typeof installBlockImportReceipts>[1]['sb3'] | undefined;
+declare const __TW_PLUS_VM_NEW_BLOCK_IDS__: Parameters<typeof installBlockImportReceipts>[1]['newBlockIds'];
 
 const tools = createProjectTools({
     extensionCatalog: plusCatalog,
@@ -62,13 +65,15 @@ export const {projectScreenState, canStartSpriteDrag, canSelectStageSprite, load
     renderFileMenu, projectToolsOwnKeyEvent, bindProjectCatalogFolder, projectCatalog, projectFileOpened, cacheManagerProject,
     projectFormatSource, prepareProjectSb3Save, bindAssetPublication} = tools;
 export const installProjectToolsHost: typeof tools.installProjectToolsHost = (vm, settings = {}, ...args) => {
-    // Each fills one of the VM's sockets. The packages below use them, so they come first.
+    // The packages below use these parts of the VM, so they come first.
     installHostServices(vm);
-    installBlockImportReceipts(vm);
+    installBlockImportReceipts(vm, typeof __TW_PLUS_VM_SB3__ === 'undefined' ? undefined :
+        {sb3: __TW_PLUS_VM_SB3__, newBlockIds: __TW_PLUS_VM_NEW_BLOCK_IDS__});
     useNativeProjectCompression(vm);
     useFastRendererReadback(vm);
     const host = tools.installProjectToolsHost(vm, settings, ...args);
-    vm.onCostumeImageUpdate = commitCostumeImage;
+    trackCostumeImages(vm);
+    limitDragSelection(vm, canSelectStageSprite);
     if (typeof __TW_PLUS_PROJECT_PARSER__ !== 'undefined') {
         vm.projectParser = createSharedProjectParser(__TW_PLUS_PROJECT_PARSER__, __TW_PLUS_PROJECT_VALIDATOR__);
     }
