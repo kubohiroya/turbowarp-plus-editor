@@ -1,9 +1,9 @@
 {
   "guiRepository": "kubohiroya/scratch-gui",
-  "guiRevision": "d59f64ce77e805126483b8338e226fec1f12d5fc",
+  "guiRevision": "86a45210622e246aa6460cf3174c541506666a08",
   "vmRepository": "kubohiroya/scratch-vm",
-  "vmRevision": "5738dfb23679f87018b036e294d28e0d4220ccfd",
-  "vmBaseRevision": "7ae9e62d56d1d4363e0d6eaa40f51c4ebe0e0a55",
+  "vmRevision": "8fcb4af6168ea91cb8db623425768c5629c1b16d",
+  "vmBaseRevision": "50dadddcb9e7ec6cba17ca3a9e1b94f374f522fc",
   "packagerRepository": "TurboWarp/packager",
   "packagerRevision": "d690225b9f326c98be617a51c7c65f76758048ee",
   "previewReloadStyles": {
