@@ -70,7 +70,7 @@ import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/tur
 
 import {prepareLayoutChange, requestTutorialLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
 import {layoutFlags, layoutPreference} from './editor-layout/config.ts';
-import {createWebPanelHost, listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
+import {createDesktopPanelHost, createWebPanelHost, listenPanelWindows} from './editor-layout/desktop-panel-host.ts';
 import {decorateSurface} from './editor-backpack/surface-styles.ts';
 import {connectPalettePanel, paletteCategoryIcons} from '@kubohiroya/turbowarp-plus-editor-workbench/palette-panel';
 import {mountBlockPalette} from './horizontal-block-palette/index.ts';
@@ -181,7 +181,8 @@ export const plusPalettePanel = (vm, options) => {
     if (!document?.defaultView || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
     return connectPalettePanel(vm, document, {
         mountPalette: (mount, palette) => mountBlockPalette(mount, {...palette, categoryIcons: paletteCategoryIcons(categoryArtwork)}),
-        popup: createWebPanelHost('palette', 620, 760), decorate: decorateSurface,
+        popup: createDesktopPanelHost('palette', 'twPlusPalettePopout', 620, 760) ?? createWebPanelHost('palette', 620, 760),
+        decorate: decorateSurface,
         getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
     });
 };
