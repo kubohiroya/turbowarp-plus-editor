@@ -15,6 +15,12 @@ const ReactDOM = require('react-dom');
 const VM = require('scratch-vm');
 globalThis.MessageChannel = MessageChannel;
 const {IntlProvider} = require('react-intl');
+const {Provider, connect} = require('react-redux');
+const {extendControls} = require('@kubohiroya/turbowarp-plus-editor-workbench/gui-stage');
+// The GUI takes the host's part of its controls as it loads them.
+const host: {connect: unknown; extendControls: unknown; renderStageControls?: (context) => unknown} = {connect, extendControls};
+globalThis.__TW_GUI_HOST__ = host;
+after(() => { delete globalThis.__TW_GUI_HOST__; });
 const Controls = require('../../../src/components/controls/controls.jsx').default;
 const StageControlsView = require('@kubohiroya/turbowarp-plus-editor-workbench/stage-controls-view').default;
 const {createStageControlsService} = require('@kubohiroya/turbowarp-plus-editor-workbench/stage-controls');
@@ -35,11 +41,20 @@ const fixture = t => {
     document.body.appendChild(container);
     const unmount = () => ReactDOM.unmountComponentAtNode(container);
     t.after(() => { unmount(); container.remove(); });
-    const renderNode = node => ReactDOM.render(React.createElement(IntlProvider, {locale: 'en'}, node), container);
-    const render = (service, isSmall = false) => renderNode(React.createElement(Controls, {
-        active: false, turbo: false, onGreenFlagClick: () => {}, onStopAllClick: () => {},
-        afterStop: service ? React.createElement(StageControlsView, {service, isSmall}) : null
-    }));
+    let vm = null;
+    const store = {getState: () => ({scratchGui: {vm}}), subscribe: () => () => {}, dispatch: () => {}};
+    const renderNode = (node, current = null) => {
+        vm = current;
+        ReactDOM.render(React.createElement(Provider, {store}, React.createElement(IntlProvider, {locale: 'en'}, node)), container);
+    };
+    // Each service stands for the VM that it belongs to.
+    const render = (service, isSmall = false) => {
+        host.renderStageControls = ({vm: current, isSmall: small}) => current &&
+            React.createElement(StageControlsView, {service: current, isSmall: small});
+        renderNode(React.createElement(Controls, {
+            active: false, turbo: false, isSmall, onGreenFlagClick: () => {}, onStopAllClick: () => {}
+        }), service);
+    };
     return {container, render, renderNode, unmount};
 };
 
@@ -121,30 +136,25 @@ test('switching VM services releases the old subscription and unmount releases t
     assert.equal(f.container.querySelector('[data-extension-stage-control]'), null);
 });
 
-test('the GUI container passes its current VM and size to the optional host renderer', t => {
+test('the host renderer gets the current VM and the size of the GUI container', t => {
     const f = fixture(t);
-    const previous = globalThis.__TW_GUI_HOST__;
-    t.after(() => {
-        if (previous === undefined) delete globalThis.__TW_GUI_HOST__;
-        else globalThis.__TW_GUI_HOST__ = previous;
-    });
     const Container = require('../../../src/containers/controls.jsx').default.WrappedComponent;
     const first = Object.create(VM.prototype);
     const second = Object.create(VM.prototype);
     const contexts = [];
-    globalThis.__TW_GUI_HOST__ = {renderStageControls: context => {
+    host.renderStageControls = context => {
         contexts.push(context);
         return React.createElement('button', {id: 'host-control'}, 'Host');
-    }};
+    };
     const render = (vm, isSmall) => f.renderNode(React.createElement(Container, {
         vm, isSmall, isStarted: false, projectRunning: false, turbo: false, framerate: 30, interpolation: false
-    }));
+    }), vm);
     render(first, false);
     assert.deepEqual(contexts.at(-1), {vm: first, isSmall: false});
     assert.equal(f.container.querySelector('img[title="Stop"]').nextElementSibling.id, 'host-control');
     render(second, true);
     assert.deepEqual(contexts.at(-1), {vm: second, isSmall: true});
-    delete globalThis.__TW_GUI_HOST__;
+    delete host.renderStageControls;
     render(second, false);
     assert.equal(f.container.querySelector('#host-control'), null);
     assert.ok(f.container.querySelector('img[title="Stop"]'));

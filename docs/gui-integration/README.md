@@ -77,7 +77,7 @@ CIと同じ入れ子checkoutでは、テスト補助のresolverの転送対象�
 
 `@kubohiroya/turbowarp-plus-editor-workbench/stage-controls-view` がボタンとパネルの描画、サービスの購読と破棄を担当します。
 通常の編集画面では Plus Editor のビルドでメニューバー末尾を `renderStageControls` に接続します。
-プレイヤーと全画面表示では、GUI の `afterStop` を使います。
+プレイヤーと全画面表示では、Workbench の `extendControls` が GUI の停止ボタンの後に置きます。
 `Scratch.gui.stageControls` と同じVM単位のserviceを使い、登録APIと表示条件は維持します。
 GUI単体は任意の描画部品がなければ標準の操作列を表示します。CSSはGUIの公開テーマ変数を使います。
 切戻しはGUI/hostを移管前の互換なpinへ戻して行います。作品の形式は変更しません。

@@ -74,10 +74,16 @@ export * from './lib/tw-plus-integration-points.ts';
 export {flushPendingSurfaceEdits};
 // The Workbench's menu bar reads the GUI's state with it.
 export {connect};
-import {extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendSoundEditor as addSoundEdits, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
-export {extendAssetPanel, extendAssetSelector, extendAssetTab, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
+import {extendAssetTab as extendTabSelection, extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendSoundEditor as addSoundEdits, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
+export {extendAssetPanel, extendAssetSelector, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
     extendTargetPane, extendTargetPaneComponent} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
-export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
+import {extendAssetTabPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-asset-panel';
+import {extendModal} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-modal';
+import {extendMonitor as addMonitorDrag, extendStageSize} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-stage';
+export {extendControls} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-stage';
+export const extendAssetTab = (AssetTab, kind) => extendTabSelection(extendAssetTabPanel(AssetTab, kind, BackdropListActions), kind);
+export const extendMonitor = Monitor => attachStageMonitorDrag && addMonitorDrag(Monitor, attachStageMonitorDrag);
+export const extendStage = Stage => extendStageContainer(extendStageSize(Stage), {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export const extendExtensionLibrary = ExtensionLibrary => addLibraryTab(ExtensionLibrary, (hostIntegration() as {libraryTab?: any} | null)?.libraryTab);
 export {extendFontsModal} from '@kubohiroya/turbowarp-plus-editor-fonts/gui-fonts-modal';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
@@ -103,7 +109,7 @@ declare const __TW_PLUS_PROJECT_FOLDER_SET_TITLE__: (title: string) => unknown;
 declare const __TW_PLUS_REVISION_PROJECT_STATE__: {getIsAnyCreatingNewState(state: string): boolean};
 const guiState = () => window.ReduxStore.getState().scratchGui;
 export const extendSecurityManager = (SecurityManager, parts) => connect(state => ({locale: state.locales.locale}))(
-    extendManager(SecurityManager, parts, {installSecurityHost, getReviewedMode: getPlusReviewedMode, projectState: {
+    extendManager(SecurityManager, {...parts, Modal: connect(({locales}) => ({isRtl: locales.isRtl}))(extendModal(parts.Modal.WrappedComponent))}, {installSecurityHost, getReviewedMode: getPlusReviewedMode, projectState: {
         getTitle: () => guiState().projectTitle,
         setTitle: title => window.ReduxStore.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_TITLE__(title)),
         isNew: () => __TW_PLUS_REVISION_PROJECT_STATE__.getIsAnyCreatingNewState(guiState().projectState.loadingState)
@@ -245,9 +251,11 @@ export const wrapSpriteInfo = (startup.spriteProperties || layoutFlags.standardL
     }))(createSpriteInfoAdapter(SpriteInfo, SpritePropertiesPanel)) : undefined;
 export {spriteListClasses} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 
-export {StagePanel, attachStageMonitorDrag} from '../editor-layout/stage-panel.tsx';
+import {attachStageMonitorDrag} from '../editor-layout/stage-panel.tsx';
+export {StagePanel} from '../editor-layout/stage-panel.tsx';
 export {StageDisplayMenu} from '../editor-layout/stage-display-menu.tsx';
-export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile, BackdropListActions} from '../editor-layout/target-list.tsx';
+import {BackdropListActions} from '../editor-layout/target-list.tsx';
+export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile} from '../editor-layout/target-list.tsx';
 
 export const extensionInFileMenu = startup.extensionFileMenu;
 export const createFileMenuItem = extensionInFileMenu ? createIconFileMenuItem : undefined;
