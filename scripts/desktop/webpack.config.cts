@@ -37,7 +37,7 @@ config.module.rules.push({
     }
 });
 config.plugins = config.plugins.filter(plugin =>
-    !(plugin instanceof HtmlWebpackPlugin) || ['backpack-popout.html', 'stage-popout.html', 'git-project-preview.html', 'test-frame.html']
+    !(plugin instanceof HtmlWebpackPlugin) || ['backpack-popout.html', 'stage-popout.html', 'dockview-popout.html', 'git-project-preview.html', 'test-frame.html']
         .includes((plugin.userOptions ?? plugin.options).filename)
 );
 for (const [id, title] of [['sprite-properties', 'Sprite properties'], ['sprite-list', 'Sprite list'], ['palette', 'Block palette']]) {
