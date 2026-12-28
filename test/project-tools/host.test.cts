@@ -139,7 +139,7 @@ test('real VM streams Standard and Plus saves from a verified snapshot', async (
 });
 
 test('the pinned GUI prepares a save before opening its writable and honors an explicit save override', async () => {
-    const {connectProjectSave} = await import('@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection');
+    const {extendProjectSaver} = await import('@kubohiroya/turbowarp-plus-editor-workbench/gui-project-save');
     const source = readFileSync(join(root, 'src/containers/sb3-downloader.jsx'), 'utf8');
     const {code} = transformSync(source, {loader: 'jsx', format: 'cjs'});
     const steps = [];
@@ -157,8 +157,8 @@ test('the pinned GUI prepares a save before opening its writable and honors an e
         };
     };
     const modules = {
-        '../addons/hooks.js': {getHostIntegration: () => ({connectProjectSave: (component, download) =>
-            connectProjectSave(component, download, {document: undefined, prepare})})},
+        '../addons/hooks.js': {getHostIntegration: () => ({extendProjectSaver: (Saver, download) =>
+            extendProjectSaver(Saver, download, {document: undefined, prepare})})},
         'react-redux': {connect: () => component => component},
         '../lib/tw-file-system-access': {getShowSaveFilePicker: () => undefined},
         '../lib/download-blob': () => { steps.push('download'); }

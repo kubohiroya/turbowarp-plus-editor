@@ -11,6 +11,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {createRequire} = require('node:module');
+const {extendPackagerIntegration} = require('@kubohiroya/turbowarp-plus-editor-workbench/gui-packager');
 
 const root = require('../pinned-gui.ts').default('This test needs the pinned GUI');
 const guiRequire = createRequire(path.join(root, 'package.json'));
@@ -69,7 +70,10 @@ function fixture (enabled = true, plus = true, blockPopup = false) {
         // what this repository supplies.
         if (name === '../addons/hooks.js') {
             return {getHostIntegration: () => ({
-                hostProjectPackager: (getVM, getTitle) => connectProjectPackager(projectPackager, getVM, getTitle)
+                extendPackagerIntegration: (Integration, url) => extendPackagerIntegration(Integration, url, {
+                    connectPackager: (getVM, getTitle) => connectProjectPackager(projectPackager, getVM, getTitle),
+                    serialize: vm => vm.saveProjectSb3()
+                })
             })};
         }
         return guiRequire(name);

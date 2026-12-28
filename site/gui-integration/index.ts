@@ -18,7 +18,7 @@ import {createFileMenuItem as createIconFileMenuItem} from '@kubohiroya/turbowar
 import {canSelectStageSprite, canStartSpriteDrag, projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, restoreProjectTitle,
     prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
 import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
-import {connectProjectSave as connectSave} from '@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection';
+import {extendProjectSaver as extendSaver} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-save';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 export {canSelectStageSprite} from '../project-tools/index.ts';
@@ -47,7 +47,7 @@ import StageControlsView from '@kubohiroya/turbowarp-plus-editor-workbench/stage
 import {attachBackpackDrop, receiveBackpackDrop} from '../editor-backpack/index.tsx';
 import {connectTestRun} from '../test-run/editor.ts';
 import {attachDesktopCode, desktopCodeEnabled} from '../editor-views/desktop-code.ts';
-import {hostIntegration, hostStageControls} from './lib/tw-plus-integration-points.ts';
+import {hostIntegration, hostProjectPackager, hostStageControls} from './lib/tw-plus-integration-points.ts';
 import {SpritePropertiesPanel} from './lib/tw-sprite-properties-panel.tsx';
 import {attachHostScriptTransfer as attachScriptTransfer, hostStageTransferMenu as createStageMenu} from './lib/tw-plus-transfer.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
@@ -261,14 +261,17 @@ export const extendSoundEditor = SoundEditor => addSoundEdits(SoundEditor,
     {createSession: () => createAssetEditSession('sound'), moveHistory: moveSoundHistory});
 const PaintFonts = injectIntl(PaintFontsButton);
 export const renderPaintToolbar = ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts});
-export {serializeProjectForExport} from '../packager/handoff.ts';
+import {extendPackagerIntegration as extendPackager} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-packager';
+import {serializeProjectForExport} from '../packager/handoff.ts';
+export const extendPackagerIntegration = (PackagerIntegration, packagerURL) => extendPackager(PackagerIntegration, packagerURL,
+    {connectPackager: hostProjectPackager, serialize: serializeProjectForExport});
 export {ProjectLoadProgress} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-progress-view';
 // The stage's fullscreen keeps the editor's URL.
 export const keepEditorPathInFullscreen = true;
 // The web editor reads a project URL through the Workbench; Desktop keeps the GUI's own fetch.
 export const loadProjectUrl = typeof EditorPreload === 'undefined' ?
     load => withWaitCursor([document], () => load(fetchProjectUrl)) : undefined;
-export const connectProjectSave = (component, downloadBlob) => connectSave(component, downloadBlob,
+export const extendProjectSaver = (ProjectSaver, downloadBlob) => extendSaver(ProjectSaver, downloadBlob,
     {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu});
 
 const projectFileTypes = [
