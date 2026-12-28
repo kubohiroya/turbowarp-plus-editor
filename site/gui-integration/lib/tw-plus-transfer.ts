@@ -56,6 +56,3 @@ export const hostStageTransferMenu = (context, integration, backdropOpen = false
         }, content)
     };
 };
-
-export const finalizeHostTransferMenu = (items, integration) =>
-    integration?.scriptTransfer?.finalizeMenu?.(items) || items;

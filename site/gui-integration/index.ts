@@ -72,7 +72,7 @@ export * from './lib/tw-plus-integration-points.ts';
 export {flushPendingSurfaceEdits};
 // The Workbench's menu bar reads the GUI's state with it.
 export {connect};
-import {extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
+import {extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendSoundEditor as addSoundEdits, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export {extendAssetPanel, extendAssetSelector, extendAssetTab, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
     extendTargetPane, extendTargetPaneComponent} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
 export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
@@ -91,7 +91,6 @@ const getProjectSearchMessages = () => window.ScratchBlocks?.Msg ?? {};
 export const renderProjectSearch = ({vm, locale}) => React.createElement(ProjectSearch, {
     project: vm.runtime, locale, getMessages: getProjectSearchMessages
 });
-export {finalizeHostTransferMenu} from './lib/tw-plus-transfer.ts';
 export const hostStageTransferMenu = (context, integration) => createStageMenu(context, integration, dockviewMultiViewEnabled);
 export * from './lib/tw-plus-extension-host.ts';
 import {installSecurityHost} from './lib/tw-plus-extension-host.ts';
@@ -108,6 +107,7 @@ export const extendSecurityManager = (SecurityManager, parts) => connect(state =
     }, onDisposeError: error => console.error('Could not dispose the extension host', error)}));
 export * from './lib/tw-plus-extension-permissions.ts';
 export * from './lib/tw-plus-extension-load-failure.ts';
+import {createAddonStartup} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-addons';
 import {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
 import {extendVMManager as extendProjectLoad} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
 export {reduceProjectState} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
@@ -115,10 +115,13 @@ export const extendVMManager = VMManager => extendProjectLoad(VMManager, {loaded
 export {default as getBlockEditorService} from './lib/tw-block-editor-service.ts';
 export {default as createPreviewVm} from './lib/tw-preview-vm.ts';
 import createBlocksWrapper from './containers/tw-plus-blocks.tsx';
-export const extendBlocks = (Blocks, {AddonHooks, ModalComponent, openHostModal, closeHostModal, onError}) =>
+const addonStartup = createAddonStartup((hostIntegration() as {awaitStartupAddons?: string[]}).awaitStartupAddons ?? [],
+    error => console.error(error));
+export const {watchAddons, watchAddonStartup} = addonStartup;
+export const extendBlocks = (Blocks, {ModalComponent, openHostModal, closeHostModal, onError}) =>
     createBlocksWrapper({ModalComponent, openHostModal, closeHostModal, onError})(extendCodeArea(Blocks, {
         attachCodeWorkspace: attachSpriteCodeWorkspace, attachScriptTools, onError,
-        startupReady: () => AddonHooks.startupAwaitedAddonsReady
+        startupReady: addonStartup.ready
     }));
 export {createWorkspaceAttachment} from './containers/tw-plus-workspace-attachment.tsx';
 
@@ -159,10 +162,6 @@ const RestartIndicator = connect(({locales}) => ({locale: locales.locale}))(({vm
 export const renderStageControls = props => React.createElement(React.Fragment, null,
     React.createElement(ExtensionControls, props),
     props.menuLocale === undefined && React.createElement(RestartIndicator, {vm: props.vm}));
-
-// The isolated player of a shared version runs the debugger alone; elsewhere the browser's settings decide.
-export const isAddonEnabled = (addonId: string) =>
-    isObservedProjectVersion(window) ? addonId === 'debugger' : undefined;
 
 export const setDebuggerMenuButton = (vm: object, element: HTMLElement | null) => {
     if (isObservedProjectVersion(window)) return false;
@@ -253,7 +252,11 @@ const externalYamlMenuAction = (vm, locale) => {
     return entry.action;
 };
 
-export {captureRecordingTarget, createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+import {createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+export {captureRecordingTarget} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+export {createAssetEditSession};
+export const extendSoundEditor = SoundEditor => addSoundEdits(SoundEditor,
+    {createSession: () => createAssetEditSession('sound'), moveHistory: moveSoundHistory});
 const PaintFonts = injectIntl(PaintFontsButton);
 export const renderPaintToolbar = ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts});
 export {serializeProjectForExport} from '../packager/handoff.ts';

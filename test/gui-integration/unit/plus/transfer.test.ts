@@ -4,7 +4,8 @@ import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import {SpriteTargetTabsContext} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {WindowLayoutContext} from '../../../../site/editor-layout/context.ts';
-import {attachHostScriptTransfer, hostStageTransferMenu, finalizeHostTransferMenu} from '../../../../site/gui-integration/lib/tw-plus-transfer.ts';
+import {registerHostBlockShapes} from '../../../../site/gui-integration/lib/tw-plus-integration-points.ts';
+import {attachHostScriptTransfer, hostStageTransferMenu} from '../../../../site/gui-integration/lib/tw-plus-transfer.ts';
 
 test('without a host transfer leaves upstream workspace and stage menus alone', () => {
     const workspace = {};
@@ -91,11 +92,13 @@ test('Dockview opens the backdrop from its menu without a script transfer host',
 });
 
 
-test('addon menus stay intact without a finalizer; a host can resolve conflicts after addons', () => {
-    const items = [{text: 'Paste'}];
-    assert.equal(finalizeHostTransferMenu(items, null), items);
-    const final = [{text: 'Host paste'}];
-    assert.equal(finalizeHostTransferMenu(items, {scriptTransfer: {
-        finalizeMenu: supplied => { assert.equal(supplied, items); return final; }
-    }}), final);
+test('the finished menu is the host\'s once ScratchBlocks exists, and the GUI\'s without a host', () => {
+    const shown: unknown[] = [];
+    const show = (_event, items) => shown.push(items.map(item => item.text));
+    const ContextMenu = {show};
+    registerHostBlockShapes({ContextMenu}, {});
+    assert.equal(ContextMenu.show, show);
+    registerHostBlockShapes({ContextMenu}, {scriptTransfer: {finalizeMenu: () => [{text: 'Host paste'}]}});
+    ContextMenu.show({}, [{text: 'Paste'}]);
+    assert.deepEqual(shown, [['Host paste']]);
 });

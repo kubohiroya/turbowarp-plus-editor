@@ -11,6 +11,7 @@ type ProjectState = {loadingState: string};
 declare const __TW_PLUS_REVISION_GUI__: React.ComponentType<Record<string, unknown>> & {setAppElement(element: HTMLElement): void};
 declare const __TW_PLUS_REVISION_APP_STATE__: (gui: typeof __TW_PLUS_REVISION_GUI__) => typeof __TW_PLUS_REVISION_GUI__;
 declare const __TW_PLUS_REVISION_RUN_ADDONS__: () => void;
+declare const __TW_PLUS_ADDON_SETTINGS__: {parseUrlParameter(enabled: string): void};
 declare const __TW_PLUS_REVISION_BLOCKLY__: {
     isLoaded(): boolean;
     get(): {getMainWorkspace(): ReturnType<Parameters<typeof focusPlaytestStop>[3]>};
@@ -72,5 +73,9 @@ function connect(vm: PreviewVM) {
 if (parent !== window) {
     render(<Player isPlayerOnly={!editing && !observing} canManageFiles={false} canSave={false} canUseCloud={false} hasCloudPermission={false}
         basePath={process.env.ROOT} onVmInit={connect}/>, app);
-    if (observing) __TW_PLUS_REVISION_RUN_ADDONS__();
+    if (observing) {
+        // The debugger alone, whatever this browser's settings say.
+        __TW_PLUS_ADDON_SETTINGS__.parseUrlParameter('debugger');
+        __TW_PLUS_REVISION_RUN_ADDONS__();
+    }
 }
