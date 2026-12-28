@@ -1,3 +1,11 @@
-<!doctype html><meta charset="utf-8"><title><%= htmlWebpackPlugin.options.title %></title>
+<!doctype html>
+<!-- Without <html>, the build puts <head> before the doctype, and the window opens in quirks mode. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><title><%= htmlWebpackPlugin.options.title %></title>
 <style>html,body,#mount { height:100%; margin:0; overflow:hidden; } #mount { display:flex; } #mount > * { width:100%; } #mount > .tw-dockable-panel:empty { display:none; }</style>
+</head>
+<body>
 <main id="mount"></main>
+</body>
+</html>

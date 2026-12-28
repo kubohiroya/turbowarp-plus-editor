@@ -1585,11 +1585,14 @@ test('the default editor pins the sprite list and supports the drawer and detach
     const pin = page.getByRole('button', {name: 'Pin sprite list', exact: true});
     const undock = page.getByRole('button', {name: 'Undock sprite list', exact: true});
     const backdrop = page.locator('[data-backdrop-placement] img').first();
+    // The default project's first load can remount the pinned list.
+    await page.waitForFunction(() => window.ReduxStore?.getState().scratchGui.projectState.loadingState.startsWith('SHOWING_'));
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
     await expect(sprites).toBeHidden();
     await expect(backdrop).toBeVisible();
 
     await pin.press('Enter');
+    await expect(sprites).toBeVisible();
     await sprites.press('Escape');
     await expect(sprites).toHaveAttribute('aria-expanded', 'false');
     await expect(backdrop).toBeHidden();
