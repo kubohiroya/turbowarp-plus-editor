@@ -59,7 +59,7 @@ While a panel switches or an opened project first draws its code, the pointer sh
 
 ### Inspect clones, variables, lists, and messages
 
-Choose an individual clone to inspect and edit its properties and sprite variables while the project runs. The variables pane lists variables and lists together and shows how many blocks read or change each one. Follow a count to find those blocks, or open a list to edit and reorder its items. [Properties and variables](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
+Choose an individual clone to inspect and edit its properties and sprite variables while the project runs. The Properties pane lists variables, lists and constants together and shows how many blocks read or change each one. Follow a count to find those blocks, or open a list to edit and reorder its items. [Properties, variables and lists](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
 
 [![Clone 1 selected, showing its position and sprite variables](docs/features/ball-demo/images/en-clone.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
 
@@ -71,7 +71,7 @@ Choose an individual clone to inspect and edit its properties and sprite variabl
 
 See which sprites or the stage send and receive each broadcast. The diagram uses sprite thumbnails for the participants and labels the connecting arrows with message names. Select a participant to open its code. [Messages](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#messages)
 
-The variables pane also shows thread and runtime variables from the temporary-variables extension and the functions that read or write them. [Variable usage](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
+The Properties pane also shows thread and runtime variables from the temporary-variables extension and the functions that read or write them. [Variable usage](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#variable-pane)
 
 ### Trace function calls in a graph
 

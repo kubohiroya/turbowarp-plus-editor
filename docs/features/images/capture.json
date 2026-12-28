@@ -1244,6 +1244,49 @@
       ],
       "method": "In a new project, the palette's ▼ menu was opened, then Edit. A palette was added, and Events, Motion, Control and Looks were put in it with the Enter key. The viewport was clipped. No UI text or image pixels were altered.",
       "note": "Replaces the figure of the editor as a dialog, and that of the Panels menu before it had the block palette editor."
+    },
+    {
+      "date": "2026-12-29",
+      "site": "https://kubohiroya.github.io/turbowarp-plus-editor/",
+      "siteRevision": "091474190992d8cc065d47d196e212fab07e29c0",
+      "guiRevision": "4f3672929abde89623c8969ce302d2347c34a7d9",
+      "packages": {
+        "@kubohiroya/turbowarp-plus-editor-sprite-panes": "0.19.12",
+        "@kubohiroya/turbowarp-plus-editor-workbench": "0.93.4"
+      },
+      "directory": "../ball-demo/images/",
+      "images": [
+        "ja-clone.png",
+        "ja-direction.png",
+        "ja-global-variables.png",
+        "ja-list-create-01-open-panel.png",
+        "ja-list-create-02-create-list.png",
+        "ja-list-create-03-empty-list.png",
+        "ja-list-create-04-add-items.png",
+        "ja-list-create-05-saved-list.png",
+        "ja-list-edit.png",
+        "ja-list-saved.png",
+        "ja-list-table.png",
+        "ja-variable-reads.png",
+        "ja-variables.png",
+        "en-clone.png",
+        "en-direction.png",
+        "en-global-variables.png",
+        "en-list-create-01-open-panel.png",
+        "en-list-create-02-create-list.png",
+        "en-list-create-03-empty-list.png",
+        "en-list-create-04-add-items.png",
+        "en-list-create-05-saved-list.png",
+        "en-list-edit.png",
+        "en-list-saved.png",
+        "en-list-table.png",
+        "en-variable-reads.png",
+        "en-variables.png",
+        "../../images/properties-variables.png",
+        "../../images/en/properties-variables.png",
+        "../../images/variable-panel.png"
+      ],
+      "note": "パネルの名前を「プロパティ」に変えた版で、このパネルが写る案内の図を撮り直した。npm run figures:guide の tutorial-variables、tutorial-direction、tutorial-variable-reads、tutorial-global-variables、tutorial-lists、tutorial-clone。 ../../images/ の3枚も同じ版で撮り直した。撮影は turbowarp-plus-guides-editor のスクリプトによる。"
     }
   ]
 }

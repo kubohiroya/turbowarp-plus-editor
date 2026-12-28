@@ -61,7 +61,7 @@
 
 ### クローン・変数・リスト・メッセージを確認する
 
-実行中のクローンを選び、その個体のプロパティやスプライト変数を確認・編集できます。変数のパネルには変数とリストが並び、それぞれを読み取る・変更するブロックの数が表示されます。件数から使用箇所を探したり、リストの項目を編集・並べ替えたりできます。[プロパティと変数](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
+実行中のクローンを選び、その個体のプロパティやスプライト変数を確認・編集できます。「プロパティ」のパネルには変数・リスト・定数が並び、それぞれを読み取る・変更するブロックの数が表示されます。件数から使用箇所を探したり、リストの項目を編集・並べ替えたりできます。[プロパティと変数・リスト](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
 
 [![クローン1を選び、その個体の位置とスプライト変数を表示した画面](docs/features/ball-demo/images/ja-clone.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
 
