@@ -477,9 +477,17 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await connectToGitHub.press('Enter');
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
     await expect(settings).toBeVisible();
-    await settings.getByRole('button', {name: 'Connect to GitHub'}).click();
-    await expect(settings.getByText('TEST-CODE')).toBeVisible();
+    await settings.getByRole('button', {name: 'Authenticate with a GitHub device code'}).click();
+    await expect(page.getByRole('img', {name: 'Device code TEST-CODE'})).toBeVisible();
     await expect(settings).toHaveCount(0);
+    // The repository config alone does not supply the connected account's commit identity.
+    await page.getByRole('button', {name: /^Accounts — .*@fixture$/}).click();
+    await page.getByRole('menuitem', {name: 'Manage accounts', exact: true}).click();
+    const accounts = page.getByRole('dialog', {name: 'Accounts', exact: true});
+    await accounts.getByLabel('Commit name').fill('Fixture');
+    await accounts.getByLabel('Confirmed commit email').fill('author@example.invalid');
+    await accounts.getByRole('button', {name: 'Close', exact: true}).click();
+    await button('History').click();
     await expect(button('Get latest information (fetch)')).toBeEnabled();
     await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
     const row = picker.getByRole('button', {name: /^#42 Pull request/});
@@ -533,6 +541,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(release.getByText('The tag is available on GitHub.')).toBeVisible();
     assert.equal(git(bare, 'rev-parse', 'refs/tags/v1.2.3'), base);
     git(seed, 'push', bare, base + ':refs/heads/gh-pages');
+    await release.locator('summary').filter({hasText: 'Publish HTML to GitHub Pages'}).click();
     await release.getByRole('button', {name: 'Load publishing branches'}).click();
     await release.getByLabel('Publishing branch').selectOption('gh-pages');
     await release.getByLabel('Publishing folder').selectOption('/docs');
@@ -548,6 +557,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(release.getByText('HTML sent. Check Pages settings on GitHub for the deployment status.')).toBeVisible();
     assert.equal(git(bare, 'show', 'gh-pages:docs/index.html'), exportedHtml);
     assert.equal(git(bare, 'rev-parse', 'gh-pages^'), base);
+    assert.equal(git(bare, 'log', '-1', '--format=%ae', 'gh-pages'), 'author@example.invalid');
     assert.equal(git(bare, 'diff', '--name-only', base, 'gh-pages'), 'docs/index.html');
     assert.equal(git(client, 'rev-parse', 'HEAD'), base);
     await release.getByRole('button', {name: 'Close', exact: true}).click();
