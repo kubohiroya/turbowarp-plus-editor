@@ -10,6 +10,7 @@
  * implementation moves across later, one at a time.
  */
 
+import {finishContextMenus} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-addons';
 import {plusIntegration} from '../../plus-integration.ts';
 import {connectProjectPackager} from '../../packager/handoff.ts';
 
@@ -60,6 +61,9 @@ export const hostTranslationsFor = (locale, integration) =>
  */
 export const registerHostBlockShapes = (ScratchBlocks, integration) => {
     integration?.registerBlockShapes?.(ScratchBlocks);
+    // The host's script paste stays when an addon also offers its own under the same label.
+    const finish = integration?.scriptTransfer?.finalizeMenu;
+    if (finish) finishContextMenus(ScratchBlocks, items => finish(items) || items);
 };
 
 /**
@@ -92,17 +96,6 @@ export const attachHostToWorkspace = (context, integration) => integration?.atta
  * @returns {object|null} The service, or null when the host supplied none.
  */
 export const hostStageControls = (vm, integration) => integration?.stageControls?.(vm) || null;
-
-/**
- * The addon ids whose startup must finish before anything reads what they patched.
- *
- * An addon that patches shared editor internals has to settle before the next userscript runs, and
- * before a host attaches to the workspace. Which addon that is depends on what the host does, not
- * on the runner: the runner keeps the running and the waiting, the host names the ids.
- * @param {object} [integration] The host's integration.
- * @returns {string[]} The ids, empty when the host named none.
- */
-export const hostAwaitedAddonIds = integration => [...(integration?.awaitStartupAddons || [])];
 
 /**
  * Trust nothing, which is what this fork stands behind on its own: no extension is the fork's, so

@@ -317,9 +317,9 @@ export const createPlusIntegration = ({
      * The addons whose startup has to settle before anything reads what they patched.
      *
      * `editor-searchable-dropdowns` replaces protected FieldDropdown methods, and the block editor
-     * this distribution mounts reads those methods. Without naming it here the runner would start
-     * the next userscript immediately and the block editor could attach to the old methods. The
-     * runner owns the running and the waiting; this is only the name.
+     * this distribution mounts reads those methods. Without naming it here the block
+     * editor could attach to the old methods. Workbench's `gui-addons` watches the runner and does the
+     * waiting; this is only the name.
      */
     awaitStartupAddons: ['editor-searchable-dropdowns'],
     /**
