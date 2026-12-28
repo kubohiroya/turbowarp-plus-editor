@@ -869,7 +869,6 @@ export const getHostIntegration = () =&gt;
     <ul>
       <li><code>projectParser</code>：読み込み済みの作品を使い回す解析を、ホストが設定します。</li>
       <li><code>onCostumeImageUpdate</code>：画像の確定が最新かどうかの判定を、ホストが設定します。</li>
-      <li><code>runtime.setBlockExecutionObserver</code>：ブロックの実行を観察する処理を、ホストが設定します。</li>
       <li><code>getHostParts()</code>：VM の内部の部品（<code>dispatch</code>、<code>execute</code> など）を返します。配布用の単一 HTML では VM が別のバンドルになり、パッケージから import できないためです。拡張のサービス、サンドボックスでの読み込み、スレッドの実行は、この部品を使って <code>turbowarp-extension-loader</code> の <code>installHostServices(vm)</code> が組み立てます。</li>
     </ul>
   </div>
