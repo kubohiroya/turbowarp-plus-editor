@@ -229,7 +229,9 @@ const attachSpriteCodeWorkspace = (startup.spriteCodeWindows || layoutFlags.stan
     context => attachCodeWorkspace({...context, presentationElements}) : undefined;
 export {useSpriteCodeWindows} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-code-windows';
 export const wrapSpriteInfo = (startup.spriteProperties || layoutFlags.standardLayout) ?
-    Fallback => createSpriteInfoAdapter(Fallback, SpritePropertiesPanel) : undefined;
+    SpriteInfo => connect(({locales, scratchGui: {targets, vm}}) => ({
+        targetId: targets.editingTarget, values: targets.sprites[targets.editingTarget], vm, locale: locales.locale
+    }))(createSpriteInfoAdapter(SpriteInfo, SpritePropertiesPanel)) : undefined;
 export {spriteListClasses} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 
 export {BackpackSurface} from '../editor-backpack/index.tsx';
