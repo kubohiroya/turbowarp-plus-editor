@@ -32,7 +32,7 @@ node test/perf/report.mjs .host/perf/results.json .host/perf/report.md
 | 5 | Z/Nメニュー項目のpointerdown | 表示中のprojectionに対応するlabelとスクリプトがあり、2 framesを経過 |
 | 6 | poseIndexのinputイベント | 実検索結果が現れ、2 framesを経過。表示結果数も保存 |
 | 7 | 選択したグローバル変数の置換 | 置換完了表示と2 frames。既存の選択箇所置換を使う |
-| 8 | Global Variablesタブの選択 | Stageの18変数・リストのread/write 36個の集計リンクと2 frames |
+| 8 | Properties（プロパティ）タブの選択 | Stageの18変数・リストのread/write 36個の集計リンクと2 frames |
 | 9 | 変更比較の開始 | ファイル行のpointerdownから比較を準備し、自動で比較を展開。前後のブロックSVGと2 frames |
 | 10 | Git historyの選択 | 50個のcommit行と2 frames |
 | 11 | ブラウザー内の入力配列のbuffer化・SHA-256処理の開始 | 12ソースのdigestが固定値と一致。取得・認可・登録は含まない |
