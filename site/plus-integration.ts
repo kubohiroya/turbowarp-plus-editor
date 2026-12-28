@@ -59,6 +59,7 @@ import {attachAssetContextMenuIcons, installBlockContextMenuIcons} from './conte
 import {installPaletteDeletePreview} from './palette-delete-preview/index.ts';
 import {installBlockArgumentText} from '@kubohiroya/turbowarp-plus-editor-code-views/block-argument-text';
 import {installCleanUpComments} from '@kubohiroya/turbowarp-plus-editor-code-views/clean-up-comments';
+import {attachArgumentLayout} from '@kubohiroya/turbowarp-plus-editor-code-views/argument-layout';
 import {attachNamedCallAlignment} from '@kubohiroya/turbowarp-plus-editor-code-views/named-call-alignment';
 import {attachSpriteCopyNotice} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-copy-notice';
 import {attachSpriteRestoreHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-restore-history';
@@ -406,6 +407,8 @@ export const createPlusIntegration = ({
         attached.push(attachVariableMerge({vm, getBlockly, document: hostDocument, locale}));
         // Call blocks with one input per argument follow the definitions of Named Functions.
         attached.push(attachNamedCallAlignment({vm, getBlockly}));
+        // Each block's menu chooses whether its arguments sit inside it or connect on its right.
+        attached.push(attachArgumentLayout({vm, getBlockly, getLocale: () => locale}));
         if (projectFolderBlocks) {
             const attachNavigation = workspaceMinimap || standardLayout ? (workspace, blocks, watermark) =>
                 attachReviewNavigation(workspace, blocks, watermark, {
