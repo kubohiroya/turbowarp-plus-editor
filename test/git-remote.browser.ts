@@ -74,7 +74,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
         let directory: FileSystemHandle | undefined;
         let write = false;
         const session = () => ({connection: {mode: 'desktop', proxyOrigin},
-            account: {login: 'fixture'}, bearer: write ? writeBearer : readBearer, expiresAt: Date.now() + 60_000});
+            account: {id: 1, login: 'fixture'}, bearer: write ? writeBearer : readBearer, expiresAt: Date.now() + 60_000});
         let connected = false;
         view.EditorPreload = {externalYaml: {async open() {return null;}}, localGit: null, localGitAuth: {
             async getAuthMethods(remote?: string) {
@@ -123,37 +123,54 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await page.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
     await page.getByRole('button', {name: 'Open Folder…', exact: true}).click();
     await page.getByRole('button', {name: 'Branch: main', exact: true}).click({timeout: 8000});
-    await page.getByRole('menuitem', {name: 'Open Local Git', exact: true}).click();
-    const panel = page.locator('.twgit-panel:not(.twgit-connection-dialog)');
+    await page.keyboard.press('Escape');
+    // The bound repository has its own tab, so the branch menu offers no command to open it.
+    await page.getByRole('tab', {name: 'Local Git', exact: true}).click();
+    const panel = page.locator('.twgit-panel-tab');
     const button = (name: string) => panel.getByRole('button', {name, exact: true});
+    const receive = panel.locator('.twgit-timeline-remote');
+    const fetchName = 'Get latest information (fetch)', pullName = 'Apply incoming changes (pull)', pushName = 'Send to GitHub (push)';
+    // Fetching is possible whenever the panel is connected and idle.
+    const idle = () => expect(receive.getByRole('button', {name: fetchName, exact: true})).toBeEnabled();
     const runRemote = async (name: string) => {
-        const action = button(name);
-        await action.click();
-        // An external repository change can keep the previous operation's notice visible during a refresh.
-        await expect(action).toBeEnabled();
+        await (name === pushName ? button(name) : receive.getByRole('button', {name, exact: true})).click();
+        if (name === pushName) await page.getByRole('dialog', {name: 'Send to GitHub', exact: true})
+            .getByRole('button', {name: 'Send (push)', exact: true}).click();
+        await idle();
     };
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
     const status = settings.locator('[data-git-connection-state]');
     const settingsButton = (name: string) => settings.getByRole('button', {name, exact: true});
-    const openSettings = () => button('Connect to GitHub…').click();
+    const openSettings = () => panel.locator('.twgit-repository-heading')
+        .getByRole('button', {name: 'Connect to GitHub…', exact: true}).click();
     const closeSettings = () => settingsButton('Close').click();
-    const notice = panel.getByText('The GitHub operation finished.', {exact: true});
-    await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
-    // A commit row of the history graph is named by its subject, then its author, date and branches.
-    await expect(panel.getByRole('button', {name: /^initial, /})).toBeVisible();
-    await expect(page.locator('.twgit-branch-button')).toHaveAttribute('data-git-branch', /./u);
-    await panel.getByRole('button', {name: 'Merge', exact: true}).click();
-    await openSettings();
-    const authMethod = settings.getByRole('combobox', {name: 'Authentication method'});
-    const connect = async (method: 'fine-grained-pat' | 'git-credential-helper') => {
-        await authMethod.selectOption(method);
-        if (method === 'git-credential-helper') await settings.getByRole('textbox', {name: 'GitHub account name'}).fill('fixture');
-        await settingsButton('Connect to GitHub').click();
+    const checkConnected = async () => {
+        // The settings close by themselves once the repository is connected.
+        await expect(settings).toHaveCount(0);
+        await openSettings();
         await expect(status).toHaveText('🟢 Connected');
+        await closeSettings();
+    };
+    const notice = panel.getByText('The GitHub operation finished.', {exact: true});
+    await expect(page.locator('.twgit-branch-button')).toHaveAttribute('data-git-branch', /./u);
+    await button('Send to GitHub').click();
+    await button('History').click();
+    // A commit of the timeline is named by its subject, then its author, date and state.
+    await expect(panel.getByRole('button', {name: /^initial, /})).toBeVisible();
+    const upstream = receive.locator('[data-git-upstream]');
+    await openSettings();
+    const connect = async (method: 'fine-grained-pat' | 'git-credential-helper') => {
+        const title = method === 'fine-grained-pat' ? 'Authenticate with an access token' :
+            'Authenticate with the credentials saved in Git';
+        await settingsButton(title).click();
+        const auth = page.getByRole('dialog', {name: title, exact: true});
+        if (method === 'git-credential-helper') await auth.getByRole('textbox', {name: 'GitHub account name'}).fill('fixture');
+        await auth.getByRole('button', {name: 'Connect', exact: true}).click();
+        await checkConnected();
     };
     await connect('fine-grained-pat');
-    await closeSettings();
-    await expect(button('Send current branch (push)')).toBeDisabled();
+    // Nothing to send yet.
+    await expect(button(pushName)).toBeDisabled();
     const spriteX = () => page.evaluate(() => window.vm?.runtime.targets
         .find(target => target.sprite?.name === 'Sprite')?.x);
     await expect.poll(spriteX).toBe(0);
@@ -164,11 +181,11 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await writeFile(path.join(seed, 'project.txt'), 'browser incoming\n');
     const incoming = commit(seed, 'browser incoming');
     git(seed, 'push', bare, 'main');
-    await expect(panel.locator('.twgit-sync [data-git-upstream]')).toHaveAttribute('data-git-upstream', 'same');
-    await runRemote('Update remote refs (fetch)');
+    await expect(upstream).toHaveAttribute('data-git-upstream', 'same');
+    await runRemote(fetchName);
     await expect(notice).toBeVisible();
     // The status compares local refs only, so it changes with the fetch and not before.
-    await expect(panel.locator('.twgit-sync [data-git-upstream]')).toHaveAttribute('data-git-upstream', 'behind');
+    await expect(upstream).toHaveAttribute('data-git-upstream', 'behind');
     assert.equal(git(client, 'rev-parse', 'refs/remotes/origin/main'), incoming);
     assert.equal(git(client, 'rev-parse', 'HEAD'), initial);
     assert.equal(await readFile(source, 'utf8'), 'initial\n');
@@ -180,11 +197,11 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     // The Git owner covers dirty disk files; the Editor must also reject unsaved VM changes.
     await editorDirty(true);
     const priorRequests = fixture.upstream.length;
-    await runRemote('Update local branch and files (pull)');
+    await runRemote(pullName);
     await expect(panel.getByRole('alert')).toContainText('before getting changes from GitHub');
     assert.equal(fixture.upstream.length, priorRequests);
     await editorDirty(false);
-    await runRemote('Update local branch and files (pull)');
+    await runRemote(pullName);
     // Check the pulled files before explicitly reloading them into the running Editor.
     await expect.poll(() => git(client, 'rev-parse', 'HEAD')).toBe(incoming);
     await expect.poll(() => readFile(source, 'utf8')).toBe('browser incoming\n');
@@ -196,15 +213,12 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await openSettings();
     await settingsButton('Disconnect').click();
     await expect(status).toHaveText('🔴 Disconnected');
-    await settings.getByRole('checkbox', {name: 'Allow sending to GitHub (push)'}).check();
     await connect('git-credential-helper');
-    await closeSettings();
     await writeFile(source, 'browser outgoing\n');
     const outgoing = commit(client, 'browser outgoing');
     await button('Refresh local status').click();
-    await expect(panel.locator('.twgit-workflow [aria-current="step"]')).toContainText('Merge');
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
+    await expect(panel.locator('.twgit-workflow [aria-current="step"]')).toContainText('Send to GitHub');
+    await runRemote(pushName);
     await expect(notice).toBeVisible();
     assert.equal(git(bare, 'rev-parse', 'main'), outgoing);
     assert.equal(git(bare, 'show', 'main:project.txt'), 'browser outgoing');
@@ -214,17 +228,15 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     const pushes = () => fixture.upstream.filter(request => request.method === 'POST' &&
         request.path.endsWith('/git-receive-pack')).length;
     const previousPushes = pushes();
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
+    await runRemote(pushName);
     await expect(panel.getByRole('alert')).toContainText('unknown whether GitHub received');
     assert.equal(pushes(), previousPushes + 1);
     assert.equal(git(bare, 'rev-parse', 'main'), uncertain);
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
-    await expect(panel.getByRole('alert')).toContainText('unknown whether GitHub received');
+    // The outcome is unknown, so sending again waits for a fetch.
+    await expect(button(pushName)).toBeDisabled();
     assert.equal(pushes(), previousPushes + 1);
     fixture.dropPush = false;
-    await runRemote('Update remote refs (fetch)');
+    await runRemote(fetchName);
     await expect(notice).toBeVisible();
     assert.equal(git(client, 'rev-parse', 'refs/remotes/origin/main'), uncertain);
 
@@ -237,8 +249,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     const duplicateResponse = page.waitForResponse(response =>
         response.url().startsWith(fixture.origin) && response.url().endsWith('/git-receive-pack') &&
         response.status() === 409);
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
+    await runRemote(pushName);
     // The fixture answers a replayed receive-pack with 409 only for PUSH_DUPLICATE. Its body is read by the
     // page, so Playwright cannot always fetch it again.
     await duplicateResponse;
@@ -274,7 +285,7 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
         assert.equal((await request.allHeaders()).authorization, 'Bearer ' + cloudTicket);
         cloudAuth.push({method: request.method()});
         return route.fulfill({headers, json: {connection: {mode: 'cloudflare', proxyOrigin: cloudProxy},
-            account: {login: 'cloud-fixture'}, bearer: cloudBearer, expiresAt: Date.now() + 60_000}});
+            account: {id: 2, login: 'cloud-fixture'}, bearer: cloudBearer, expiresAt: Date.now() + 60_000}});
     });
     await page.route(cloudProxy + '/v1/git/**', async route => {
         const request = route.request();
@@ -308,42 +319,38 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await openSettings();
     await settingsButton('Disconnect').click();
     await expect(status).toHaveText('🔴 Disconnected');
-    await settings.getByRole('checkbox', {name: 'Allow sending to GitHub (push)'}).check();
+    const authorization = page.context().waitForEvent('page');
     await settingsButton('Connect to GitHub').click();
-    await expect(settings.getByRole('link', {name: 'Open GitHub authorization'})).toBeVisible();
-    await settingsButton('Check connection').click();
-    await expect(status).toHaveText('🟢 Connected');
-    await closeSettings();
+    // The authorization page opens in its own tab, and the settings notice the approval by themselves.
+    await (await authorization).close();
+    await checkConnected();
     assert.deepEqual(cloudAuth[0], {method: 'POST', write: true});
-    await runRemote('Update remote refs (fetch)');
+    await runRemote(fetchName);
     await expect(notice).toBeVisible();
     git(seed, 'pull', '--ff-only', bare, 'main');
     await writeFile(path.join(seed, 'project.txt'), 'cloud incoming\n');
     const cloudIncoming = commit(seed, 'cloud incoming');
     git(seed, 'push', bare, 'main');
-    await runRemote('Update local branch and files (pull)');
+    await runRemote(fetchName);
+    await runRemote(pullName);
     await expect.poll(() => git(client, 'rev-parse', 'HEAD')).toBe(cloudIncoming);
     await expect.poll(() => readFile(source, 'utf8')).toBe('cloud incoming\n');
     await writeFile(source, 'cloud outgoing\n');
     const cloudOutgoing = commit(client, 'cloud outgoing');
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
+    await runRemote(pushName);
     await expect(notice).toBeVisible();
     assert.equal(git(bare, 'rev-parse', 'main'), cloudOutgoing);
     await writeFile(source, 'cloud replay\n');
     const cloudReplayed = commit(client, 'cloud replay');
     const beforeCloudReplay = pushes();
     replayCloudPush = true;
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
+    await runRemote(pushName);
     await expect(panel.getByRole('alert')).toContainText('unknown whether GitHub received');
     assert.equal(pushes(), beforeCloudReplay + 1);
     assert.equal(git(bare, 'rev-parse', 'main'), cloudReplayed);
-    page.once('dialog', dialog => dialog.accept());
-    await runRemote('Send current branch (push)');
-    await expect(panel.getByRole('alert')).toContainText('unknown whether GitHub received');
+    await expect(button(pushName)).toBeDisabled();
     assert.equal(pushes(), beforeCloudReplay + 1);
-    await runRemote('Update remote refs (fetch)');
+    await runRemote(fetchName);
     await expect(notice).toBeVisible();
     assert.equal(git(client, 'rev-parse', 'refs/remotes/origin/main'), cloudReplayed);
     t.diagnostic('Cloudflare: duplicate mapped to unknown, fetch reconciled the ref');
@@ -355,12 +362,15 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await writeFile(source, 'local diverged\n');
     const diverged = commit(client, 'local diverged');
     const index = await readFile(path.join(client, '.git/index'));
-    await runRemote('Update local branch and files (pull)');
+    await runRemote(fetchName);
     await expect.poll(() => git(client, 'rev-parse', 'refs/remotes/origin/main')).toBe(remoteDiverged);
+    await expect(upstream).toHaveAttribute('data-git-upstream', 'diverged');
+    await expect(receive.locator('[data-send-count="ahead"] dd')).toHaveText('1 commits');
+    await expect(receive.locator('[data-send-count="behind"] dd')).toHaveText('1 commits');
+    await receive.getByRole('button', {name: pullName, exact: true}).click();
     const mergePlan = page.getByRole('dialog', {name: 'Merge plans', exact: true});
     await expect(mergePlan).toBeVisible();
     await expect(mergePlan.getByRole('button', {name: 'Create candidate', exact: true})).toBeVisible();
-    await expect(panel.getByText('Diverged from GitHub: +1 / −1', {exact: true})).toBeVisible();
     assert.equal(git(client, 'rev-parse', 'HEAD'), diverged);
     assert.equal(await readFile(source, 'utf8'), 'local diverged\n');
     assert.deepEqual(await readFile(path.join(client, '.git/index')), index);
