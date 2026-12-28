@@ -437,6 +437,7 @@ test('the web build opens and fetches a public project without GitHub sign-in', 
     await writeFile(path.join(seed, 'project.txt'), 'next version\n');
     commit(seed, 'Public update');
     git(seed, 'push', bare, 'main');
+    await panel.getByRole('button', {name: '履歴', exact: true}).click();
     await panel.getByRole('button', {name: '最新情報を取得（fetch）'}).click();
     await expect(panel).toContainText(/取り込み可能\s*1\s*件/);
     assert.deepEqual(requests, ['GET', 'POST', 'GET', 'POST']);

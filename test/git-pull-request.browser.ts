@@ -222,6 +222,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
         .toHaveAttribute('href', 'https://github.com/owner/game/releases');
     await release.getByRole('textbox', {name: 'Tag name'}).fill('v1.0.0');
     await expect(release).toContainText('git push origin ' + git('rev-parse', 'HEAD').trim() + ':refs/tags/v1.0.0');
+    await release.locator('details').last().locator('summary').click();
     await expect(release.getByRole('link', {name: 'Open Pages publishing settings'}))
         .toHaveAttribute('href', 'https://github.com/owner/game/settings/pages');
     await expect(release.getByRole('button', {name: 'Export HTML with Packager'})).toBeVisible();
@@ -276,6 +277,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     await zoomIn.click();
     await expect.poll(() => scale(0)).toBeGreaterThan(start);
     assert.equal(await scale(0), await scale(1));
+    await script.getByRole('button', {name: 'Changed values and view options', exact: true}).click();
     await script.getByRole('checkbox', {name: 'Move both versions together'}).uncheck();
     const unlinked = await scale(0);
     await frames.nth(1).hover();
@@ -339,6 +341,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     await panel.getByRole('tab', {name: 'Files changed', exact: true}).click();
     await expect(review.getByText('2 / 2', {exact: true})).toBeVisible();
     await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
+    await panel.getByRole('button', {name: 'History', exact: true}).click();
     await expect(panel.getByRole('button', {name: /^fixture, /})).toBeVisible();
     await page.waitForFunction(() => {
         const blockly = Reflect.get(window, 'ScratchBlocks');
