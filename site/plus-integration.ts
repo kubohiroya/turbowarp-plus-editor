@@ -79,6 +79,7 @@ import {mountBlockPalette} from './horizontal-block-palette/index.ts';
 import {resources as categoryArtwork} from '@tw-plus/gui-block-category-artwork';
 import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
 import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
+import {mountVariableTable} from '@kubohiroya/turbowarp-plus-editor-variable-table';
 import {connectPairPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/pair-panel';
 import {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 
@@ -173,10 +174,12 @@ export const plusWorkspaceHub = (vm, options) => {
 export const plusVariablePanel = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
     const screenState = projectScreenState(vm);
+    const getLocale = () => options?.getLocale?.() ?? options?.locale ?? 'en';
     return document?.defaultView && screenState ? connectVariablePanel(vm, document, {
         popup: createDesktopPanelHost('variables', 'twPlusVariablesPopout', 360, 480) ?? createWebPanelHost('variables', 360, 480),
-        decorate: decorateSurface, screenState,
-        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+        decorate: decorateSurface, screenState, getLocale,
+        // A list opens in a tab as a table or a tree.
+        mountList: (element, list) => mountVariableTable(element, {vm, getLocale, ...list})
     }) : undefined;
 };
 
