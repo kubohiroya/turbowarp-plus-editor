@@ -254,13 +254,14 @@ const externalYamlMenuAction = (vm, locale) => {
     return entry.action;
 };
 
-import {createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
-export {captureRecordingTarget} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
-export {createAssetEditSession};
+import {captureRecordingTarget, createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+import {extendPaintEditor as addCostumeEdits, extendRecordModal as addRecordingTarget} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-asset-edits';
 export const extendSoundEditor = SoundEditor => addSoundEdits(SoundEditor,
     {createSession: () => createAssetEditSession('sound'), moveHistory: moveSoundHistory});
 const PaintFonts = injectIntl(PaintFontsButton);
-export const renderPaintToolbar = ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts});
+export const extendPaintEditor = PaintEditor => addCostumeEdits(PaintEditor, {createSession: () => createAssetEditSession('costume'),
+    renderToolbar: ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts})});
+export const extendRecordModal = RecordModal => addRecordingTarget(RecordModal, {captureTarget: captureRecordingTarget});
 import {extendPackagerIntegration as extendPackager} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-packager';
 import {serializeProjectForExport} from '../packager/handoff.ts';
 export const extendPackagerIntegration = (PackagerIntegration, packagerURL) => extendPackager(PackagerIntegration, packagerURL,
