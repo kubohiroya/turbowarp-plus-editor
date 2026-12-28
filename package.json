@@ -124,7 +124,7 @@
   "dependencies": {
     "@kubohiroya/turbowarp-document-data": "0.10.2",
     "@kubohiroya/turbowarp-plus-editor-document-editor": "0.4.14",
-    "@kubohiroya/turbowarp-plus-editor-guide": "0.20.1",
+    "@kubohiroya/turbowarp-plus-editor-guide": "0.20.2",
     "@kubohiroya/turbowarp-plus-editor-recorder": "0.1.1",
     "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.10",
     "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.6",
