@@ -81,7 +81,7 @@
     "@kubohiroya/turbowarp-algorithm-trace": "0.2.0",
     "@kubohiroya/turbowarp-document-source": "0.4.3",
     "@kubohiroya/turbowarp-extension-data-editor": "0.13.0",
-    "@kubohiroya/turbowarp-extension-loader": "0.19.13",
+    "@kubohiroya/turbowarp-extension-loader": "0.19.14",
     "@kubohiroya/turbowarp-extension-manifest": "0.10.2",
     "@kubohiroya/turbowarp-extension-security-dialog": "0.18.1",
     "@kubohiroya/turbowarp-named-data": "0.10.0",
@@ -99,7 +99,7 @@
     "@kubohiroya/turbowarp-plus-editor-windows": "0.3.13",
     "@kubohiroya/turbowarp-plus-editor-workbench": "0.91.6",
     "@kubohiroya/turbowarp-plus-project-folder-starter": "0.5.0",
-    "@kubohiroya/turbowarp-structured-data": "0.17.0",
+    "@kubohiroya/turbowarp-structured-data": "0.17.1",
     "@kubohiroya/turbowarp-structured-data-visualizer": "0.6.1",
     "@kubohiroya/turbowarp-yaml-json": "0.13.0",
     "@playwright/test": "^1.64.1",
@@ -122,7 +122,7 @@
     "tag": "latest"
   },
   "dependencies": {
-    "@kubohiroya/turbowarp-document-data": "0.10.1",
+    "@kubohiroya/turbowarp-document-data": "0.10.2",
     "@kubohiroya/turbowarp-plus-editor-document-editor": "0.4.14",
     "@kubohiroya/turbowarp-plus-editor-guide": "0.20.1",
     "@kubohiroya/turbowarp-plus-editor-recorder": "0.1.1",
