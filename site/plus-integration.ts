@@ -298,7 +298,6 @@ export const createPlusIntegration = ({
         (workspace, ScratchBlocks) => attachWorkspaceNavigation(workspace, ScratchBlocks, {
             horizontalZoom: standardLayout, minimap: workspaceMinimap, layoutPreference
         }) : undefined,
-    modals: blockEditor ? [BLOCK_EDITOR_MODAL] : [],
     translations: {
         en: {...blockEditorTranslations.en, ...extensionLibraryTranslations.en},
         ja: {...blockEditorTranslations.ja, ...extensionLibraryTranslations.ja},

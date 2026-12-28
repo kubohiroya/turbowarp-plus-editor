@@ -5,8 +5,6 @@ import {
     hostIgnoresKeyEvent,
     hostIntegration,
     hostTrustedCatalog,
-    hostModalDefaults,
-    hostModalNames,
     hostTranslationsFor,
     hostStageControls,
     registerHostBlockShapes
@@ -16,8 +14,6 @@ import {
 // it did, which is what lets each implementation move across the boundary later and alone.
 test('with nothing supplied every point leaves the GUI unchanged', () => {
     assert.equal(typeof (hostIntegration() as {installExtensionHost?: unknown}).installExtensionHost, 'function');
-    assert.deepEqual(hostModalNames(null), []);
-    assert.deepEqual(hostModalDefaults(null), {});
     assert.deepEqual(hostTranslationsFor('ja', null), {});
     assert.equal(hostIgnoresKeyEvent({}, null), false);
     assert.equal(registerHostBlockShapes({}, null), undefined);
@@ -25,11 +21,8 @@ test('with nothing supplied every point leaves the GUI unchanged', () => {
 
 test('a supplied integration adds to what the GUI has without replacing it', () => {
     const integration = {
-        modals: ['blockEditorModal', 'saveFormatModal'],
         translations: {ja: {'twp.save': '保存'}}
     };
-    assert.deepEqual(hostModalNames(integration), ['blockEditorModal', 'saveFormatModal']);
-    assert.deepEqual(hostModalDefaults(integration), {blockEditorModal: false, saveFormatModal: false});
     assert.deepEqual(hostTranslationsFor('JA', integration), {'twp.save': '保存'});
     assert.deepEqual(hostTranslationsFor('en', integration), {});
 });

@@ -1,3 +1,5 @@
+import JSZip from '@turbowarp/jszip';
+import {deserializeBlocks} from 'scratch-vm/src/serialization/sb3.js';
 import {historyButton, inspectorCommand} from '../operation-history.ts';
 import {extensionLoadErrors} from '../extension-host/load-errors.ts';
 import React from 'react';
@@ -18,7 +20,7 @@ import {createFileMenuItem as createIconFileMenuItem} from '@kubohiroya/turbowar
 import {canSelectStageSprite, canStartSpriteDrag, projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, restoreProjectTitle,
     prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
 import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
-import {connectProjectSave as connectSave} from '@kubohiroya/turbowarp-plus-editor-workbench/project-save-connection';
+import {extendProjectSaver as extendSaver} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-save';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import {withSaveArbitration} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 export {canSelectStageSprite} from '../project-tools/index.ts';
@@ -47,7 +49,7 @@ import StageControlsView from '@kubohiroya/turbowarp-plus-editor-workbench/stage
 import {attachBackpackDrop, receiveBackpackDrop} from '../editor-backpack/index.tsx';
 import {connectTestRun} from '../test-run/editor.ts';
 import {attachDesktopCode, desktopCodeEnabled} from '../editor-views/desktop-code.ts';
-import {hostIntegration, hostStageControls} from './lib/tw-plus-integration-points.ts';
+import {hostIntegration, hostProjectPackager, hostStageControls} from './lib/tw-plus-integration-points.ts';
 import {SpritePropertiesPanel} from './lib/tw-sprite-properties-panel.tsx';
 import {attachHostScriptTransfer as attachScriptTransfer, hostStageTransferMenu as createStageMenu} from './lib/tw-plus-transfer.ts';
 import {readWebStartupFeatureFlags} from '../startup-feature-flags.ts';
@@ -72,10 +74,16 @@ export * from './lib/tw-plus-integration-points.ts';
 export {flushPendingSurfaceEdits};
 // The Workbench's menu bar reads the GUI's state with it.
 export {connect};
-import {extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendSoundEditor as addSoundEdits, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
-export {extendAssetPanel, extendAssetSelector, extendAssetTab, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
+import {extendAssetTab as extendTabSelection, extendBlocks as extendCodeArea, extendExtensionLibrary as addLibraryTab, extendFileUploader as extendUploader, extendSoundEditor as addSoundEdits, extendStage as extendStageContainer} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
+export {extendAssetPanel, extendAssetSelector, extendGUI, extendLibrary, extendMenuBar, extendSpriteList, extendSpriteSelector, extendSpriteSelectorItem, extendStageHeader, extendStageSelector, extendStageWrapper,
     extendTargetPane, extendTargetPaneComponent} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-containers';
-export const extendStage = Stage => extendStageContainer(Stage, {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
+import {extendAssetTabPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-asset-panel';
+import {extendModal} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-modal';
+import {extendMonitor as addMonitorDrag, extendStageSize} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-stage';
+export {extendControls} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-stage';
+export const extendAssetTab = (AssetTab, kind) => extendTabSelection(extendAssetTabPanel(AssetTab, kind, BackdropListActions), kind);
+export const extendMonitor = Monitor => attachStageMonitorDrag && addMonitorDrag(Monitor, attachStageMonitorDrag);
+export const extendStage = Stage => extendStageContainer(extendStageSize(Stage), {canSelectSprite: canSelectStageSprite, canStartDrag: canStartSpriteDrag});
 export const extendExtensionLibrary = ExtensionLibrary => addLibraryTab(ExtensionLibrary, (hostIntegration() as {libraryTab?: any} | null)?.libraryTab);
 export {extendFontsModal} from '@kubohiroya/turbowarp-plus-editor-fonts/gui-fonts-modal';
 export const renderEditMenu = props => renderEditCommands({...props, renderIcon: renderMenuIcon});
@@ -91,7 +99,8 @@ const getProjectSearchMessages = () => window.ScratchBlocks?.Msg ?? {};
 export const renderProjectSearch = ({vm, locale}) => React.createElement(ProjectSearch, {
     project: vm.runtime, locale, getMessages: getProjectSearchMessages
 });
-export const hostStageTransferMenu = (context, integration) => createStageMenu(context, integration, dockviewMultiViewEnabled);
+export const hostStageTransferMenu = context => createStageMenu({...context, document, Zip: JSZip, deserializeBlocks},
+    hostIntegration(), dockviewMultiViewEnabled);
 export * from './lib/tw-plus-extension-host.ts';
 import {installSecurityHost} from './lib/tw-plus-extension-host.ts';
 import {getPlusReviewedMode} from './lib/tw-plus-extension-permissions.ts';
@@ -100,7 +109,7 @@ declare const __TW_PLUS_PROJECT_FOLDER_SET_TITLE__: (title: string) => unknown;
 declare const __TW_PLUS_REVISION_PROJECT_STATE__: {getIsAnyCreatingNewState(state: string): boolean};
 const guiState = () => window.ReduxStore.getState().scratchGui;
 export const extendSecurityManager = (SecurityManager, parts) => connect(state => ({locale: state.locales.locale}))(
-    extendManager(SecurityManager, parts, {installSecurityHost, getReviewedMode: getPlusReviewedMode, projectState: {
+    extendManager(SecurityManager, {...parts, Modal: connect(({locales}) => ({isRtl: locales.isRtl}))(extendModal(parts.Modal.WrappedComponent))}, {installSecurityHost, getReviewedMode: getPlusReviewedMode, projectState: {
         getTitle: () => guiState().projectTitle,
         setTitle: title => window.ReduxStore.dispatch(__TW_PLUS_PROJECT_FOLDER_SET_TITLE__(title)),
         isNew: () => __TW_PLUS_REVISION_PROJECT_STATE__.getIsAnyCreatingNewState(guiState().projectState.loadingState)
@@ -112,14 +121,22 @@ import {recoverProjectLoad} from './lib/tw-extension-security-cancel.ts';
 import {extendVMManager as extendProjectLoad} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
 export {reduceProjectState} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-load';
 export const extendVMManager = VMManager => extendProjectLoad(VMManager, {loaded: restoreProjectTitle, recoverLoad: recoverProjectLoad});
-export {default as getBlockEditorService} from './lib/tw-block-editor-service.ts';
-export {default as createPreviewVm} from './lib/tw-preview-vm.ts';
+import getBlockEditorService from './lib/tw-block-editor-service.ts';
+import createPreviewVm from './lib/tw-preview-vm.ts';
+// A service that this build does not have stays undefined, so that an extension can tell.
+export const extendGuiAPI = Scratch => {
+    Scratch.gui.createPreviewVm = () => createPreviewVm(Scratch.vm.constructor);
+    const stage = hostStageControls(Scratch.vm, hostIntegration());
+    if (stage) Scratch.gui.stageControls = stage.api;
+    const blockEditor = getBlockEditorService(Scratch.vm, undefined);
+    if (blockEditor) Scratch.gui.blockEditors = blockEditor.api;
+};
 import createBlocksWrapper from './containers/tw-plus-blocks.tsx';
 const addonStartup = createAddonStartup((hostIntegration() as {awaitStartupAddons?: string[]}).awaitStartupAddons ?? [],
     error => console.error(error));
 export const {watchAddons, watchAddonStartup} = addonStartup;
-export const extendBlocks = (Blocks, {ModalComponent, openHostModal, closeHostModal, onError}) =>
-    createBlocksWrapper({ModalComponent, openHostModal, closeHostModal, onError})(extendCodeArea(Blocks, {
+export const extendBlocks = (Blocks, {ModalComponent, onError}) =>
+    createBlocksWrapper({ModalComponent, onError})(extendCodeArea(Blocks, {
         attachCodeWorkspace: attachSpriteCodeWorkspace, attachScriptTools, onError,
         startupReady: addonStartup.ready
     }));
@@ -229,13 +246,16 @@ const attachSpriteCodeWorkspace = (startup.spriteCodeWindows || layoutFlags.stan
     context => attachCodeWorkspace({...context, presentationElements}) : undefined;
 export {useSpriteCodeWindows} from '@kubohiroya/turbowarp-plus-editor-code-views/sprite-code-windows';
 export const wrapSpriteInfo = (startup.spriteProperties || layoutFlags.standardLayout) ?
-    Fallback => createSpriteInfoAdapter(Fallback, SpritePropertiesPanel) : undefined;
+    SpriteInfo => connect(({locales, scratchGui: {targets, vm}}) => ({
+        targetId: targets.editingTarget, values: targets.sprites[targets.editingTarget], vm, locale: locales.locale
+    }))(createSpriteInfoAdapter(SpriteInfo, SpritePropertiesPanel)) : undefined;
 export {spriteListClasses} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 
-export {BackpackSurface} from '../editor-backpack/index.tsx';
-export {StagePanel, attachStageMonitorDrag} from '../editor-layout/stage-panel.tsx';
+import {attachStageMonitorDrag} from '../editor-layout/stage-panel.tsx';
+export {StagePanel} from '../editor-layout/stage-panel.tsx';
 export {StageDisplayMenu} from '../editor-layout/stage-display-menu.tsx';
-export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile, BackdropListActions} from '../editor-layout/target-list.tsx';
+import {BackdropListActions} from '../editor-layout/target-list.tsx';
+export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile} from '../editor-layout/target-list.tsx';
 
 export const extensionInFileMenu = startup.extensionFileMenu;
 export const createFileMenuItem = extensionInFileMenu ? createIconFileMenuItem : undefined;
@@ -252,21 +272,25 @@ const externalYamlMenuAction = (vm, locale) => {
     return entry.action;
 };
 
-import {createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
-export {captureRecordingTarget} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
-export {createAssetEditSession};
+import {captureRecordingTarget, createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+import {extendPaintEditor as addCostumeEdits, extendRecordModal as addRecordingTarget} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-asset-edits';
 export const extendSoundEditor = SoundEditor => addSoundEdits(SoundEditor,
     {createSession: () => createAssetEditSession('sound'), moveHistory: moveSoundHistory});
 const PaintFonts = injectIntl(PaintFontsButton);
-export const renderPaintToolbar = ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts});
-export {serializeProjectForExport} from '../packager/handoff.ts';
-export {ProjectLoadProgress} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-progress-view';
-// The stage's fullscreen keeps the editor's URL.
+export const extendPaintEditor = PaintEditor => addCostumeEdits(PaintEditor, {createSession: () => createAssetEditSession('costume'),
+    renderToolbar: ({onManageFonts}) => React.createElement(PaintFonts, {onOpen: onManageFonts})});
+export const extendRecordModal = RecordModal => addRecordingTarget(RecordModal, {captureTarget: captureRecordingTarget});
+import {extendPackagerIntegration as extendPackager} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-packager';
+import {serializeProjectForExport} from '../packager/handoff.ts';
+export const extendPackagerIntegration = (PackagerIntegration, packagerURL) => extendPackager(PackagerIntegration, packagerURL,
+    {connectPackager: hostProjectPackager, serialize: serializeProjectForExport});
+export {extendLoader} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-loader';
+// The stage's fullscreen keeps the editor's URL. Direct fullscreen links still work.
 export const keepEditorPathInFullscreen = true;
 // The web editor reads a project URL through the Workbench; Desktop keeps the GUI's own fetch.
 export const loadProjectUrl = typeof EditorPreload === 'undefined' ?
     load => withWaitCursor([document], () => load(fetchProjectUrl)) : undefined;
-export const connectProjectSave = (component, downloadBlob) => connectSave(component, downloadBlob,
+export const extendProjectSaver = (ProjectSaver, downloadBlob) => extendSaver(ProjectSaver, downloadBlob,
     {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu});
 
 const projectFileTypes = [
