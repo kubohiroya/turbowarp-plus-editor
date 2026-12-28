@@ -865,7 +865,6 @@ export const getHostIntegration = () =&gt;
     <ul>
       <li><code>projectParser</code>: set by the host to reuse a project it has already read.</li>
       <li><code>onCostumeImageUpdate</code>: set by the host to tell whether a committed image is still the latest.</li>
-      <li><code>runtime.setBlockExecutionObserver</code>: called by the host to watch blocks as they run.</li>
       <li><code>getHostParts()</code>: returns internal parts of the VM (<code>dispatch</code>, <code>execute</code> and others). In a built single HTML the VM is a separate bundle, so packages can't import them. <code>installHostServices(vm)</code> in <code>turbowarp-extension-loader</code> builds the extension service, sandboxed loading and thread execution from these parts.</li>
     </ul>
   </div>
