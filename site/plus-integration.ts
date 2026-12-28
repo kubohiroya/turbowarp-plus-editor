@@ -193,15 +193,19 @@ export const plusPalettePanel = (vm, options) => {
 export const plusPairPanel = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
     if (!localGit || !document?.defaultView || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
-    return connectPairPanel(vm, document, {
+    const panel = connectPairPanel(vm, document, {
         // The guidance opens a folder the way the File menu does: in a new tab on the web when it can.
         openFolder: (target, locale) => {
             if (typeof EditorPreload === 'undefined' && openProjectInNewTab(target, {kind: 'command', command: 'folder'})) return;
+            // Only a click in this window lets it show the folder chooser. From the separate window, bring the button here.
+            if (typeof EditorPreload !== 'undefined' && !navigator.userActivation.isActive) return panel.show('drawer');
             void projectFolderActions(target as Parameters<typeof projectFolderActions>[0], locale)?.open();
         },
-        popup: createWebPanelHost('pair', 480, 680), decorate: decorateSurface,
+        popup: createDesktopPanelHost('pair', 'twPlusPairPopout', 480, 680) ?? createWebPanelHost('pair', 480, 680),
+        decorate: decorateSurface,
         getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
     });
+    return panel;
 };
 
 /**
