@@ -65,7 +65,7 @@
 
 [![クローン1を選び、その個体の位置とスプライト変数を表示した画面](docs/features/ball-demo/images/ja-clone.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#variable-pane)
 
-*クローンごとに異なるプロパティと変数の値を確認・編集。*
+*クローンごとに異なるプロパティと値を確認・編集。*
 
 [![メッセージの送受信を関係図で確認](docs/features/images/readme-messages.png)](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#messages)
 
