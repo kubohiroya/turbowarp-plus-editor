@@ -2374,9 +2374,9 @@ test('the variables pane connects target ownership, definitions and monitors to 
         vm.emitTargetsUpdate();
         return sprite.getName();
     });
-    const showVariables = (stage = false) => page.locator('.tw-plus-sprite-toolbar[data-active-group="true"]')
-        .getByRole('tab', {name: stage ? 'グローバル変数' : '変数', exact: true}).click();
-    const pane = page.getByRole('region', {name: /^(スプライト変数|グローバル変数)$/});
+    const showVariables = () => page.locator('.tw-plus-sprite-toolbar[data-active-group="true"]')
+        .getByRole('tab', {name: 'プロパティ', exact: true}).click();
+    const pane = page.getByRole('region', {name: /^(スプライト|グローバル)変数と定数$/});
     const fields = pane.locator('input[data-variable-id]');
     const variableIds = () => fields.evaluateAll(inputs => inputs.map(input => input.getAttribute('data-variable-id')));
     const score = pane.getByRole('textbox', {name: '得点', exact: true});
@@ -2390,7 +2390,7 @@ test('the variables pane connects target ownership, definitions and monitors to 
     const listTab = create.getByRole('tab', {name: 'リスト', exact: true});
 
     await showVariables();
-    await expect(pane.getByRole('heading', {name: 'スプライト変数', exact: true})).toBeVisible();
+    await expect(pane.getByRole('heading', {name: 'スプライト変数と定数', exact: true})).toBeVisible();
     await expect.poll(variableIds).toEqual(['local-score']);
     await page.getByRole('button', {name: '実行画面の開き方'}).click();
     await page.getByRole('menuitem', {name: '引出しで表示', exact: true}).click();
@@ -2460,7 +2460,7 @@ test('the variables pane connects target ownership, definitions and monitors to 
     }), ['list', []]);
 
     await page.getByRole('button', {name: 'ステージ', exact: true}).click();
-    await showVariables(true);
+    await showVariables();
     await expect.poll(variableIds).toEqual(['project-score', 'cloud-score', 'legacy-cloud', 'plain-cloud-name']);
     await expect(score).toHaveValue('0');
     await score.fill('23');
@@ -2547,8 +2547,8 @@ test('the variables pane writes list edits to the selected VM target and monitor
         return sprite.id;
     });
     const toolbar = page.locator('.tw-plus-sprite-toolbar[data-active-group="true"]');
-    await toolbar.getByRole('tab', {name: '変数', exact: true}).click();
-    const pane = page.getByRole('region', {name: 'スプライト変数', exact: true});
+    await toolbar.getByRole('tab', {name: 'プロパティ', exact: true}).click();
+    const pane = page.getByRole('region', {name: 'スプライト変数と定数', exact: true});
     const row = (label: string) => pane.getByRole('row').filter({has: page.getByRole('rowheader', {name: new RegExp(`^${label}(?: 変数名を変更)?$`)})});
     const colors = row('Colors');
     await expect(colors.getByRole('link', {name: 'Colors: 読み取り 1'})).toBeVisible();
@@ -2580,8 +2580,8 @@ test('the variables pane writes list edits to the selected VM target and monitor
         [25, '赤', '緑', '黒', '白', '紫']);
 
     await page.getByRole('button', {name: 'ステージ', exact: true}).click();
-    await toolbar.getByRole('tab', {name: 'グローバル変数', exact: true}).click();
-    const global = page.getByRole('region', {name: 'グローバル変数', exact: true});
+    await toolbar.getByRole('tab', {name: 'プロパティ', exact: true}).click();
+    const global = page.getByRole('region', {name: 'グローバル変数と定数', exact: true});
     await expect(global.getByRole('rowheader', {name: 'Colors', exact: true})).toHaveCount(0);
     const globalRow = global.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Global', exact: true})});
     await expect(globalRow.getByText('空のリスト')).toBeVisible();
@@ -2626,8 +2626,8 @@ test('variable counts open the project search at the selected kind of access', {
     });
     await page.getByRole('button', {name: 'ステージ', exact: true}).click();
     const toolbar = page.locator('.tw-plus-sprite-toolbar[data-active-group="true"]');
-    await toolbar.getByRole('tab', {name: 'グローバル変数', exact: true}).click();
-    const pane = page.getByRole('region', {name: 'グローバル変数', exact: true});
+    await toolbar.getByRole('tab', {name: 'プロパティ', exact: true}).click();
+    const pane = page.getByRole('region', {name: 'グローバル変数と定数', exact: true});
     const results = page.getByRole('listbox', {name: '検索結果'}).getByRole('option');
     await expect(pane.getByRole('link', {name: 'アクセス数: 読み取り 1'})).toBeVisible();
     await pane.getByRole('link', {name: 'アクセス数: 変更 1'}).click();
@@ -2657,7 +2657,7 @@ test('clone selection writes the live VM instance and falls back when it disappe
         vm.emitTargetsUpdate(false);
     });
     const toolbar = page.locator('.tw-plus-sprite-toolbar[data-active-group="true"]');
-    await toolbar.getByRole('tab', {name: '変数', exact: true}).click();
+    await toolbar.getByRole('tab', {name: 'プロパティ', exact: true}).click();
     const pages = toolbar.getByRole('navigation', {name: 'クローンを切り替える'});
     const createClones = (start: number, count: number) => page.evaluate(([start, count]) => {
         const original = vm.editingTarget;
@@ -2785,8 +2785,8 @@ test('clone variables keep the original sprite reference counts and definition a
         vm.refreshWorkspace();
     });
     await page.locator('.tw-plus-sprite-toolbar[data-active-group="true"]')
-        .getByRole('tab', {name: '変数', exact: true}).click();
-    const pane = page.getByRole('region', {name: 'スプライト変数', exact: true});
+        .getByRole('tab', {name: 'プロパティ', exact: true}).click();
+    const pane = page.getByRole('region', {name: 'スプライト変数と定数', exact: true});
     const row = (name: string) => pane.getByRole('row').filter({has: page.getByRole('textbox', {name, exact: true})});
     const pages = page.getByRole('navigation', {name: 'クローンを切り替える'});
     await pages.getByRole('button', {name: 'クローン 2', exact: true}).click();
@@ -2857,9 +2857,9 @@ test('editor pane headings and message diagrams follow the active target', {time
     const heading = toolbar.getByRole('heading');
     const section = (name: string) => toolbar.getByRole('tab', {name, exact: true});
     await expect(heading).toHaveCount(0);
-    await section('変数').hover();
-    await expect(toolbar.getByRole('menuitemradio', {name: 'スプライトのプロパティと変数', exact: true})).toHaveText('スプライトのプロパティと変数');
-    await section('変数').click();
+    await section('プロパティ').hover();
+    await expect(toolbar.getByRole('menuitemradio', {name: 'プロパティ', exact: true})).toHaveText('プロパティ');
+    await section('プロパティ').click();
     const visibility = page.getByRole('radiogroup', {name: '表示', exact: true});
     for (const [label, visible] of [['表示しない', false], ['表示する', true]] as const) {
         const choice = visibility.getByRole('radio', {name: label, exact: true});
@@ -2868,7 +2868,7 @@ test('editor pane headings and message diagrams follow the active target', {time
         await expect.poll(() => page.evaluate(() => vm.editingTarget.visible)).toBe(visible);
     }
     for (const [tab, title] of [['コスチューム画像', 'コスチューム画像'], ['音', '音'],
-        ['変数', 'スプライトのプロパティと変数'], ['メッセージ', 'メッセージ']]) {
+        ['プロパティ', 'プロパティ'], ['メッセージ', 'メッセージ']]) {
         await section(tab).click();
         await expect(heading).toHaveText(title);
     }
@@ -2915,8 +2915,8 @@ test('editor pane headings and message diagrams follow the active target', {time
     await stage.click();
     await expect.poll(() => page.evaluate(() => vm.editingTarget.isStage)).toBe(true);
     await expect(heading).toHaveCount(0);
-    await section('グローバル変数').click();
-    await expect(heading).toHaveText('グローバル変数');
+    await section('プロパティ').click();
+    await expect(heading).toHaveText('プロパティ');
     await section('背景画像').click();
     await expect(heading).toHaveText('背景画像');
     await section('メッセージ').click();
@@ -3021,7 +3021,7 @@ test('the hats and functions list and the calls section show each script alone i
     // The sprite's own view keeps its section buttons; the view of one script has none.
     const toolbar = page.locator('.tw-plus-sprite-toolbar');
     await expect.poll(() => toolbar.first().getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.getAttribute('aria-label'))))
-        .toEqual(['自由配置', 'ハット・関数一覧', '呼び出し関係', 'コスチューム画像', '音', '変数', 'メッセージ']);
+        .toEqual(['自由配置', 'ハット・関数一覧', '呼び出し関係', 'コスチューム画像', '音', 'プロパティ', 'メッセージ']);
     // A body block opens its own script, with the list beside the individual editor.
     const body = page.locator('.dv-active-group .blocklyBlockCanvas [data-id="layout-steps"] > .blocklyBlockBackground');
     await body.click({button: 'right', position: {x: 12, y: 16}});

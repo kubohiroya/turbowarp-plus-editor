@@ -105,7 +105,7 @@ try {
                         await section(page, 'Free layout').click();
                     }
                     if (selected.has(8)) {
-                        const ms = await page.evaluate(() => __paint(() => __tab('Global Variables'),
+                        const ms = await page.evaluate(() => __paint(() => __tab('Properties'),
                             () => document.querySelectorAll('.tw-sprite-variables__references a').length === 36));
                         await record(8, phase, iteration, ms, {rows: await page.locator('.tw-sprite-variables__references a').count() / 2, references: await page.locator('.tw-sprite-variables__references a').count(), scope: 'Stage global variables and lists, read/write references'});
                         await section(page, 'Free layout').click();
