@@ -4,6 +4,7 @@ import {readFile, stat} from 'node:fs/promises';
 import {resolve, sep} from 'node:path';
 import {build, transform} from 'esbuild';
 import {chromium, type Locator, type Page} from 'playwright';
+import {approveDocumentProjectFixture} from '../fixtures/document-project-review.ts';
 
 const directory = resolve(process.argv[2]);
 await verifyWebEditor(directory);
@@ -274,9 +275,7 @@ try {
             }, sprite);
             // The project carries the fixture extension, so the editor asks how it may run, as it would
             // for anyone opening the file. Allow it the way the editor page loaded it.
-            const prompt = reloaded.getByRole('dialog').filter({hasText: 'This project wants to run extensions'});
-            await prompt.locator('input[name="execution-all"][value="unsandboxed"]').check();
-            await prompt.getByRole('button', {name: 'OK', exact: true}).click();
+            await approveDocumentProjectFixture(reloaded);
             assert.deepEqual(await restored, [typed]);
         } finally {
             await reloaded.close();
