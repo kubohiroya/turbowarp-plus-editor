@@ -172,7 +172,8 @@ export const plusVariablePanel = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
     const screenState = projectScreenState(vm);
     return document?.defaultView && screenState ? connectVariablePanel(vm, document, {
-        popup: createWebPanelHost('variables', 360, 480), decorate: decorateSurface, screenState,
+        popup: createDesktopPanelHost('variables', 'twPlusVariablesPopout', 360, 480) ?? createWebPanelHost('variables', 360, 480),
+        decorate: decorateSurface, screenState,
         getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
     }) : undefined;
 };
