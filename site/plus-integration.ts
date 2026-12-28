@@ -41,7 +41,7 @@ import {createPlusLibrary} from './extension-library/plus-library.tsx';
 import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
-import {followProjectFolder, keepProjectFolder, noteSharedProjectSave} from '@kubohiroya/turbowarp-plus-editor-project-folder';
+import {followProjectFolder, keepProjectFolder, noteSharedProjectSave, projectFolderActions} from '@kubohiroya/turbowarp-plus-editor-project-folder';
 import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
 import {attachProjectComparisonLink, attachProjectHistoryLink, createScratchBlocksDiffRenderer, showRepository} from '@kubohiroya/turbowarp-plus-editor-git';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
@@ -77,6 +77,8 @@ import {mountBlockPalette} from './horizontal-block-palette/index.ts';
 import {resources as categoryArtwork} from '@tw-plus/gui-block-category-artwork';
 import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
 import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
+import {connectPairPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/pair-panel';
+import {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 
 const {standardLayout, workspaceMinimap} = layoutFlags;
 const {paletteDeletePreview, paletteCategoryReorder, horizontalBlockPalette, localGit, gitRestoreVersion} =
@@ -187,6 +189,21 @@ export const plusPalettePanel = (vm, options) => {
     });
 };
 
+/** Pair programming in the drawer, a tab or a separate window, from the Panels menu. It needs the local Git panel. */
+export const plusPairPanel = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    if (!localGit || !document?.defaultView || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
+    return connectPairPanel(vm, document, {
+        // The guidance opens a folder the way the File menu does: in a new tab on the web when it can.
+        openFolder: (target, locale) => {
+            if (typeof EditorPreload === 'undefined' && openProjectInNewTab(target, {kind: 'command', command: 'folder'})) return;
+            void projectFolderActions(target as Parameters<typeof projectFolderActions>[0], locale)?.open();
+        },
+        popup: createWebPanelHost('pair', 480, 680), decorate: decorateSurface,
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+    });
+};
+
 /**
  * Build the integration from what it depends on, so a test can hand in its own. The exported
  * `plusIntegration` is this applied to the real package.
@@ -206,6 +223,7 @@ export const createPlusIntegration = ({
     workspaceHub = plusWorkspaceHub,
     variablePanel = plusVariablePanel,
     palettePanel = plusPalettePanel,
+    pairPanel = plusPairPanel,
     libraryTab = createPlusLibraryTab({
         view: createPlusLibrary((vm, extensionIds) => suggestPaletteReplacements(vm, extensionIds))
     }),
@@ -245,6 +263,7 @@ export const createPlusIntegration = ({
         const hub = workspaceHub(vm, options);
         const variables = variablePanel(vm, options);
         const palette = palettePanel(vm, options);
+        const pair = pairPanel(vm, options);
         // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
         if (variables) {
             offerDebugger(vm, () => {
@@ -253,7 +272,8 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables || palette ? {...host, dispose () {
+        return hub || variables || palette || pair ? {...host, dispose () {
+            pair?.dispose();
             palette?.dispose();
             variables?.dispose();
             hub?.dispose();

@@ -142,11 +142,6 @@ export const extendBlocks = (Blocks, {ModalComponent, onError}) =>
 export {createWorkspaceAttachment} from './containers/tw-plus-workspace-attachment.tsx';
 
 export {renderAccountControls} from './lib/tw-plus-pair-programming.ts';
-// The pair button's guidance opens a folder the way the File menu does: in a new tab on the web when it can.
-const openProjectFolder = (vm: object, locale: string) => {
-    if (typeof EditorPreload === 'undefined' && openProjectInNewTab(vm, {kind: 'command', command: 'folder'})) return;
-    void projectFolderActions(vm as Parameters<typeof projectFolderActions>[0], locale)?.open();
-};
 const ExtensionControls = connect(({scratchGui: {mode}}) => ({
     stageOnly: mode.isPlayerOnly || mode.isFullScreen
 }))(({vm, isSmall, menuLocale, stageOnly}) => {
@@ -157,7 +152,7 @@ const ExtensionControls = connect(({scratchGui: {mode}}) => ({
     const service = hostStageControls(vm, hostIntegration());
     // The pair button sits with the stage controls when they exist, and on its own otherwise.
     const pair = menuLocale !== undefined &&
-        React.createElement(PairProgrammingControls, {vm, locale: menuLocale, openFolder: openProjectFolder});
+        React.createElement(PairProgrammingControls, {vm, locale: menuLocale});
     return React.createElement(React.Fragment, null,
         menuLocale !== undefined && historyButton(React.createElement, menuLocale),
         // The current branch, left of the stage launcher; it renders nothing while no Git panel is mounted (#478).
