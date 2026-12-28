@@ -234,7 +234,6 @@ export const wrapSpriteInfo = (startup.spriteProperties || layoutFlags.standardL
     }))(createSpriteInfoAdapter(SpriteInfo, SpritePropertiesPanel)) : undefined;
 export {spriteListClasses} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties';
 
-export {BackpackSurface} from '../editor-backpack/index.tsx';
 export {StagePanel, attachStageMonitorDrag} from '../editor-layout/stage-panel.tsx';
 export {StageDisplayMenu} from '../editor-layout/stage-display-menu.tsx';
 export {TargetListLayout, TargetListPanel, SpriteGrid, BackdropTile, BackdropListActions} from '../editor-layout/target-list.tsx';
@@ -266,7 +265,7 @@ import {extendPackagerIntegration as extendPackager} from '@kubohiroya/turbowarp
 import {serializeProjectForExport} from '../packager/handoff.ts';
 export const extendPackagerIntegration = (PackagerIntegration, packagerURL) => extendPackager(PackagerIntegration, packagerURL,
     {connectPackager: hostProjectPackager, serialize: serializeProjectForExport});
-export {ProjectLoadProgress} from '@kubohiroya/turbowarp-plus-editor-workbench/project-load-progress-view';
+export {extendLoader} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-loader';
 // The stage's fullscreen keeps the editor's URL.
 export const keepEditorPathInFullscreen = true;
 // The web editor reads a project URL through the Workbench; Desktop keeps the GUI's own fetch.
