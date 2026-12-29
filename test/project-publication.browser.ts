@@ -267,7 +267,8 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
     // are in the Git panel on the left.
     const history = page.getByRole('toolbar', {name: 'Drawer views'}).getByRole('button', {name: 'Git history', exact: true});
     if (await history.getAttribute('aria-pressed') !== 'true') await history.click();
-    await page.getByRole('button', {name: 'Connect to GitHub…', exact: true}).click();
+    // The Git tab can show a button of the same name beside the one in the drawer.
+    await page.locator('[data-drawer-content]').getByRole('button', {name: 'Connect to GitHub…', exact: true}).click();
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
     await expect(settings).toBeVisible();
     if (cloud) {
@@ -279,9 +280,9 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
     } else await settings.getByRole('button', {name: 'Authenticate with a GitHub device code'}).click();
     await expect(settings).toBeHidden();
     // The repository config alone does not supply the connected account’s commit identity.
-    await page.getByRole('button', {name: /^Accounts and pair programming .*@fixture/}).click();
+    await page.getByRole('button', {name: /^Accounts — .*@fixture$/}).click();
     await page.getByRole('menuitem', {name: 'Manage accounts', exact: true}).click();
-    const accounts = page.getByRole('dialog', {name: 'Accounts and pair programming'});
+    const accounts = page.getByRole('dialog', {name: 'Accounts', exact: true});
     await accounts.getByLabel('Commit name').fill('Fixture');
     await accounts.getByLabel('Confirmed commit email').fill('author@example.invalid');
     await accounts.getByRole('button', {name: 'Close', exact: true}).click();

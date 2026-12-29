@@ -68,7 +68,7 @@ test('GitHub connection settings isolate the selected provider and keep the work
                 if (method === 'DELETE') return route.fulfill({status: 204, headers});
                 if (method === 'GET' && !finishCloudflare) return route.fulfill({status: 202, headers});
                 if (method === 'GET') return route.fulfill({headers, json: {connection: {mode: 'cloudflare', proxyOrigin: proxy},
-                    account: {login: 'cloud-account'}, bearer, expiresAt: Date.now() + 60_000}});
+                    account: {id: 2, login: 'cloud-account'}, bearer, expiresAt: Date.now() + 60_000}});
             }
             return route.fulfill({status: 404, headers});
         }
@@ -86,7 +86,7 @@ test('GitHub connection settings isolate the selected provider and keep the work
         view.gitConnectionFixture = fixture;
         const session = () => ({
             connection: {mode: 'desktop', proxyOrigin: 'http://127.0.0.1:49152'},
-            account: {login: 'desktop-account'}, bearer: 'd'.repeat(43), expiresAt: Date.now() + 60_000
+            account: {id: 1, login: 'desktop-account'}, bearer: 'd'.repeat(43), expiresAt: Date.now() + 60_000
         });
         if (new URLSearchParams(location.search).has('desktopAuthFixture')) {
             view.EditorPreload = {externalYaml: {async open() {return null;}}, localGit: null, localGitAuth: {
@@ -113,20 +113,29 @@ test('GitHub connection settings isolate the selected provider and keep the work
                 async getSession() {return session();},
                 async disconnect() {fixture.calls.push(['disconnect']);}
             }};
-        } else view.EditorPreload = {externalYaml: {async open() {return null;}}, localGit: {
-            async begin(remember: boolean) {
-                fixture.calls.push(['begin', remember]);
-                if (fixture.failBegin) {fixture.failBegin = false; throw new Error('GIT_UNAVAILABLE');}
-                return {userCode: 'TEST-CODE', verificationUri: 'https://github.com/login/device', expiresAt: Date.now() + 60_000};
-            },
-            async finish() {fixture.calls.push(['finish']);},
-            async authorizeRepository(url: string, write: boolean) {fixture.calls.push(['authorize', url, write]); return session();},
-            async getSession() {return session();},
-            async disconnect() {
-                fixture.calls.push(['disconnect']);
-                if (fixture.failDisconnect) throw new Error('GIT_UNAVAILABLE');
-            }
-        }};
+        } else {
+            // Desktop opens one slot for each account and signs in there.
+            const auth = {
+                async begin() {
+                    fixture.calls.push(['begin']);
+                    if (fixture.failBegin) {fixture.failBegin = false; throw new Error('GIT_UNAVAILABLE');}
+                    return {userCode: 'TEST-CODE', verificationUri: 'https://github.com/login/device', expiresAt: Date.now() + 60_000};
+                },
+                async finish() {fixture.calls.push(['finish']);},
+                async authorizeRepository(_slot: string, url: string, write: boolean) {
+                    fixture.calls.push(['authorize', url, write]);
+                    return session();
+                },
+                async getSession() {return session();},
+                async disconnect() {
+                    fixture.calls.push(['disconnect']);
+                    if (fixture.failDisconnect) throw new Error('GIT_UNAVAILABLE');
+                }
+            };
+            view.EditorPreload = {externalYaml: {async open() {return null;}},
+                localGit: {...auth, authorizeRepository: auth.authorizeRepository.bind(null, 'primary')},
+                localGitAccounts: {...auth, async create() {fixture.calls.push(['create']); return crypto.randomUUID();}}};
+        }
         for (const type of ['dragenter', 'dragover', 'drop']) {
             window.addEventListener(type, async event => {
                 event.preventDefault();
@@ -158,9 +167,13 @@ test('GitHub connection settings isolate the selected provider and keep the work
     };
     const showSettings = async (target: Page) => {
         await showHistory(target);
-        await target.locator('[data-drawer-content]').getByRole('button', {name: 'Connect to GitHub…', exact: true}).click({timeout: 8000});
         const dialog = target.getByRole('dialog', {name: 'Repository GitHub connection'});
-        await expect(dialog).toBeVisible();
+        // Just after the folder opens, the panel may still be reading its repository.
+        await expect(async () => {
+            if (!await dialog.isVisible()) await target.locator('[data-drawer-content]')
+                .getByRole('button', {name: 'Connect to GitHub…', exact: true}).click({timeout: 1000});
+            await expect(dialog).toBeVisible({timeout: 1000});
+        }).toPass({timeout: 10000});
         return dialog;
     };
     const connectionMode = (target: Page) => target.getByRole('button', {name: 'Connection Mode…', exact: true});
@@ -191,23 +204,26 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await page.waitForFunction(() => (window as any).gitConnectionFixture.directory?.kind === 'directory');
     await choose(page, true);
     const panel = await showSettings(page);
-    const mode = panel.getByText(/^Connection mode · /);
-    await expect(panel.getByText('Repository · owner/project')).toBeVisible();
+    const mode = panel.getByRole('listitem').filter({hasText: 'Authentication relay'});
+    const accountName = panel.getByRole('listitem').filter({hasText: 'GitHub account'}).locator('strong');
+    await expect(panel.getByRole('link', {name: 'owner/project'})).toBeVisible();
     const status = panel.locator('[data-git-connection-state]');
+    const deviceCode = panel.getByRole('button', {name: 'Authenticate with a GitHub device code'});
     const connect = panel.getByRole('button', {name: 'Connect to GitHub'});
-    const check = panel.getByRole('button', {name: 'Check connection'});
-    await expect(mode).toHaveText('Connection mode · Desktop local');
-    await expect(connect).toBeEnabled();
+    await expect(mode).toContainText('Desktop local');
+    await expect(deviceCode).toBeEnabled();
     assert.equal(requests.length, 0);
-    await connect.click();
+    await deviceCode.click();
     await expect(panel.getByRole('alert')).toContainText('Retry using the selected connection');
-    await expect(mode).toHaveText('Connection mode · Desktop local');
-    await connect.click();
-    await expect(panel.getByText('TEST-CODE')).toBeVisible();
-    await check.click();
+    await expect(mode).toContainText('Desktop local');
+    await deviceCode.click();
+    await expect(page.getByRole('img', {name: 'Device code TEST-CODE'})).toBeVisible();
+    // A finished sign-in closes the settings; reopening them shows the connection.
+    await expect(panel).toHaveCount(0);
+    await showSettings(page);
     await expect(status).toHaveText('🟢 Connected');
-    await expect(panel.getByText('Account · desktop-account')).toBeVisible();
-    await expect(panel.getByText('http://127.0.0.1:49152')).toBeVisible();
+    await expect(accountName).toHaveText('desktop-account');
+    await expect(mode).toHaveAttribute('title', 'http://127.0.0.1:49152');
     assert.equal(requests.length, 0);
 
     const setNextConnectionMode = async (next: string) => {
@@ -223,46 +239,66 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await setNextConnectionMode('cloudflare');
     await showSettings(page);
     await expect(status).toHaveText('🟢 Connected');
-    await expect(mode).toHaveText('Connection mode · Desktop local');
+    await expect(mode).toContainText('Desktop local');
     assert.equal(requests.length, 0);
     await page.evaluate(() => {(window as any).gitConnectionFixture.failDisconnect = true;});
     const disconnect = panel.getByRole('button', {name: 'Disconnect', exact: true});
     await disconnect.click();
     await expect(panel.getByRole('alert')).toContainText('Retry using the selected connection');
-    await page.evaluate(() => {(window as any).gitConnectionFixture.failDisconnect = false;});
-    await disconnect.click();
+    // Access stops at once. The account list keeps the revocation that still has to be retried.
     await expect(status).toHaveText('🔴 Disconnected');
-    await expect(mode).toHaveText('Connection mode · Cloudflare');
+    await close(panel);
+    await page.evaluate(() => {(window as any).gitConnectionFixture.failDisconnect = false;});
+    await page.getByRole('button', {name: /^Accounts — /}).click();
+    await page.getByRole('menuitem', {name: 'Manage accounts', exact: true}).click();
+    const accounts = page.getByRole('dialog', {name: 'Accounts', exact: true});
+    await accounts.getByRole('button', {name: 'Retry revocation'}).click();
+    await expect(accounts.getByRole('button', {name: 'Retry revocation'})).toHaveCount(0);
+    await close(accounts);
+    await showSettings(page);
+    await expect(status).toHaveText('🔴 Disconnected');
+    await expect(mode).toContainText('Cloudflare');
     assert.equal(requests.length, 0);
     await connect.click();
     await expect(panel.getByRole('alert')).toContainText('Retry using the selected connection');
-    await expect(mode).toHaveText('Connection mode · Cloudflare');
+    await expect(mode).toContainText('Cloudflare');
     failCloudflare = false;
+    const opening = page.waitForEvent('popup');
     await connect.click();
-    await expect(panel.getByRole('link', {name: 'Open GitHub authorization'})).toHaveAttribute('href',
-        'https://github.com/login/oauth/authorize?state=' + oauthState);
-    await check.click();
+    const authorization = await opening;
     await expect(status).toHaveText('🟡 Waiting for GitHub');
+    // The link returns when the authorization tab is closed before GitHub answers.
+    await authorization.close();
+    await expect(panel.getByRole('link', {name: 'Open GitHub authorization'})).toHaveAttribute('href',
+        'https://github.com/login/oauth/authorize?state=' + oauthState + '&prompt=select_account');
     finishCloudflare = true;
-    await check.click();
+    await expect(panel).toHaveCount(0);
+    await showSettings(page);
     await expect(status).toHaveText('🟢 Connected');
-    await expect(panel.getByText('Account · cloud-account')).toBeVisible();
+    await expect(accountName).toHaveText('cloud-account');
     await disconnect.click();
     await expect(status).toHaveText('🔴 Disconnected');
     await close(panel);
     await setNextConnectionMode('desktop');
 
     assert.deepEqual(await page.evaluate(() => (window as any).gitConnectionFixture.calls), [
-        ['begin', false], ['disconnect'], ['begin', false], ['finish'], ['authorize', remote, false], ['disconnect'], ['disconnect']
+        // Ending a connection stops it and then removes its slot. The sign-out that failed never reached its slot.
+        ['create'], ['begin'], ['disconnect'], ['disconnect'],
+        ['create'], ['begin'], ['finish'], ['authorize', remote, true], ['disconnect'], ['disconnect'], ['disconnect']
     ]);
-    assert.deepEqual(requests.map(({method, url, authorization, body}) => [method, url, authorization, body]), [
-        ...Array.from({length: 2}, () => ['POST', '/v1/git-auth/start', undefined, {remote, write: false}]),
-        ...['GET', 'GET', 'DELETE'].map(method => [method, '/v1/git-auth/session', 'Bearer ' + ticket, null])
+    // The settings check a waiting sign-in repeatedly; the number of checks depends on timing.
+    const sent = requests.map(({method, url, authorization, body}) => [method, url, authorization, body]);
+    assert.deepEqual(sent.filter(([method], index) => method !== 'GET' || sent[index - 1]?.[0] !== 'GET'), [
+        ...Array.from({length: 2}, () => ['POST', '/v1/git-auth/start', undefined, {remote, write: true}]),
+        ...['GET', 'DELETE'].map(method => [method, '/v1/git-auth/session', 'Bearer ' + ticket, null])
     ]);
+    const requestCount = requests.length;
     assert.deepEqual(await Promise.all(files.map(file => readFile(file))), before);
     assert.deepEqual(failures, []);
 
     // Owner browser tests cover method form gating. Keep preload selection, argument binding and retries here.
+    // Only one tab at a time handles the accounts of a repository.
+    await page.close();
     const desktop = await context.newPage();
     await installDesktopFixture(desktop);
     await desktop.goto(editor + '&desktopAuthFixture=1');
@@ -275,38 +311,41 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await desktop.waitForFunction(() => (window as any).gitConnectionFixture.directory?.kind === 'directory');
     await choose(desktop);
     const desktopPanel = await showSettings(desktop);
-    const auth = desktopPanel.getByRole('combobox', {name: 'Authentication method'});
+    const methods = desktopPanel.getByRole('group', {name: 'Choose how to authenticate with GitHub'}).getByRole('button');
+    const token = desktopPanel.getByRole('button', {name: 'Authenticate with an access token'});
     const desktopStatus = desktopPanel.locator('[data-git-connection-state]');
-    const desktopConnect = desktopPanel.getByRole('button', {name: 'Connect to GitHub'});
-    await expect(auth.locator('option')).toHaveCount(2);
-    await expect(auth.locator('option[value="github-app"]')).toHaveCount(0);
-    await auth.selectOption('git-credential-helper');
-    await desktopPanel.getByRole('textbox', {name: 'GitHub account name'}).fill('desktop-account');
-    await desktopConnect.click();
+    await expect(methods).toHaveText(['Authenticate with an access token', 'Authenticate with the credentials saved in Git']);
+    await methods.last().click();
+    const helper = desktop.getByRole('dialog', {name: 'Authenticate with the credentials saved in Git'});
+    await helper.getByRole('textbox', {name: 'GitHub account name'}).fill('desktop-account');
+    await helper.getByRole('button', {name: 'Connect', exact: true}).click();
     await expect(desktopStatus).toHaveText('🔴 Disconnected');
-    await expect(desktopConnect).toBeEnabled();
-    await auth.selectOption('fine-grained-pat');
-    await desktopPanel.getByRole('checkbox', {name: 'Save the token on this device'}).check();
-    await desktopPanel.locator('[data-git-allow-review]').check();
-    await desktopConnect.click();
-    await expect(desktopPanel.getByRole('alert')).toContainText('Retry using the selected connection');
+    await expect(helper.getByRole('button', {name: 'Connect', exact: true})).toBeEnabled();
+    await close(helper);
+    await token.click();
+    const pat = desktop.getByRole('dialog', {name: 'Authenticate with an access token'});
+    await pat.getByRole('checkbox', {name: 'Save the token on this device'}).check();
+    await pat.getByRole('button', {name: 'Connect', exact: true}).click();
+    await expect(pat.getByRole('alert')).toContainText('Retry using the selected connection');
     await expect(desktopStatus).toHaveText('🔴 Disconnected');
-    await expect(desktopPanel.getByRole('button', {name: 'Update remote refs (fetch)'})).toHaveCount(0);
-    await desktopConnect.click();
-    await expect(desktopStatus).toHaveText('🟢 Connected');
-    await desktop.evaluate(() => {(window as any).gitConnectionFixture.helperAvailable = false;});
-    await desktopPanel.getByRole('button', {name: 'Close', exact: true}).click();
-    await choose(desktop);
+    await pat.getByRole('button', {name: 'Connect', exact: true}).click();
+    await expect(desktopPanel).toHaveCount(0);
     await showSettings(desktop);
+    await expect(desktopStatus).toHaveText('🟢 Connected');
+    await expect(methods).toHaveCount(0);
+    await desktop.evaluate(() => {(window as any).gitConnectionFixture.helperAvailable = false;});
+    await desktopPanel.getByRole('button', {name: 'Disconnect', exact: true}).click();
     await expect(desktopStatus).toHaveText('🔴 Disconnected');
-    await expect(auth.locator('option')).toHaveCount(1);
+    await close(desktopPanel);
+    await showSettings(desktop);
+    await expect(methods).toHaveText(['Authenticate with an access token']);
     assert.deepEqual(await desktop.evaluate(() => (window as any).gitConnectionFixture.calls), [
         ['helper', remote, 'desktop-account'], ['pat', remote, true], ['disconnect'], ['pat', remote, true],
-        ['authorize', remote, false, true], ['disconnect']
+        ['authorize', remote, true, undefined], ['disconnect']
     ]);
     assert.deepEqual(await Promise.all(files.map(file => readFile(file))), before);
 
-    const web = await page.context().newPage();
+    const web = await context.newPage();
     await web.goto(editor);
     await web.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()), null, {timeout: 45000});
     const webPanel = await showPreferences(web);
@@ -323,5 +362,5 @@ test('GitHub connection settings isolate the selected provider and keep the work
     await unsupported.goto(editor + '&twPlusLocalGit=0');
     await unsupported.getByLabel('TurboWarp Plus project information', {exact: true}).first().click();
     await expect(unsupported.getByRole('button', {name: 'GitHub Connection Settings…'})).toHaveCount(0);
-    assert.equal(requests.length, 5);
+    assert.equal(requests.length, requestCount);
 });
