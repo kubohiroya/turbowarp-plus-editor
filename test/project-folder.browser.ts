@@ -6,7 +6,7 @@ import {mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium, expect, type Page} from '@playwright/test';
-import {lookAt} from './fixtures/front-tab.ts';
+import {lookAt, takesInput} from './fixtures/front-tab.ts';
 import {verifyWebEditor} from '../scripts/site/editor-revision.ts';
 
 const stringify = value => JSON.stringify(value, null, 2) + '\n';
@@ -129,10 +129,15 @@ const appendSayToSource = (blocks: ReturnType<typeof fixture>['project']['target
     Object.assign(blocks, {say_C: block('looks_say', null, 'move_B', {MESSAGE: [1, [10, 'こんにちは']]})});
 };
 
+const editLocks = (page: Page) => page.evaluate(async () =>
+    (await navigator.locks.query()).held!.map(({name}) => name!).filter(name => name.includes(':edit:')));
+
 async function openDeviceFolder(t: TestContext, build: string, folder: string, query = '', observe = false) {
     const args = ['--enable-experimental-web-platform-features', '--enable-unsafe-swiftshader'];
     if (process.platform === 'darwin') args.push('--single-process', '--no-zygote', '--disable-crash-reporter');
-    const browser = await chromium.launch({headless: true, args});
+    // Without a UTF-8 locale, Chromium on Linux cannot open files with Japanese names.
+    const env = process.platform === 'linux' ? {...process.env as Record<string, string>, LC_ALL: 'C.UTF-8'} : undefined;
+    const browser = await chromium.launch({headless: true, args, env});
     t.after(() => browser.close());
     const context = await browser.newContext({viewport: {width: 1280, height: 920}});
     await context.route('**/*', async route => {
@@ -181,6 +186,7 @@ async function openDeviceFolder(t: TestContext, build: string, folder: string, q
     await original.goto(`${origin}${prefix}editor.html?lang=en&twPlusStandardLayout=1${query}`);
     await original.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()));
     const originalProject = await original.evaluate(() => window.vm.toJSON());
+    let locksBefore: string[] = [];
     const openAgain = async () => {
         await original.getByText('File', {exact: true}).click();
         await original.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
@@ -208,10 +214,14 @@ async function openDeviceFolder(t: TestContext, build: string, folder: string, q
             });
             editor.on('download', () => errors.push('Unexpected download'));
         }
+        locksBefore = await editLocks(editor);
         await choose.click();
         return editor;
     };
     const editor = await openAgain();
+    // Just after the folder opens, the tab takes the right to edit it and drops input for a few milliseconds.
+    await expect.poll(async () => (await editLocks(editor)).some(name => !locksBefore.includes(name))).toBe(true);
+    await expect.poll(() => takesInput(editor)).toBe(true);
     return {original, originalProject, editor, openAgain, errors};
 }
 
@@ -262,13 +272,15 @@ for (const restoreEnabled of [true, false]) test(restoreEnabled ?
     const localGit = page.getByRole('tab', {name: 'Local Git', exact: true});
     const panel = page.locator('.twgit-panel');
     const historyView = panel.getByRole('button', {name: 'Commit', exact: true});
-    const panelCommit = panel.getByRole('button', {name: /^Past project, /});
+    // The timeline is folded, so the path above the changes names the opened commit.
+    const panelCommit = panel.getByRole('navigation', {name: 'Where the shown changes belong', exact: true})
+        .getByRole('listitem').filter({hasText: 'Past project'});
     const addedScript = panel.getByRole('region', {name: 'Changes by project element'})
         .getByRole('button', {name: 'Code: 1 change Added Committed', exact: true}).first();
     await pastCommit.click();
     await expect(localGit).toHaveAttribute('aria-selected', 'true');
     await expect(historyView).toHaveAttribute('aria-expanded', 'true');
-    await expect(panelCommit).toHaveAttribute('aria-pressed', 'true');
+    await expect(panelCommit).toContainText(past.slice(0, 8));
     await expect(addedScript).toBeInViewport();
     await panel.getByRole('button', {name: 'Commit', exact: true}).click();
     await pastCommit.press('Enter');
