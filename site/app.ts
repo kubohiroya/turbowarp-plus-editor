@@ -18,6 +18,10 @@ function applyLanguage(language) {
         element.dataset.jaValue ??= element.getAttribute(attribute);
         element.setAttribute(attribute, language === 'en' ? element.dataset.enSrc ?? element.dataset.enHref : element.dataset.jaValue);
     }
+    for (const video of document.querySelectorAll<HTMLVideoElement>('[data-en-poster]')) {
+        video.dataset.jaPoster ??= video.poster;
+        video.poster = language === 'en' ? video.dataset.enPoster : video.dataset.jaPoster;
+    }
     for (const button of document.querySelectorAll<HTMLElement>('[data-language]')) button.setAttribute('aria-pressed', String(button.dataset.language === language));
     for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-editor]')) {
         const target = new URL('editor.html', location.href);
@@ -40,6 +44,17 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-language]')) 
     history.replaceState(null, '', `?${query}`);
     applyLanguage(language);
 });
+// Until a video starts, one large button stands in for its controls. Without this script the controls stay.
+const videos = [...document.querySelectorAll<HTMLVideoElement>('.tour-video video')];
+for (const video of videos) {
+    const button = video.parentElement.querySelector('button');
+    const waiting = (value: boolean) => { button.hidden = !value; video.controls = !value; };
+    waiting(true);
+    // Switching the language loads the other video.
+    video.addEventListener('emptied', () => waiting(true));
+    video.addEventListener('play', () => { for (const other of videos) if (other !== video) other.pause(); });
+    button.addEventListener('click', () => { waiting(false); video.focus(); void video.play().catch(() => {}); });
+}
 document.querySelector<HTMLElement>('form').addEventListener('submit', event => {
     event.preventDefault();
     const error = document.querySelector<HTMLElement>('#url-error');

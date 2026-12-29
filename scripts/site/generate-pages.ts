@@ -24,17 +24,21 @@ async function writeDeveloperGuides(target) {
     }
 }
 
-// A sample the landing page opens as a comparison: `star-before` counts each star twice and `star-after` fixes it.
-const comparisonSample = (language: 'ja' | 'en') => {
-    const file = (version: string) => `${siteURL}samples/star-${version}${language === 'en' ? '.en' : ''}.sb3`;
-    return `editor.html?${new URLSearchParams({lang: language, project_url: file('after'), compare_url: file('before')})}`;
+// The tours beside the videos on the landing page: the sample each one opens, and an earlier version or a history to show with it.
+const tours: Record<string, {project: string; compare_url?: string; history_url?: string}> = {
+    layout: {project: 'star-tour'}, side: {project: 'star-tour'}, jump: {project: 'star-jump'},
+    compare: {project: 'star-after', compare_url: 'star-before.sb3'},
+    history: {project: 'star-before', history_url: 'star-history.zip'},
+    story: {project: 'star-story'}
 };
-
-// The same project with a tour: Pura and Moko find the block that adds the second point.
-const tourSample = (language: 'ja' | 'en') => {
-    const suffix = language === 'en' ? '.en' : '';
-    return `editor.html?${new URLSearchParams({lang: language, project_url: `${siteURL}samples/star-before${suffix}.sb3`,
-        tour_url: `samples/find-bug${suffix}.txt`})}`;
+const tourLinks = (language: 'ja' | 'en') => {
+    const file = (name: string) => `${siteURL}samples/${language === 'en' ? name.replace(/(?=\.\w+$)/, '.en') : name}`;
+    return Object.fromEntries(Object.entries(tours).map(([name, {project, ...files}]) => [
+        `${name}Tour${language === 'en' ? 'English' : ''}`,
+        `editor.html?${new URLSearchParams({lang: language, project_url: file(`${project}.sb3`),
+            ...Object.fromEntries(Object.entries(files).map(([key, value]) => [key, file(value)])),
+            tour_url: `samples/${name}${language === 'en' ? '.en' : ''}.txt`})}`
+    ]));
 };
 
 async function writeLandingPage(output: string, revision: string, siteRevision: string) {
@@ -58,8 +62,7 @@ async function writeLandingPage(output: string, revision: string, siteRevision: 
 
     const versions = {guiRevision: revision, guiRevisionShort: revision.slice(0, 7),
         siteRevision, siteRevisionShort: siteRevision.slice(0, 7),
-        comparisonSample: comparisonSample('ja'), comparisonSampleEnglish: comparisonSample('en'),
-        tourSample: tourSample('ja'), tourSampleEnglish: tourSample('en')};
+        ...tourLinks('ja'), ...tourLinks('en')};
     const values = {...ja, ...versions};
     // Escape '<' in inline JSON so translations cannot terminate the script element.
     const translations = JSON.stringify({ja, en}).replaceAll('<', '\\u003c');
@@ -90,6 +93,7 @@ export async function generatePages(output, revision, coreRevision, {siteRevisio
     await writeLandingPage(output, revision, siteRevision);
     await fs.copyFile(path.join(root, 'docs/landing/social-card.png'), path.join(output, 'assets/social-card.png'));
     await fs.cp(path.join(root, 'docs/landing/samples'), path.join(output, 'samples'), {recursive: true});
+    await fs.cp(path.join(root, 'docs/landing/videos'), path.join(output, 'videos'), {recursive: true});
     if (licensePath) await fs.copyFile(licensePath,path.join(output,'LICENSE'));
     await fs.copyFile(path.join(root,'NOTICE'),path.join(output,'NOTICE'));
     await fs.copyFile(path.join(root,'LICENSE.MPL-2.0'),path.join(output,'LICENSE.MPL-2.0'));

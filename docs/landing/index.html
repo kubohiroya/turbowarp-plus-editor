@@ -60,26 +60,73 @@
               <span data-text="heroStageCaption">{{heroStageCaption}}</span>
             </a>
           </div>
-          <a class="hero-detail hero-detail-split" href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/workspace/#multi-edit-view" data-en-href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/workspace/index.en.html#multi-edit-view">
-            <img class="shot" src="features/images/top-split-minimap.png" data-en-src="features/images/en/top-split-minimap.png" width="1328" height="598" alt="{{heroSplitShot}}" data-alt="heroSplitShot">
-            <span data-text="heroSplit">{{heroSplit}}</span>
-          </a>
-          <a class="hero-detail hero-detail-messages" href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#messages" data-en-href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#messages">
-            <span class="shot hero-crop"><img src="features/images/messages-sprite.png" data-en-src="features/images/en/messages-sprite.png" width="1440" height="1000" loading="lazy" alt=""></span>
-            <span data-text="heroMessages">{{heroMessages}}</span>
-          </a>
           <a class="hero-detail hero-detail-calls" href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/#call-graph" data-en-href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/sprites/index.en.html#call-graph">
             <img class="shot" src="features/images/call-graph-detail.png" data-en-src="features/images/en/call-graph-detail.png" width="1478" height="387" loading="lazy" alt="{{heroCallsShot}}" data-alt="heroCallsShot">
             <span data-text="heroCalls">{{heroCalls}}</span>
           </a>
-          <a class="hero-detail hero-detail-diff" href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/#block-diff" data-en-href="https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/git/index.en.html#block-diff">
-            <span class="shot hero-crop"><img src="features/images/readme-block-diff.png" data-en-src="features/images/en/readme-block-diff.png" width="650" height="312" loading="lazy" alt=""></span>
-            <span data-text="heroDiff">{{heroDiff}}</span>
-          </a>
-          <a class="tutorial-start" href="{{comparisonSample}}" data-en-href="{{comparisonSampleEnglish}}" data-text="diffSample">{{diffSample}}</a>
-          <a class="tutorial-start" href="{{tourSample}}" data-en-href="{{tourSampleEnglish}}" data-text="searchTour">{{searchTour}}</a>
         </div>
       </div>
+
+      <section class="summary-panel tours panel" aria-labelledby="tours-heading">
+        <h2 id="tours-heading" data-text="toursHeading">{{toursHeading}}</h2>
+        <p data-text="toursIntro">{{toursIntro}}</p>
+        <ul>
+          <li>
+            <div class="tour-video">
+              <video class="shot" id="video-layout" src="videos/layout.mp4" data-en-src="videos/layout.en.mp4" poster="videos/layout.jpg" data-en-poster="videos/layout.en.jpg" width="1200" height="750" controls muted playsinline preload="none" aria-labelledby="tour-layout"></video>
+              <button type="button" hidden aria-labelledby="tour-layout play-layout"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span id="play-layout" hidden data-text="tourPlay">{{tourPlay}}</span></button>
+            </div>
+            <h3><span id="tour-layout" data-text="tourLayout">{{tourLayout}}</span> <small data-text="tourLayoutTime">{{tourLayoutTime}}</small></h3>
+            <p data-text="tourLayoutText">{{tourLayoutText}}</p>
+            <a class="tutorial-start" href="{{layoutTour}}" data-en-href="{{layoutTourEnglish}}" data-text="tourTry" aria-describedby="tour-layout">{{tourTry}}</a>
+          </li>
+          <li>
+            <div class="tour-video">
+              <video class="shot" id="video-side" src="videos/side.mp4" data-en-src="videos/side.en.mp4" poster="videos/side.jpg" data-en-poster="videos/side.en.jpg" width="1200" height="750" controls muted playsinline preload="none" aria-labelledby="tour-side"></video>
+              <button type="button" hidden aria-labelledby="tour-side play-side"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span id="play-side" hidden data-text="tourPlay">{{tourPlay}}</span></button>
+            </div>
+            <h3><span id="tour-side" data-text="tourSide">{{tourSide}}</span> <small data-text="tourSideTime">{{tourSideTime}}</small></h3>
+            <p data-text="tourSideText">{{tourSideText}}</p>
+            <a class="tutorial-start" href="{{sideTour}}" data-en-href="{{sideTourEnglish}}" data-text="tourTry" aria-describedby="tour-side">{{tourTry}}</a>
+          </li>
+          <li>
+            <div class="tour-video">
+              <video class="shot" id="video-jump" src="videos/jump.mp4" data-en-src="videos/jump.en.mp4" poster="videos/jump.jpg" data-en-poster="videos/jump.en.jpg" width="1200" height="750" controls muted playsinline preload="none" aria-labelledby="tour-jump"></video>
+              <button type="button" hidden aria-labelledby="tour-jump play-jump"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span id="play-jump" hidden data-text="tourPlay">{{tourPlay}}</span></button>
+            </div>
+            <h3><span id="tour-jump" data-text="tourJump">{{tourJump}}</span> <small data-text="tourJumpTime">{{tourJumpTime}}</small></h3>
+            <p data-text="tourJumpText">{{tourJumpText}}</p>
+            <a class="tutorial-start" href="{{jumpTour}}" data-en-href="{{jumpTourEnglish}}" data-text="tourTry" aria-describedby="tour-jump">{{tourTry}}</a>
+          </li>
+          <li>
+            <div class="tour-video">
+              <video class="shot" id="video-compare" src="videos/compare.mp4" data-en-src="videos/compare.en.mp4" poster="videos/compare.jpg" data-en-poster="videos/compare.en.jpg" width="1200" height="750" controls muted playsinline preload="none" aria-labelledby="tour-compare"></video>
+              <button type="button" hidden aria-labelledby="tour-compare play-compare"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span id="play-compare" hidden data-text="tourPlay">{{tourPlay}}</span></button>
+            </div>
+            <h3><span id="tour-compare" data-text="tourCompare">{{tourCompare}}</span> <small data-text="tourCompareTime">{{tourCompareTime}}</small></h3>
+            <p data-text="tourCompareText">{{tourCompareText}}</p>
+            <a class="tutorial-start" href="{{compareTour}}" data-en-href="{{compareTourEnglish}}" data-text="tourTry" aria-describedby="tour-compare">{{tourTry}}</a>
+          </li>
+          <li>
+            <div class="tour-video">
+              <video class="shot" id="video-history" src="videos/history.mp4" data-en-src="videos/history.en.mp4" poster="videos/history.jpg" data-en-poster="videos/history.en.jpg" width="1200" height="750" controls muted playsinline preload="none" aria-labelledby="tour-history"></video>
+              <button type="button" hidden aria-labelledby="tour-history play-history"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span id="play-history" hidden data-text="tourPlay">{{tourPlay}}</span></button>
+            </div>
+            <h3><span id="tour-history" data-text="tourHistory">{{tourHistory}}</span> <small data-text="tourHistoryTime">{{tourHistoryTime}}</small></h3>
+            <p data-text="tourHistoryText">{{tourHistoryText}}</p>
+            <a class="tutorial-start" href="{{historyTour}}" data-en-href="{{historyTourEnglish}}" data-text="tourTry" aria-describedby="tour-history">{{tourTry}}</a>
+          </li>
+          <li>
+            <div class="tour-video">
+              <video class="shot" id="video-story" src="videos/story.mp4" data-en-src="videos/story.en.mp4" poster="videos/story.jpg" data-en-poster="videos/story.en.jpg" width="1200" height="750" controls muted playsinline preload="none" aria-labelledby="tour-story"></video>
+              <button type="button" hidden aria-labelledby="tour-story play-story"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span id="play-story" hidden data-text="tourPlay">{{tourPlay}}</span></button>
+            </div>
+            <h3><span id="tour-story" data-text="tourStory">{{tourStory}}</span> <small data-text="tourStoryTime">{{tourStoryTime}}</small></h3>
+            <p data-text="tourStoryText">{{tourStoryText}}</p>
+            <a class="tutorial-start" href="{{storyTour}}" data-en-href="{{storyTourEnglish}}" data-text="tourTry" aria-describedby="tour-story">{{tourTry}}</a>
+          </li>
+        </ul>
+      </section>
 
       <section class="summary-panel project-tools panel" aria-labelledby="project-tools-heading">
         <h2 id="project-tools-heading" data-text="workflowTitle">{{workflowTitle}}</h2>

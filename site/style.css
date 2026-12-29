@@ -49,7 +49,7 @@ h2 { font-size:1.35rem; line-height:1.45; margin:0 0 12px; } input { width:100%;
 
 /* Real screenshots on the top page */
 .shot { display:block; border:1px solid var(--line); border-radius:12px; background:#fff; box-shadow:0 18px 44px rgba(25,43,67,.16); }
-.hero-shots { display:grid; gap:18px; } .hero-shots .tutorial-start { justify-self:start; }
+.hero-shots { display:grid; gap:18px; }
 .hero-editor { display:grid; padding-bottom:24px; }
 .hero-layout, .hero-stage { grid-area:1/1; }
 .hero-layout { margin-right:16px; }
@@ -59,14 +59,16 @@ h2 { font-size:1.35rem; line-height:1.45; margin:0 0 12px; } input { width:100%;
 .hero-stage img { width:100%; height:auto; }
 .hero-detail { display:grid; gap:5px; color:var(--ink); font-size:.85rem; font-weight:650; line-height:1.4; text-decoration:none; }
 .hero-detail:hover span:last-child, .hero-detail:focus-visible span:last-child { text-decoration:underline; }
-.hero-crop { overflow:hidden; aspect-ratio:var(--crop-ratio); }
-.hero-crop img { display:block; width:var(--image-width); height:auto; transform:translate(var(--image-x),var(--image-y)); }
-.hero-detail-split, .hero-detail-calls, .hero-detail-diff { width:94%; }
-.hero-detail-split img, .hero-detail-calls img { width:100%; height:auto; }
-/* Crop the source PNGs to the message arrow and the before/after blocks. */
-.hero-detail-messages { --crop-ratio:1284/190; --image-width:112.15%; --image-x:-10.83%; --image-y:-12.3%; }
-.hero-detail-diff { --crop-ratio:650/312; --image-width:100%; --image-x:0; --image-y:0; }
+.hero-detail-calls { width:94%; }
+.hero-detail-calls img { width:100%; height:auto; }
 @media(max-width:800px) { .hero { grid-template-columns:1fr; gap:24px; } .hero-shots { width:min(100%,540px); justify-self:center; } }
+.tours ul { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+.tours li { display:flex; flex-direction:column; gap:6px; } .tours h3, .tours li p { margin:0; } .tours h3 { font-size:1.05rem; } .tours li p { flex:1; }
+.tours h3 small { font-weight:400; color:var(--muted); } .tours .tutorial-start { align-self:start; }
+.tour-video { position:relative; margin-bottom:4px; } .tour-video video { width:100%; height:auto; aspect-ratio:8/5; }
+.tour-video button { position:absolute; inset:0; margin:auto; width:52px; height:52px; padding:0; border:0; border-radius:50%; background:#5344b5; color:white; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.3); }
+.tour-video button:not([hidden]) { display:grid; place-items:center; } .tour-video button:hover { background:#433593; }
+.tour-video button:focus-visible, .tours .tutorial-start:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .doc-shot { display:block; margin:-8px -8px 18px; padding:16px; border-radius:14px; border:1px solid var(--line); background:#e5eef8; aspect-ratio:16/9; }
 .doc-shot img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 18px rgba(25,43,67,.18)); }
 /* Crop a screenshot to its top-left corner; --crop is the image width relative to the visible frame */
