@@ -1996,7 +1996,7 @@ test('the default Dockview splits one sprite editor and restores each view secti
     await expect(toolbar).toHaveAttribute('aria-orientation', 'vertical');
     const code = section('Free layout');
     const functions = section('Hats and functions');
-    const sections = ['Free layout', 'Hats and functions', 'Calls', 'Costumes', 'Sounds', 'Variables', 'Messages'];
+    const sections = ['Free layout', 'Hats and functions', 'Calls', 'Costumes', 'Sounds', 'Properties', 'Messages'];
     await expect(toolbar.getByRole('tab')).toHaveCount(sections.length);
     const bounds = await Promise.all(sections.map(async name => {
         const tab = section(name);
@@ -2325,7 +2325,7 @@ test('the Dockview asset connection restores the native costume and sound select
     await expect.poll(() => page.evaluate(() => window.vm.editingTarget.getName())).toBe(spriteName);
     await expect(selected).toContainText('Pane sound B');
 
-    await section('Variables').click();
+    await section('Properties').click();
     const viewIds = await Promise.all([0, 1].map(index => viewTab(index).getAttribute('data-tab-panel-id')));
     const pane = (group: number) => page.locator('[id="' + viewIds[group] + '-content"]');
     const variable = (group: number) => pane(group).getByRole('textbox', {name: 'Pane counter'});
@@ -2337,7 +2337,7 @@ test('the Dockview asset connection restores the native costume and sound select
     const width = (await first.boundingBox()).width;
     await first.fill('17');
     await activate(1);
-    await section('Variables').click();
+    await section('Properties').click();
     await expect(first).not.toBeEditable();
     await expect(properties(0)).toBeDisabled();
     await expect(properties(1)).toBeEditable();
@@ -3255,7 +3255,8 @@ test('a block stack can be copied to a split code tab and back from its popout',
     const [copied] = await scripts(destination);
     assert.equal(copied.opcode, 'looks_show');
     assert.equal(copied.next, 'looks_hide');
-    assert.deepEqual(await scripts(source), original);
+    // The source gets its stack back through the undo provider, just after the drop.
+    await expect.poll(() => scripts(source)).toEqual(original);
 
     await destinationTab.click();
     await page.waitForFunction(id => window.ScratchBlocks.getMainWorkspace().getBlockById(id), copied.id);
