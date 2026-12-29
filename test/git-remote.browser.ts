@@ -159,16 +159,16 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await expect(panel.getByRole('button', {name: /^initial, /})).toBeVisible();
     const upstream = receive.locator('[data-git-upstream]');
     await openSettings();
-    const connect = async (method: 'fine-grained-pat' | 'git-credential-helper') => {
+    const signIn = async (method: 'fine-grained-pat' | 'git-credential-helper') => {
         const title = method === 'fine-grained-pat' ? 'Authenticate with an access token' :
             'Authenticate with the credentials saved in Git';
         await settingsButton(title).click();
         const auth = page.getByRole('dialog', {name: title, exact: true});
         if (method === 'git-credential-helper') await auth.getByRole('textbox', {name: 'GitHub account name'}).fill('fixture');
         await auth.getByRole('button', {name: 'Connect', exact: true}).click();
-        await checkConnected();
     };
-    await connect('fine-grained-pat');
+    await signIn('fine-grained-pat');
+    await checkConnected();
     // Nothing to send yet.
     await expect(button(pushName)).toBeDisabled();
     const spriteX = () => page.evaluate(() => window.vm?.runtime.targets
@@ -213,12 +213,17 @@ test('Git panel fetches, fast-forwards and pushes with scoped authorization', {t
     await openSettings();
     await settingsButton('Disconnect').click();
     await expect(status).toHaveText('🔴 Disconnected');
-    await connect('git-credential-helper');
+    await closeSettings();
     await writeFile(source, 'browser outgoing\n');
     const outgoing = commit(client, 'browser outgoing');
     await button('Refresh local status').click();
     await expect(panel.locator('.twgit-workflow [aria-current="step"]')).toContainText('Send to GitHub');
-    await runRemote(pushName);
+    // Sending without a connection asks to sign in, then goes on with the push that was asked for.
+    await button(pushName).click();
+    await expect(settings).toContainText('Sign in to GitHub to continue.');
+    await signIn('git-credential-helper');
+    await expect(settings).toHaveCount(0);
+    await page.getByRole('dialog', {name: 'Send to GitHub', exact: true}).getByRole('button', {name: 'Send (push)', exact: true}).click();
     await expect(notice).toBeVisible();
     assert.equal(git(bare, 'rev-parse', 'main'), outgoing);
     assert.equal(git(bare, 'show', 'main:project.txt'), 'browser outgoing');
