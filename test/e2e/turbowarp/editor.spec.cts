@@ -100,7 +100,7 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
     const original = await blockText(page);
 
     evidence.stage('validation');
-    for (const [value, message] of [['0', 'must be >= 1'], ['61', 'must be <= 60']]) {
+    for (const [value, message] of [['0', '1以上にしてください'], ['61', '60以下にしてください']]) {
         await duration(page).fill(value);
         await expect(modal(page)).toContainText(message);
         await expect(save(page)).toBeDisabled();
@@ -108,7 +108,7 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
     }
     await duration(page).fill(String(savedValue.duration));
     await label(page).fill('');
-    await expect(modal(page)).toContainText('must have required property');
+    await expect(modal(page)).toContainText('入力してください');
     await expect(save(page)).toBeDisabled();
     expect(await blockText(page)).toBe(original);
 
@@ -208,7 +208,7 @@ test('専用エディターの検証・保存・キャンセルと実sb3の保�
         await expectValue(reloaded, savedValue);
         await duration(reloaded).fill('0');
         await expect(save(reloaded)).toBeDisabled();
-        await expect(modal(reloaded)).toContainText('must be >= 1');
+        await expect(modal(reloaded)).toContainText('1以上にしてください');
         await cancel(reloaded).click();
         await openEditor(reloaded);
         await expectValue(reloaded, savedValue);
