@@ -793,7 +793,12 @@ test('switches branches of the open project folder and refuses to discard unsave
     const select = async (from: string, to: string) => {
         await branchButton(from).click();
         await expect(menu.getByRole('menuitemradio', {name: from, exact: true})).toHaveAttribute('aria-checked', 'true');
-        await menu.getByRole('menuitemradio', {name: to, exact: true}).click();
+        // The other branches are disabled whenever the Git state is being read. A choice that counts closes the menu.
+        const target = menu.getByRole('menuitemradio', {name: to, exact: true}).and(page.locator(':not([aria-disabled="true"])'));
+        await expect.poll(async () => {
+            if (await target.count()) await target.click({timeout: 1000}).catch(() => {});
+            return menu.count();
+        }, {timeout: 15000}).toBe(0);
     };
     const valueOnDisk = async () => JSON.parse(await readFile(source, 'utf8')).targets[1].blocks.move_B.inputs.STEPS[1][1];
     const valueInEditor = () => page.evaluate(() => {
