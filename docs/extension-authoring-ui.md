@@ -2,10 +2,10 @@
 
 [拡張ローダー](extension-loader-integration.md)の許可UI・SB3保存・単一HTML出力を、機能拡張の選択画面へ接続しています。URLフラグなしの通常起動で利用できます。
 
-## npm または GitHub Release から公開済みの拡張を追加する
+## npm または GitHub から公開済みの拡張を追加する
 
-1. 「ファイル」→「機能拡張…」→「機能拡張の追加」から「TurboWarp Plus」を開きます。
-2. 「npm パッケージまたは GitHub Release」に正確な版の `@scope/package@1.2.3`、または `https://github.com/owner/repo/releases/tag/v1.2.3` を入力し、「確認」を押します。
+1. 「ファイル」→「作品の設定」→「機能拡張…」→「機能拡張の追加」から「TurboWarp Plus」を開きます。
+2. 「npm パッケージまたは GitHub リポジトリ・Release」に、正確な版の `@scope/package@1.2.3`、`https://github.com/owner/repo/releases/tag/v1.2.3`、またはリポジトリの `https://github.com/owner/repo`（最新の Release を使います）を入力し、「確認」を押します。
 3. 拡張の版・実行方式・作者が申告したリソースを確認し、「公開拡張を追加」を押します。実行許可が表示された場合は、検証済みの内容と実行方式を確認して許可します。
 
 Web 版は配布 descriptor がある公開済みのビルドを対象とし、検証した JavaScript を作品に埋め込みます。GitHub Release では、タグが指すコミットの `dist/` と Release の添付物が一致している必要があります。
@@ -13,7 +13,7 @@ Web 版は配布 descriptor がある公開済みのビルドを対象とし、�
 ## 一覧からの操作
 
 1. Plus Editorを `editor.html?lang=ja` で起動します。
-2. 左下の「拡張機能を追加」ボタンを押し、「TurboWarp Plus」を選びます。Loader有効時は、この一覧を開くために別の `twPlusExtensions` フラグを指定する必要はありません。
+2. 「ファイル」→「作品の設定」→「機能拡張…」→「機能拡張の追加」を開き、「TurboWarp Plus」を選びます。Scratch配置では、左下の拡張ボタンからも同じ画面を開けます。Loader有効時は、この一覧を開くために別の `twPlusExtensions` フラグを指定する必要はありません。
 3. 必要なパッケージをチェックします。チェックしていないパッケージは追加対象外で、実行方法・配布方式の個別操作も無効です。依存パッケージは自動選択され、必要とするパッケージを表示します。依存先を外すには、必要としているパッケージのチェックを解除します。読み込み済みのパッケージはチェック済みで、現在の実行モードと配布方式を表示します。
 4. サンドボックスあり／なしと、Embedded／Remoteを、それぞれ独立して選びます。一括操作で全パッケージの配布方式を設定し、個別の行で上書きできます。サンドボックスなし必須のパッケージでは、サンドボックスありを選べません。
 5. 「拡張の設定を適用」を押します。コードを取得してSHA-256を自動計算し、カタログに載っているSHA-256と照合します。カタログの拡張はTurboWarpの標準ギャラリーと同じく信頼済みなので、許可画面は出しません。カタログにない拡張だけ、許可画面でID・取得元・ハッシュ・実行モードを確認します。全件の検証・承認が揃ってから現在の作品へまとめて反映します。途中で拒否した場合は、元作品を変更しません。
@@ -44,7 +44,7 @@ URI 欄を非表示にするには、`twPlusManualProjectURI=0` を指定して�
 
 ## カタログにない拡張
 
-ローダーが扱う拡張の入口は、TurboWarp Plusの一覧だけです。カタログにない拡張を追加する機能は置きません。「拡張機能を追加」→「カスタム拡張機能」は本家TurboWarpと同じ画面と動作で、ローダーを通しません（作品の`extensionURLs`へ従来どおり保存します）。方針は [turbowarp-plus-packagesの設計書](https://github.com/kubohiroya/turbowarp-plus-packages/blob/main/docs/editor-architecture.ja.md) の「拡張の選び方と読み込み」を参照してください。
+ローダーが扱う拡張の入口は、「TurboWarp Plus」の画面だけです。カタログにない拡張は、[npm または GitHub で公開した版](#npm-または-github-から公開済みの拡張を追加する)をこの画面から追加できます。公開前の拡張は、同じ追加画面の「カスタム拡張機能」で、ビルドしたJavaScriptファイルを読み込んで試せます。「カスタム拡張機能」は本家TurboWarpと同じ画面と動作で、ローダーを通しません（作品の`extensionURLs`へ従来どおり保存します）。方針は [turbowarp-plus-packagesの設計書](https://github.com/kubohiroya/turbowarp-plus-packages/blob/main/docs/editor-architecture.ja.md) の「拡張の選び方と読み込み」を参照してください。
 
 ## 配布方式と安全境界
 
