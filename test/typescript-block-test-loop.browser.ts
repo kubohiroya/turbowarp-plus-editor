@@ -22,7 +22,7 @@ const prefix = '/turbowarp-plus-editor/';
 
 const extensionId = 'typedclamp';
 const testExtension = {id: 'kubohiroyatest', url: 'https://kubohiroya.github.io/turbowarp-test/dist/turbowarp-test.js',
-    sha256: '7f6541ce906594cde7d02498c65e8a800f0c194a924d288f9de4d702e738d868'};
+    sha256: '34af4cf2037124ea63752798e1f796ffb2c3c5a34f7bdbca875e788c855dc4f3'};
 const testName = 'clamp respects the upper bound';
 const assertId = 'check-clamp-result';
 const stageBlocks = {
@@ -32,7 +32,8 @@ const stageBlocks = {
     },
     [assertId]: {
         opcode: 'kubohiroyatest_assert_strict_equals', next: null, parent: 'clamp-test',
-        inputs: {ACTUAL: [2, 'clamp'], EXPECTED: [1, [4, 10]]}, fields: {}, shadow: false, topLevel: false
+        // The Editor saves a value typed into the slot as text, never as a number.
+        inputs: {ACTUAL: [2, 'clamp'], EXPECTED: [1, [10, '10']]}, fields: {}, shadow: false, topLevel: false
     },
     clamp: {
         opcode: 'typedclamp_clamp', next: null, parent: assertId,
@@ -198,18 +199,18 @@ test('the Editor test VM runs the same Scratch test before and after a TypeScrip
                 await expect.poll(() => reported.length).toBe(before + 1);
                 await expect.poll(() => reported.at(-1)).toMatchObject({name: testName, status,
                     builds: [{extensionId, sha256: expectedBuild}], assertions: [
-                    {kind: 'strict-equals', blockId: assertionId, passed: status === 'passed', expected: 10, actual}
+                    {kind: 'strict-equals', blockId: assertionId, passed: status === 'passed', expected: '10', actual}
                 ]});
                 await expect(result.getByRole('list', {name: 'Tested builds'})).toContainText(expectedBuild);
                 if (status === 'failed') {
-                    await expect(result.locator('code').filter({hasText: /^(10|15)$/u})).toHaveText(['10', '15']);
+                    await expect(result.locator('code').filter({hasText: /^("10"|15)$/u})).toHaveText(['"10"', '15']);
                     await expect(result.getByRole('button', {name: 'Show block'})).toHaveAttribute('data-block-id', assertionId);
                     // The failed check is marked on its block in the code area, with why it failed.
                     await result.getByRole('button', {name: 'Show block'}).click();
                     await expect(marked).toHaveCount(1);
                     await expect(marked).toHaveAttribute('data-id', assertionId);
                     await expect(marked.locator(':scope > .twpe-test-failure__badge > title'))
-                        .toHaveText(`Not equal by === / Expected: 10 / Actual: ${actual}`);
+                        .toHaveText(`Not equal by === / Expected: "10" / Actual: ${actual}`);
                 } else {
                     // A new run starts over the marks of the last one.
                     await expect(marked).toHaveCount(0);
