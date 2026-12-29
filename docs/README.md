@@ -26,6 +26,7 @@
 | [operation-history.md](operation-history.md) | 操作履歴パネルの開発ビルドと検証 | 2026-12-23 |
 | [resource-declarations.ja.md](resource-declarations.ja.md) | リソース利用宣言の接続と検証 | 2026-11-21 |
 | [preview-reload-overlay.ja.md](preview-reload-overlay.ja.md) | 紙芝居プレビューのリロード状態 UI。CSS は `site/source.json` のコミットと SHA-256 で固定 | 2026-11-10 |
+| [chat.md](chat.md) | チャットパネルの結線、中継サーバーの指定、切り戻し | 2026-12-29 |
 | [scratch-numeric-input-spec.md](scratch-numeric-input-spec.md) | Scratch 数値入力の仕様メモ。確認済みの挙動と**提案**を文中で区別している | 2026-11-19 |
 
 ## 記録
