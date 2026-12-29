@@ -6,6 +6,7 @@ import {mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium, expect, type Page} from '@playwright/test';
+import {lookAt} from './fixtures/front-tab.ts';
 import {verifyWebEditor} from '../scripts/site/editor-revision.ts';
 
 const stringify = value => JSON.stringify(value, null, 2) + '\n';
@@ -113,24 +114,6 @@ const editFolderBlock = (page: Page, kind: 'value' | 'position' | 'append', valu
         }
     }, {kind, value});
 
-// Headless pages all report that they are in front, so tell the tabs which one the user is looking at.
-const lookAt = async (front: Page, behind?: Page) => {
-    for (const [tab, visible] of [[behind, false], [front, true]] as const) await tab?.evaluate(shown => {
-        Object.defineProperty(document, 'visibilityState', {value: shown ? 'visible' : 'hidden', configurable: true});
-        document.hasFocus = () => shown;
-        window.dispatchEvent(new Event(shown ? 'focus' : 'blur'));
-        document.dispatchEvent(new Event('visibilitychange'));
-    }, visible);
-    // Tabs that share a project take input one at a time; wait until the right to edit has moved here.
-    await expect.poll(() => front.evaluate(() => {
-        let arrived = false;
-        const note = () => {arrived = true;};
-        document.documentElement.addEventListener('pointerup', note, {once: true});
-        document.documentElement.dispatchEvent(new PointerEvent('pointerup'));
-        document.documentElement.removeEventListener('pointerup', note);
-        return arrived;
-    })).toBe(true);
-};
 // Undefined while a project is loading, as when a tab joins the others.
 const stepsOf = (page: Page) => page.evaluate(() => {
     const cat = JSON.parse(window.vm.toJSON(undefined, {allowOptimization: false})).targets.find(entry => entry.name === 'Cat');

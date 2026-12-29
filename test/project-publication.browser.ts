@@ -268,9 +268,13 @@ for (const mode of ['desktop', 'desktop-stack', 'cloudflare', 'cloudflare-stack'
     const history = page.getByRole('toolbar', {name: 'Drawer views'}).getByRole('button', {name: 'Git history', exact: true});
     if (await history.getAttribute('aria-pressed') !== 'true') await history.click();
     // The Git tab can show a button of the same name beside the one in the drawer.
-    await page.locator('[data-drawer-content]').getByRole('button', {name: 'Connect to GitHub…', exact: true}).click();
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
-    await expect(settings).toBeVisible();
+    // Just after the folder opens, the panel may still be reading its repository.
+    await expect(async () => {
+        if (!await settings.isVisible()) await page.locator('[data-drawer-content]')
+            .getByRole('button', {name: 'Connect to GitHub…', exact: true}).click({timeout: 1000});
+        await expect(settings).toBeVisible({timeout: 1000});
+    }).toPass({timeout: 10000});
     if (cloud) {
         const opening = page.waitForEvent('popup');
         await settings.getByRole('button', {name: 'Connect to GitHub', exact: true}).click();

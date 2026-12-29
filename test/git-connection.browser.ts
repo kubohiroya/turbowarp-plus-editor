@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium, expect, type Page} from '@playwright/test';
 import {verifyWebEditor} from '../scripts/site/editor-revision.ts';
+import {lookAt} from './fixtures/front-tab.ts';
 import {writeNativeGitProject} from './fixtures/git-native-project.ts';
 
 const origin = 'http://localhost:41015';
@@ -297,8 +298,6 @@ test('GitHub connection settings isolate the selected provider and keep the work
     assert.deepEqual(failures, []);
 
     // Owner browser tests cover method form gating. Keep preload selection, argument binding and retries here.
-    // Only one tab at a time handles the accounts of a repository.
-    await page.close();
     const desktop = await context.newPage();
     await installDesktopFixture(desktop);
     await desktop.goto(editor + '&desktopAuthFixture=1');
@@ -310,6 +309,9 @@ test('GitHub connection settings isolate the selected provider and keep the work
     }
     await desktop.waitForFunction(() => (window as any).gitConnectionFixture.directory?.kind === 'directory');
     await choose(desktop);
+    // The first tab still has this folder open. The second one signs in on its own, since nobody pairs.
+    await expect(desktop.getByText('This project is also open in another tab.')).toBeVisible({timeout: 20000});
+    await lookAt(desktop, page);
     const desktopPanel = await showSettings(desktop);
     const methods = desktopPanel.getByRole('group', {name: 'Choose how to authenticate with GitHub'}).getByRole('button');
     const token = desktopPanel.getByRole('button', {name: 'Authenticate with an access token'});
