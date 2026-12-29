@@ -222,6 +222,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
         .toHaveAttribute('href', 'https://github.com/owner/game/releases');
     await release.getByRole('textbox', {name: 'Tag name'}).fill('v1.0.0');
     await expect(release).toContainText('git push origin ' + git('rev-parse', 'HEAD').trim() + ':refs/tags/v1.0.0');
+    await release.locator('details').last().locator('summary').click();
     await expect(release.getByRole('link', {name: 'Open Pages publishing settings'}))
         .toHaveAttribute('href', 'https://github.com/owner/game/settings/pages');
     await expect(release.getByRole('button', {name: 'Export HTML with Packager'})).toBeVisible();
@@ -276,6 +277,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     await zoomIn.click();
     await expect.poll(() => scale(0)).toBeGreaterThan(start);
     assert.equal(await scale(0), await scale(1));
+    await script.getByRole('button', {name: 'Changed values and view options', exact: true}).click();
     await script.getByRole('checkbox', {name: 'Move both versions together'}).uncheck();
     const unlinked = await scale(0);
     await frames.nth(1).hover();
@@ -339,6 +341,7 @@ test('the Editor Git panel opens a pull request overview and renders its changed
     await panel.getByRole('tab', {name: 'Files changed', exact: true}).click();
     await expect(review.getByText('2 / 2', {exact: true})).toBeVisible();
     await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
+    await panel.getByRole('button', {name: 'History', exact: true}).click();
     await expect(panel.getByRole('button', {name: /^fixture, /})).toBeVisible();
     await page.waitForFunction(() => {
         const blockly = Reflect.get(window, 'ScratchBlocks');
@@ -471,12 +474,23 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(panel.locator('header').getByRole('button', {name: 'Choose Repository…', exact: true})).toHaveCount(0);
     const connectToGitHub = button('Connect to GitHub…');
     await expect(connectToGitHub).toBeEnabled();
-    await connectToGitHub.press('Enter');
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
-    await expect(settings).toBeVisible();
-    await settings.getByRole('button', {name: 'Connect to GitHub'}).click();
-    await expect(settings.getByText('TEST-CODE')).toBeVisible();
+    // Just after the folder opens, the panel may still be reading its repository.
+    await expect(async () => {
+        if (!await settings.isVisible()) await connectToGitHub.press('Enter', {timeout: 1000});
+        await expect(settings).toBeVisible({timeout: 1000});
+    }).toPass({timeout: 10000});
+    await settings.getByRole('button', {name: 'Authenticate with a GitHub device code'}).click();
+    await expect(page.getByRole('img', {name: 'Device code TEST-CODE'})).toBeVisible();
     await expect(settings).toHaveCount(0);
+    // The repository config alone does not supply the connected account's commit identity.
+    await page.getByRole('button', {name: /^Accounts — .*@fixture$/}).click();
+    await page.getByRole('menuitem', {name: 'Manage accounts', exact: true}).click();
+    const accounts = page.getByRole('dialog', {name: 'Accounts', exact: true});
+    await accounts.getByLabel('Commit name').fill('Fixture');
+    await accounts.getByLabel('Confirmed commit email').fill('author@example.invalid');
+    await accounts.getByRole('button', {name: 'Close', exact: true}).click();
+    await button('History').click();
     await expect(button('Get latest information (fetch)')).toBeEnabled();
     await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
     const row = picker.getByRole('button', {name: /^#42 Pull request/});
@@ -530,6 +544,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(release.getByText('The tag is available on GitHub.')).toBeVisible();
     assert.equal(git(bare, 'rev-parse', 'refs/tags/v1.2.3'), base);
     git(seed, 'push', bare, base + ':refs/heads/gh-pages');
+    await release.locator('summary').filter({hasText: 'Publish HTML to GitHub Pages'}).click();
     await release.getByRole('button', {name: 'Load publishing branches'}).click();
     await release.getByLabel('Publishing branch').selectOption('gh-pages');
     await release.getByLabel('Publishing folder').selectOption('/docs');
@@ -545,6 +560,7 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(release.getByText('HTML sent. Check Pages settings on GitHub for the deployment status.')).toBeVisible();
     assert.equal(git(bare, 'show', 'gh-pages:docs/index.html'), exportedHtml);
     assert.equal(git(bare, 'rev-parse', 'gh-pages^'), base);
+    assert.equal(git(bare, 'log', '-1', '--format=%ae', 'gh-pages'), 'author@example.invalid');
     assert.equal(git(bare, 'diff', '--name-only', base, 'gh-pages'), 'docs/index.html');
     assert.equal(git(client, 'rev-parse', 'HEAD'), base);
     await release.getByRole('button', {name: 'Close', exact: true}).click();
@@ -572,8 +588,12 @@ test('the Editor compares a connected PR and runs its project on a local branch'
 
     await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
     await page.getByRole('button', {name: 'Branch: pr/42', exact: true}).click();
-    await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitemradio', {name: 'main', exact: true}).click();
-    await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
+    const mainBranch = page.getByRole('menu', {name: 'Branches'}).getByRole('menuitemradio', {name: 'main', exact: true});
+    // While the panel reads the repository, the menu stays open and its branches cannot be chosen.
+    await expect(async () => {
+        if (await mainBranch.isVisible()) await mainBranch.click({timeout: 1000});
+        await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible({timeout: 3000});
+    }).toPass({timeout: 20000});
     assert.equal(git(client, 'branch', '--show-current'), 'main');
     assert.equal(git(client, 'rev-parse', 'HEAD'), base);
     assert.equal(git(client, 'rev-parse', 'refs/pull/origin/42/head'), head);

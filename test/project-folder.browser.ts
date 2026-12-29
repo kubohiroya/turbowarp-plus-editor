@@ -1045,6 +1045,7 @@ test('reviews, saves and commits only the selected block diff from Local Git', {
     git('fsck', '--no-progress');
 
     // The successful commit has already refreshed the Record history; don't click Refresh to find it.
+    await panel.getByRole('button', {name: 'History', exact: true}).click();
     const record = panel.locator('.twgit-timeline-point[title^="Record only the project edit"]');
     await record.click();
     await expect(record).toHaveAttribute('aria-pressed', 'true');
