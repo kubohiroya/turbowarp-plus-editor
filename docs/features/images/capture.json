@@ -1316,6 +1316,52 @@
         "note": "See capture.json in that repository for how they were taken."
       },
       "note": "Landing page and README figures of the Git panel, which was reorganized in Git 0.42 and later."
+    },
+    {
+      "date": "2026-12-30",
+      "source": "Local production build of this repository, served at https://kubohiroya.github.io/turbowarp-plus-editor/ through a Playwright route",
+      "siteRevision": "9f14303087cf5d5be8c97bf5aae00224aef8bc7e",
+      "guiRevision": "5b8647810331a80b40e920ac064ba46d23db2cd6",
+      "workbenchVersion": "0.101.0",
+      "browser": "Playwright Chromium, headless, Linux, ja-JP and en-US",
+      "images": [
+        "top-editor.png",
+        "en/top-editor.png",
+        "top-stage-window.png",
+        "en/top-stage-window.png",
+        "top-search.png",
+        "en/top-search.png",
+        "top-layout-menu.png",
+        "en/top-layout-menu.png",
+        "free-layout-current.png",
+        "en/free-layout-current.png",
+        "zn-layout.png",
+        "en/zn-layout.png",
+        "n-layout.png",
+        "en/n-layout.png",
+        "project-folder-detail.png",
+        "en/project-folder-detail.png",
+        "readme-messages.png",
+        "en/readme-messages.png"
+      ],
+      "method": "Fictional SB3 files and the ネコのさんぽ / Cat Walk folder made with scripts/guide-captures of kubohiroya/turbowarp-plus-guides-editor@05822bb. top-*: 1200x660 at deviceScaleFactor 2 (stage window 560x380; search and layout menu clipped). Layouts: 1440x1000. project-folder-detail: 1200x700. readme-messages: a 1284x190 viewport clip of the Messages view. No UI text or image pixels altered.",
+      "copied": {
+        "images": [
+          "current-open-folder.png",
+          "en/current-open-folder.png",
+          "media-panes.png",
+          "en/media-panes.png",
+          "plus-workspace-current.png",
+          "en/plus-workspace-current.png",
+          "save-as-dialog.png",
+          "en/save-as-dialog.png",
+          "form-dialog.png",
+          "en/form-dialog.png"
+        ],
+        "from": "kubohiroya/turbowarp-plus-guides-editor@05822bb docs/features/images",
+        "note": "See capture.json in that repository for how they were taken."
+      },
+      "note": "Landing page and README figures. The call graph figures were compared with the current screen and kept."
     }
   ]
 }
