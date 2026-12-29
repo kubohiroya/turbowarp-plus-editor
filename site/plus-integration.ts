@@ -21,6 +21,7 @@ import {attachWindow, attachWorkspaceHub, installWorkspaceHub, undoProvider as w
 
 // The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.
 declare const __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: () => {type: string};
+declare const __TW_PLUS_CHAT_RELAY__: string | null;
 declare const __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__: () => {type: string};
 declare const __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__: (...args: unknown[]) => Promise<unknown>;
 declare const __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__: (...args: unknown[]) => Promise<unknown>;
@@ -82,6 +83,7 @@ import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugge
 import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
 import {mountVariableTable} from '@kubohiroya/turbowarp-plus-editor-variable-table';
 import {connectPairPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/pair-panel';
+import {connectChatPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/chat-panel';
 import {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 
 const {standardLayout, workspaceMinimap} = layoutFlags;
@@ -215,6 +217,20 @@ export const plusPairPanel = (vm, options) => {
     return panel;
 };
 
+/** Chat with collaborators elsewhere, from the Panels menu. Only on the web, whose address the relay and invitations use. */
+export const plusChatPanel = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    const relay = typeof __TW_PLUS_CHAT_RELAY__ === 'undefined' ? null : __TW_PLUS_CHAT_RELAY__;
+    if (!relay || typeof EditorPreload !== 'undefined' || !document?.defaultView || !projectScreenState(vm) ||
+        isTutorialPanelDocument(document)) return undefined;
+    return connectChatPanel(vm, document, {
+        relay,
+        popup: createWebPanelHost('chat', 420, 680),
+        decorate: decorateSurface,
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+    });
+};
+
 /**
  * Build the integration from what it depends on, so a test can hand in its own. The exported
  * `plusIntegration` is this applied to the real package.
@@ -235,6 +251,7 @@ export const createPlusIntegration = ({
     variablePanel = plusVariablePanel,
     palettePanel = plusPalettePanel,
     pairPanel = plusPairPanel,
+    chatPanel = plusChatPanel,
     libraryTab = createPlusLibraryTab({
         view: createPlusLibrary((vm, extensionIds) => suggestPaletteReplacements(vm, extensionIds))
     }),
@@ -275,6 +292,7 @@ export const createPlusIntegration = ({
         const variables = variablePanel(vm, options);
         const palette = palettePanel(vm, options);
         const pair = pairPanel(vm, options);
+        const chat = chatPanel(vm, options);
         // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
         if (variables) {
             offerDebugger(vm, () => {
@@ -283,7 +301,8 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables || palette || pair ? {...host, dispose () {
+        return hub || variables || palette || pair || chat ? {...host, dispose () {
+            chat?.dispose();
             pair?.dispose();
             palette?.dispose();
             variables?.dispose();

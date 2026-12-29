@@ -91,7 +91,13 @@ if (cloudflareGit && ![bffOrigin, proxyOrigin].every(value => {
     const url = value && URL.parse(value);
     return url && url.protocol === 'https:' && url.origin === value;
 })) throw new Error('Cloudflare Git requires both exact HTTPS origins');
+// The relay of the chat panel. Without one the Panels menu does not offer the chat. A local relay can be named for a preview.
+const chatRelay = process.env.TW_PLUS_CHAT_RELAY_ORIGIN || rootRequire('./config/chat-relay.json').origin;
+if (chatRelay && !(URL.parse(chatRelay)?.origin === chatRelay && /^(https:|http:\/\/127\.0\.0\.1(:|$))/.test(chatRelay))) {
+    throw new Error('The chat relay requires an exact HTTPS origin');
+}
 config.plugins.push(new (hostRequire('webpack').DefinePlugin)({
+    __TW_PLUS_CHAT_RELAY__: JSON.stringify(chatRelay ? chatRelay.replace(/^http/, 'ws') : null),
     __TW_PLUS_EDITOR_VERSION__: JSON.stringify(rootRequire('./package.json').version),
     __TW_PLUS_LOCAL_CATALOG__: JSON.stringify(localCatalog),
     __TW_PLUS_GIT_CLOUDFLARE__: JSON.stringify(cloudflareGit),
@@ -346,6 +352,7 @@ config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [
 ]}));
 const globalStyles = layoutGlobalStyleEntries.map(entry => config.resolve.alias[`@kubohiroya/turbowarp-plus-editor-workbench/${entry}$`]);
 globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-pair-programming/styles.css'));
+globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-chat/styles.css'));
 // The block editor's Plus theme is global: its class names are the data editor's plusBlockEditorClassNames.
 globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-extension-data-editor/plus.css'));
 globalStyles.push(config.resolve.alias['@kubohiroya/turbowarp-plus-editor-git/style.css$'], windowsStyles, codeViewsStyles, fontsStyles,
@@ -443,7 +450,7 @@ const {withExtensionLoaderWebpack4} = rootRequire('@kubohiroya/turbowarp-extensi
 const {withBlockEditorWebpack4} = rootRequire('@kubohiroya/turbowarp-extension-data-editor/webpack4');
 const {installPackageExports, packageDirectory} = require('./package-exports.cts');
 installPackageExports(config, rootRequire, [
-    '@kubohiroya/turbowarp-plus-editor-pair-programming',
+    '@kubohiroya/turbowarp-plus-editor-pair-programming', '@kubohiroya/turbowarp-plus-editor-chat',
     '@kubohiroya/turbowarp-extension-loader', '@kubohiroya/turbowarp-extension-security-dialog',
     '@kubohiroya/turbowarp-sb3-save-format', '@kubohiroya/turbowarp-extension-manifest'
 ]);
