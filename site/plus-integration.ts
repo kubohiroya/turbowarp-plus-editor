@@ -22,6 +22,7 @@ import {attachWindow, attachWorkspaceHub, installWorkspaceHub, undoProvider as w
 // The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.
 declare const __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: () => {type: string};
 declare const __TW_PLUS_CHAT_RELAY__: string | null;
+declare const __TW_PLUS_CHAT_INVITATION_PAGE__: string;
 declare const __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__: () => {type: string};
 declare const __TW_PLUS_PROJECT_FOLDER_LOAD_COSTUME__: (...args: unknown[]) => Promise<unknown>;
 declare const __TW_PLUS_PROJECT_FOLDER_LOAD_SOUND__: (...args: unknown[]) => Promise<unknown>;
@@ -217,15 +218,16 @@ export const plusPairPanel = (vm, options) => {
     return panel;
 };
 
-/** Chat with collaborators elsewhere, from the Panels menu. Only on the web, whose address the relay and invitations use. */
+/** Chat with collaborators elsewhere, from the Panels menu. The desktop application invites them to the public editor. */
 export const plusChatPanel = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
     const relay = typeof __TW_PLUS_CHAT_RELAY__ === 'undefined' ? null : __TW_PLUS_CHAT_RELAY__;
-    if (!relay || typeof EditorPreload !== 'undefined' || !document?.defaultView || !projectScreenState(vm) ||
+    if (!relay || !document?.defaultView || !projectScreenState(vm) ||
         isTutorialPanelDocument(document)) return undefined;
     return connectChatPanel(vm, document, {
         relay,
-        popup: createWebPanelHost('chat', 420, 680),
+        page: typeof EditorPreload === 'undefined' ? undefined : __TW_PLUS_CHAT_INVITATION_PAGE__,
+        popup: createDesktopPanelHost('chat', 'twPlusChatPopout', 420, 680) ?? createWebPanelHost('chat', 420, 680),
         decorate: decorateSurface,
         getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
     });

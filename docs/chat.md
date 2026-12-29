@@ -4,7 +4,7 @@
 
 会話・画面・中継サーバーは [`turbowarp-plus-editor-chat`](https://github.com/kubohiroya/turbowarp-plus-editor-chat)、パネルの表示と通知は [Workbench](https://github.com/kubohiroya/turbowarp-plus-editor-workbench) が持ちます。このリポジトリは版の固定、中継サーバーの指定、結線（`site/plus-integration.ts` の `plusChatPanel`）だけを持ちます。
 
-右上のアバターのメニューの「チャットの名前とアイコン」で、自分を表す名前とアイコンを決めます。設定はブラウザーに残ります。アイコンが相手に届くのは、中継サーバーが `turbowarp-plus-editor-chat` 0.1.2 以降のときです。
+右上のアバターのメニューの「チャットの名前とアイコン」で、自分を表す名前とアイコンを決めます。設定はブラウザーに残ります。同時に10の部屋まで入れます。会話を暗号化するかどうかは、中継サーバーの `ENCRYPTION` が許す範囲で、部屋を作る人が選びます。中継サーバーには `turbowarp-plus-editor-chat` 0.2 系を使ってください。0.1 系とは通信の形が違います。
 
 ## 中継サーバー
 
@@ -12,7 +12,11 @@
 
 ローカルの中継サーバーで確かめるときは、ビルド時に `TW_PLUS_CHAT_RELAY_ORIGIN=http://127.0.0.1:<ポート>` を指定します。
 
-Desktop 版では表示しません。招待リンクの宛先になる公開 URL がないためです。
+## Desktop 版
+
+Web 版と同じ部屋で話せます。Desktop 版から送る招待リンクは、`config/chat-relay.json` の `invitationPage`（公開サイトのエディター）を開きます。受け取った招待リンクは、チャットの「招待リンク」の欄に貼り付けます。リンクを押しても Desktop 版は開きません。
+
+中継サーバーの `ALLOWED_ORIGINS` には、Desktop 版のオリジン `tw-editor://.` も必要です。別ウィンドウは、Desktop 側の `chat` の別窓が有効なときに使えます。
 
 ## 切り戻し
 
