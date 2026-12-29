@@ -6,7 +6,7 @@ import {mkdir, mkdtemp, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {chromium, expect, type Page} from '@playwright/test';
-import {lookAt} from './fixtures/front-tab.ts';
+import {lookAt, takesInput} from './fixtures/front-tab.ts';
 import {verifyWebEditor} from '../scripts/site/editor-revision.ts';
 
 const stringify = value => JSON.stringify(value, null, 2) + '\n';
@@ -129,6 +129,9 @@ const appendSayToSource = (blocks: ReturnType<typeof fixture>['project']['target
     Object.assign(blocks, {say_C: block('looks_say', null, 'move_B', {MESSAGE: [1, [10, 'こんにちは']]})});
 };
 
+const editLocks = (page: Page) => page.evaluate(async () =>
+    (await navigator.locks.query()).held!.map(({name}) => name!).filter(name => name.includes(':edit:')));
+
 async function openDeviceFolder(t: TestContext, build: string, folder: string, query = '', observe = false) {
     const args = ['--enable-experimental-web-platform-features', '--enable-unsafe-swiftshader'];
     if (process.platform === 'darwin') args.push('--single-process', '--no-zygote', '--disable-crash-reporter');
@@ -183,6 +186,7 @@ async function openDeviceFolder(t: TestContext, build: string, folder: string, q
     await original.goto(`${origin}${prefix}editor.html?lang=en&twPlusStandardLayout=1${query}`);
     await original.waitForFunction(() => Boolean(window.vm?.runtime.getTargetForStage()));
     const originalProject = await original.evaluate(() => window.vm.toJSON());
+    let locksBefore: string[] = [];
     const openAgain = async () => {
         await original.getByText('File', {exact: true}).click();
         await original.getByRole('button', {name: 'Open from Another Location', exact: true}).click();
@@ -210,10 +214,14 @@ async function openDeviceFolder(t: TestContext, build: string, folder: string, q
             });
             editor.on('download', () => errors.push('Unexpected download'));
         }
+        locksBefore = await editLocks(editor);
         await choose.click();
         return editor;
     };
     const editor = await openAgain();
+    // Just after the folder opens, the tab takes the right to edit it and drops input for a few milliseconds.
+    await expect.poll(async () => (await editLocks(editor)).some(name => !locksBefore.includes(name))).toBe(true);
+    await expect.poll(() => takesInput(editor)).toBe(true);
     return {original, originalProject, editor, openAgain, errors};
 }
 
