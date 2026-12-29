@@ -19,7 +19,7 @@ for (const [provider, reference] of references) {
         await openExtensionLibrary(page);
         await page.getByRole('button', {name: 'TurboWarp Plus', exact: true}).click();
         const section = page.getByRole('region', {name: '公開済みの拡張機能'});
-        await section.getByRole('textbox', {name: 'npm パッケージまたは GitHub Release'}).fill(reference);
+        await section.getByRole('textbox', {name: 'npm パッケージまたは GitHub リポジトリ・Release'}).fill(reference);
         await section.getByRole('button', {name: '確認', exact: true}).click();
         await expect(section.getByText('TurboWarp-Example-Extension', {exact: true})).toBeVisible();
         await expect.poll(() => page.evaluate(id => vm.extensionManager.isExtensionLoaded(id), extensionId)).toBe(false);

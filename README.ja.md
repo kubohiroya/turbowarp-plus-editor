@@ -161,7 +161,7 @@ Named Functions拡張では、コードを書くときにブロックで関数�
 
 Plus Editorでは、コスチューム画像・背景画像・音などの素材ごとに、作品への同梱かHTTPS配信かを選べます。照合済みの素材はキャッシュで再利用できます。紙芝居などの対応拡張を作品に追加すると、外部動画も使えます。 [素材の格納方式](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/#payload-formats)
 
-カメラ・AR・QR・Teachable Machineなどを使うインタラクティブ作品向けに、拡張から操作ボタンやプレビュー、ブロックを追加できます。TypeScriptとファミリーの型付きAPI、npmのライブラリで拡張を作り、コードの保存方式を選び、`sb3-toolchain`で固定・検証できます。[開発者ガイド](https://kubohiroya.github.io/turbowarp-plus-editor/developer-guide/) · [TurboWarp Plusファミリー](https://kubohiroya.github.io/turbowarp-plus-packages/)
+カメラ・AR・QR・Teachable Machineなどを使うインタラクティブ作品向けに、拡張から操作ボタンやプレビュー、ブロックを追加できます。TypeScriptとファミリーの型付きAPI、npmのライブラリで拡張を作り、コードの保存方式を選び、`sb3-toolchain`で固定・検証できます。[TypeScriptで拡張を作るひな型](https://github.com/kubohiroya/turbowarp-extension-template/blob/main/README.ja.md) · [拡張づくり講座（JavaScriptで基礎を学ぶ）](https://kubohiroya.github.io/turbowarp-plus-guides-extension-authoring/) · [公開した拡張を作品に追加する](docs/extension-authoring-ui.md) · [TurboWarp Plusファミリー](https://kubohiroya.github.io/turbowarp-plus-packages/)
 
 制作した作品はSB3で保存でき、Plus拡張を含む単一HTMLとしても書き出せます。書き出し時も拡張コードを記録済みのハッシュと照合し、実行条件を引き継ぎます。[保存と書き出し](https://kubohiroya.github.io/turbowarp-plus-guides-editor/features/save/)
 
