@@ -16,3 +16,7 @@ export const plusTrustedExtensions = Object.freeze({
     catalog: plusTrustedCatalog,
     listDigests: manifest => listTrustedDigests(plusTrustedCatalog, manifest)
 });
+
+/** Where the catalog has an extension now, or undefined when it does not list it. */
+export const catalogExtensionUrl = async (id: string, readCatalog = async (signal: AbortSignal) => (await plusCatalog.read(signal)).catalog) =>
+    parseExtensionCatalog(await readCatalog(AbortSignal.timeout(15000))).find(entry => entry.id === id)?.url;

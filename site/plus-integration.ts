@@ -51,7 +51,7 @@ import getStageControls from '@kubohiroya/turbowarp-plus-editor-workbench/stage-
 import {installImeKeyInput} from '@kubohiroya/turbowarp-plus-editor-workbench/ime-key';
 import {attachBreakpointMenu} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-breakpoints';
 import {connectProjectSearchDocuments} from '@kubohiroya/turbowarp-plus-editor-project-model/project-search-connections';
-import {plusTrustedExtensions} from './trusted-extensions.ts';
+import {catalogExtensionUrl, plusTrustedExtensions} from './trusted-extensions.ts';
 import {addonMessages} from './context-menu-icons/index.ts';
 import {readWebStartupFeatureFlags} from './startup-feature-flags.ts';
 import {connectPaletteVisibility, installHorizontalBlockPalette, suggestPaletteReplacements} from './horizontal-block-palette/index.ts';
@@ -178,8 +178,8 @@ export const plusVariablePanel = (vm, options) => {
     return document?.defaultView && screenState ? connectVariablePanel(vm, document, {
         popup: createDesktopPanelHost('variables', 'twPlusVariablesPopout', 360, 480) ?? createWebPanelHost('variables', 360, 480),
         decorate: decorateSurface, screenState, getLocale,
-        // A list opens in a tab as a table or a tree.
-        mountList: (element, list) => mountVariableTable(element, {vm, getLocale, ...list})
+        // A list opens in a tab as a table or a tree. Declaring its type there may add the extension that has the block.
+        mountList: (element, list) => mountVariableTable(element, {vm, getLocale, extensionUrl: catalogExtensionUrl, ...list})
     }) : undefined;
 };
 
