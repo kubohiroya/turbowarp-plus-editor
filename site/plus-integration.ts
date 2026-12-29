@@ -83,6 +83,7 @@ import {resources as categoryArtwork} from '@tw-plus/gui-block-category-artwork'
 import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugger-panel';
 import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
 import {mountVariableTable} from '@kubohiroya/turbowarp-plus-editor-variable-table';
+import {connectProblemsPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/problems-panel';
 import {connectPairPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/pair-panel';
 import {connectChatPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/chat-panel';
 import {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
@@ -199,6 +200,18 @@ export const plusPalettePanel = (vm, options) => {
     });
 };
 
+/** The errors and warnings of the project in the drawer, a tab or a separate window, from the Panels menu. */
+export const plusProblemsPanel = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    if (!document?.defaultView || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
+    return connectProblemsPanel(vm, document, {
+        popup: createDesktopPanelHost('problems', 'twPlusProblemsPopout', 480, 560) ?? createWebPanelHost('problems', 480, 560),
+        decorate: decorateSurface,
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en',
+        getMessages: () => (document.defaultView as Window & {ScratchBlocks?: {Msg?: Record<string, string>}}).ScratchBlocks?.Msg ?? {}
+    });
+};
+
 /** Pair programming in the drawer, a tab or a separate window, from the Panels menu. It needs the local Git panel. */
 export const plusPairPanel = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
@@ -252,6 +265,7 @@ export const createPlusIntegration = ({
     workspaceHub = plusWorkspaceHub,
     variablePanel = plusVariablePanel,
     palettePanel = plusPalettePanel,
+    problemsPanel = plusProblemsPanel,
     pairPanel = plusPairPanel,
     chatPanel = plusChatPanel,
     libraryTab = createPlusLibraryTab({
@@ -293,6 +307,7 @@ export const createPlusIntegration = ({
         const hub = workspaceHub(vm, options);
         const variables = variablePanel(vm, options);
         const palette = palettePanel(vm, options);
+        const problems = problemsPanel(vm, options);
         const pair = pairPanel(vm, options);
         const chat = chatPanel(vm, options);
         // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
@@ -303,9 +318,10 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables || palette || pair || chat ? {...host, dispose () {
+        return hub || variables || palette || problems || pair || chat ? {...host, dispose () {
             chat?.dispose();
             pair?.dispose();
+            problems?.dispose();
             palette?.dispose();
             variables?.dispose();
             hub?.dispose();
