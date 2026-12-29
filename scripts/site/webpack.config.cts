@@ -98,6 +98,7 @@ if (chatRelay && !(URL.parse(chatRelay)?.origin === chatRelay && /^(https:|http:
 }
 config.plugins.push(new (hostRequire('webpack').DefinePlugin)({
     __TW_PLUS_CHAT_RELAY__: JSON.stringify(chatRelay ? chatRelay.replace(/^http/, 'ws') : null),
+    __TW_PLUS_CHAT_INVITATION_PAGE__: JSON.stringify(rootRequire('./config/chat-relay.json').invitationPage),
     __TW_PLUS_EDITOR_VERSION__: JSON.stringify(rootRequire('./package.json').version),
     __TW_PLUS_LOCAL_CATALOG__: JSON.stringify(localCatalog),
     __TW_PLUS_GIT_CLOUDFLARE__: JSON.stringify(cloudflareGit),
