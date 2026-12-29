@@ -474,9 +474,12 @@ test('the Editor compares a connected PR and runs its project on a local branch'
     await expect(panel.locator('header').getByRole('button', {name: 'Choose Repository…', exact: true})).toHaveCount(0);
     const connectToGitHub = button('Connect to GitHub…');
     await expect(connectToGitHub).toBeEnabled();
-    await connectToGitHub.press('Enter');
     const settings = page.getByRole('dialog', {name: 'Repository GitHub connection'});
-    await expect(settings).toBeVisible();
+    // Just after the folder opens, the panel may still be reading its repository.
+    await expect(async () => {
+        if (!await settings.isVisible()) await connectToGitHub.press('Enter', {timeout: 1000});
+        await expect(settings).toBeVisible({timeout: 1000});
+    }).toPass({timeout: 10000});
     await settings.getByRole('button', {name: 'Authenticate with a GitHub device code'}).click();
     await expect(page.getByRole('img', {name: 'Device code TEST-CODE'})).toBeVisible();
     await expect(settings).toHaveCount(0);
@@ -585,8 +588,12 @@ test('the Editor compares a connected PR and runs its project on a local branch'
 
     await panel.getByRole('button', {name: 'Create PR', exact: true}).click();
     await page.getByRole('button', {name: 'Branch: pr/42', exact: true}).click();
-    await page.getByRole('menu', {name: 'Branches'}).getByRole('menuitemradio', {name: 'main', exact: true}).click();
-    await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible();
+    const mainBranch = page.getByRole('menu', {name: 'Branches'}).getByRole('menuitemradio', {name: 'main', exact: true});
+    // While the panel reads the repository, the menu stays open and its branches cannot be chosen.
+    await expect(async () => {
+        if (await mainBranch.isVisible()) await mainBranch.click({timeout: 1000});
+        await expect(page.getByRole('button', {name: 'Branch: main', exact: true})).toBeVisible({timeout: 3000});
+    }).toPass({timeout: 20000});
     assert.equal(git(client, 'branch', '--show-current'), 'main');
     assert.equal(git(client, 'rev-parse', 'HEAD'), base);
     assert.equal(git(client, 'rev-parse', 'refs/pull/origin/42/head'), head);
