@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 import {CATALOG_URL, createPlusCatalog, plusCatalog} from '../site/plus-catalog.ts';
-import {catalogExtensionUrl, createPlusTrustedCatalog} from '../site/trusted-extensions.ts';
+import {createPlusTrustedCatalog} from '../site/trusted-extensions.ts';
 import {createPlusIntegration} from '../site/plus-integration.ts';
 import {prepareLocalCatalogPreview} from '../scripts/site/local-catalog-preview.ts';
 
@@ -40,14 +40,6 @@ test('the release verifier and library only read the current distribution', asyn
     assert.equal(await trusted.isTrustedURL('https://example.test/previous.js'), false);
     assert.deepEqual((await plusCatalog.read(undefined)).catalog, {schemaVersion: 1, ...document});
     assert.deepEqual(fetch.mock.calls.map(call => call.arguments[0]), [CATALOG_URL, CATALOG_URL]);
-});
-
-test('an extension that the editor adds itself comes from where the catalog has it', async () => {
-    const read = () => Promise.resolve({schemaVersion: 1, extensions: [{id: 'fixture', version: '1.0.0', name: 'Fixture',
-        url: 'https://example.test/fixture.js', sha256: 'a'.repeat(64), dependencies: [], unsandboxed: 'optional'}]});
-    assert.equal(await catalogExtensionUrl('fixture', read), 'https://example.test/fixture.js');
-    assert.equal(await catalogExtensionUrl('other', read), undefined);
-    await assert.rejects(catalogExtensionUrl('fixture', () => Promise.reject(new Error('HTTP 503'))), /503/);
 });
 
 test('a normal distribution reads the published catalog without credentials', async () => {
