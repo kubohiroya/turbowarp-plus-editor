@@ -139,24 +139,29 @@ test('the real project loader retains the wait cursor through its host continuat
     await page.goto('editor.html?lang=en');
     await page.waitForFunction(() => window.vm?.editingTarget && window.ScratchBlocks?.getMainWorkspace());
     await expect(page.locator('[data-tw-plus-wait-cursor]')).toHaveCount(0);
-    const cursor = await page.evaluate(async () => {
+    // Only the element under the pointer takes the cursor. The menu bar stays while a project loads.
+    const pointer = {x: 700, y: 20};
+    await page.mouse.move(pointer.x, pointer.y);
+    const shown = () => page.evaluate(({x, y}) => getComputedStyle(document.elementFromPoint(x, y)).cursor, pointer);
+    expect(await shown()).not.toBe('wait');
+    const cursor = await page.evaluate(async ({x, y}) => {
         const vm = window.vm;
+        const shown = () => getComputedStyle(document.elementFromPoint(x, y)).cursor;
         let loading;
-        const onLoaded = () => {loading = getComputedStyle(document.body).cursor;};
+        const onLoaded = () => {loading = shown();};
         vm.runtime.on('PROJECT_LOADED', onLoaded);
         try {
             await vm.loadProject(vm.toJSON());
-            const continuation = getComputedStyle(document.body).cursor;
-            const firstFrame = await new Promise(resolve => requestAnimationFrame(() =>
-                resolve(getComputedStyle(document.body).cursor)));
+            const continuation = shown();
+            const firstFrame = await new Promise(resolve => requestAnimationFrame(() => resolve(shown())));
             return {loading, continuation, firstFrame};
         } finally {
             vm.runtime.removeListener('PROJECT_LOADED', onLoaded);
         }
-    });
+    }, pointer);
     expect(cursor).toEqual({loading: 'wait', continuation: 'wait', firstFrame: 'wait'});
     await expect(page.locator('[data-tw-plus-wait-cursor]')).toHaveCount(0);
-    await expect(page.locator('body')).not.toHaveCSS('cursor', 'wait');
+    expect(await shown()).not.toBe('wait');
 });
 
 test('code view order and rearrangement preview preserve script connections and support undo', async ({page}) => {
