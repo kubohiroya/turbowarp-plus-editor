@@ -132,7 +132,9 @@ const appendSayToSource = (blocks: ReturnType<typeof fixture>['project']['target
 async function openDeviceFolder(t: TestContext, build: string, folder: string, query = '', observe = false) {
     const args = ['--enable-experimental-web-platform-features', '--enable-unsafe-swiftshader'];
     if (process.platform === 'darwin') args.push('--single-process', '--no-zygote', '--disable-crash-reporter');
-    const browser = await chromium.launch({headless: true, args});
+    // Without a UTF-8 locale, Chromium on Linux cannot open files with Japanese names.
+    const env = process.platform === 'linux' ? {...process.env as Record<string, string>, LC_ALL: 'C.UTF-8'} : undefined;
+    const browser = await chromium.launch({headless: true, args, env});
     t.after(() => browser.close());
     const context = await browser.newContext({viewport: {width: 1280, height: 920}});
     await context.route('**/*', async route => {
@@ -262,13 +264,15 @@ for (const restoreEnabled of [true, false]) test(restoreEnabled ?
     const localGit = page.getByRole('tab', {name: 'Local Git', exact: true});
     const panel = page.locator('.twgit-panel');
     const historyView = panel.getByRole('button', {name: 'Commit', exact: true});
-    const panelCommit = panel.getByRole('button', {name: /^Past project, /});
+    // The timeline is folded, so the path above the changes names the opened commit.
+    const panelCommit = panel.getByRole('navigation', {name: 'Where the shown changes belong', exact: true})
+        .getByRole('listitem').filter({hasText: 'Past project'});
     const addedScript = panel.getByRole('region', {name: 'Changes by project element'})
         .getByRole('button', {name: 'Code: 1 change Added Committed', exact: true}).first();
     await pastCommit.click();
     await expect(localGit).toHaveAttribute('aria-selected', 'true');
     await expect(historyView).toHaveAttribute('aria-expanded', 'true');
-    await expect(panelCommit).toHaveAttribute('aria-pressed', 'true');
+    await expect(panelCommit).toContainText(past.slice(0, 8));
     await expect(addedScript).toBeInViewport();
     await panel.getByRole('button', {name: 'Commit', exact: true}).click();
     await pastCommit.press('Enter');
