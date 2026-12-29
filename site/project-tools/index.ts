@@ -64,7 +64,7 @@ export const {projectScreenState, canStartSpriteDrag, canSelectStageSprite, load
     isProjectLoading, subscribeProjectLoad,
     projectSaveName, setProjectSaveName, createFolderFromCurrentProject, projectFileActions, projectCreation,
     renderFileMenu, projectToolsOwnKeyEvent, bindProjectCatalogFolder, projectCatalog, projectFileOpened, cacheManagerProject,
-    projectFormatSource, prepareProjectSb3Save, bindAssetPublication} = tools;
+    projectFormatSource, prepareProjectSb3Save, projectSb3Saved, bindAssetPublication} = tools;
 export const installProjectToolsHost: typeof tools.installProjectToolsHost = (vm, settings = {}, ...args) => {
     // The packages below use these parts of the VM, so they come first.
     installHostServices(vm);

@@ -18,7 +18,7 @@ import {createSpriteInfoAdapter} from '@kubohiroya/turbowarp-plus-editor-sprite-
 import '@kubohiroya/turbowarp-plus-editor-sprite-panes/sprite-properties.css';
 import {createFileMenuItem as createIconFileMenuItem} from '@kubohiroya/turbowarp-plus-editor-workbench/extension-file-menu';
 import {canSelectStageSprite, canStartSpriteDrag, projectCatalog, projectCreation, projectFileActions, projectFileOpened, loadedProjectTitle, restoreProjectTitle,
-    prepareProjectSb3Save as prepareToolsSave} from '../project-tools/index.ts';
+    prepareProjectSb3Save as prepareToolsSave, projectSb3Saved} from '../project-tools/index.ts';
 import {withWaitCursor} from '@kubohiroya/turbowarp-plus-editor-workbench/busy-cursor';
 import {extendProjectSaver as extendSaver} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-project-save';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
@@ -288,7 +288,7 @@ export const keepEditorPathInFullscreen = true;
 export const loadProjectUrl = typeof EditorPreload === 'undefined' ?
     load => withWaitCursor([document], () => load(fetchProjectUrl)) : undefined;
 export const extendProjectSaver = (ProjectSaver, downloadBlob) => extendSaver(ProjectSaver, downloadBlob,
-    {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu});
+    {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu, saved: projectSb3Saved});
 
 const projectFileTypes = [
     {description: 'Scratch 3 Project', accept: {'*/*': ['.sb3']}},
