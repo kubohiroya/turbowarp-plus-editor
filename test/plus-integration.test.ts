@@ -143,6 +143,33 @@ test('PE-02: the workspace hub is installed with the extension host for the same
     assert.deepEqual(calls, ['hub', 'host']);
 });
 
+test('making one project together stays off without its startup argument, and needs the workspace hub (#1073)', async () => {
+    const {readWebStartupFeatureFlags} = await import('../config/web-startup-feature-flags.ts');
+    for (const search of ['', '?twPlusCoCreation=', '?twPlusCoCreation=0', '?twPlusCoCreation=true', '?twPlusCoCreationJoin=rear']) {
+        assert.equal(readWebStartupFeatureFlags(search).coCreation, false, search);
+    }
+    assert.equal(readWebStartupFeatureFlags('?twPlusCoCreation=1').coCreation, true);
+    for (const connected of [true, false]) {
+        const calls: string[] = [];
+        const integration = createPlusIntegration({
+            mountEditor: () => null,
+            registerGuide: () => true,
+            actorState: {register: () => null, attach: async () => null},
+            installExtensionHost: () => ({dispose: () => calls.push('host disposed')}),
+            workspaceHub: () => {
+                calls.push('hub');
+                return connected ? {dispose: () => calls.push('hub disposed')} : undefined;
+            },
+            coCreationPanel: () => {
+                calls.push('together');
+                return {dispose: () => calls.push('together disposed')};
+            }
+        });
+        (integration.installExtensionHost({}, {}) as {dispose(): void}).dispose();
+        assert.deepEqual(calls, connected ? ['hub', 'together', 'together disposed', 'hub disposed', 'host disposed'] : ['hub', 'host disposed']);
+    }
+});
+
 test('PE-06: a page without the GUI store connects nothing and the extension host is returned as it is', async () => {
     const {plusWorkspaceHub} = await import('../site/plus-integration.ts');
     assert.equal(plusWorkspaceHub({}, {document: {defaultView: {}} as unknown as Document}), undefined);

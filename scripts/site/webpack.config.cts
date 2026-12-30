@@ -242,6 +242,15 @@ config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [{
     // Served byte for byte as npm published it: the minifier would rewrite it and move its notices.
     info: {minimized: true}
 }]}));
+// Making one project together (#1073). Its QR code reader is a WebAssembly file of its own, fetched when a camera is
+// first used, from the path site/plus-integration.ts names.
+const coCreationEntry = rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-co-creation');
+const coCreationSource = path.dirname(coCreationEntry);
+config.resolve.alias['@kubohiroya/turbowarp-plus-editor-co-creation$'] = coCreationEntry;
+config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [{
+    from: rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-co-creation/zxing_reader.wasm'),
+    to: 'static/co-creation/zxing_reader.wasm'
+}]}));
 // The layout and the project search read projects through this package. Webpack 4 does not read
 // package exports, so each subpath needs an alias, and its modules need the transpilation below. The
 // subpaths are read from the manifest, as for the windows below, so a new one cannot be left out.
@@ -424,7 +433,7 @@ config.module.rules.push({
 config.module.rules.push({test: /\.jsx?$/, include: [
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
-    projectModelSource, windowsSource, spritePanesSource, ...historySources, testRunSource, actorStateSource, workspaceHubSource,
+    projectModelSource, windowsSource, spritePanesSource, ...historySources, testRunSource, actorStateSource, workspaceHubSource, coCreationSource,
     ...(projectUnpackEntry ? [path.dirname(projectUnpackEntry), projectUnpackHashSource] : []),
     ...(repositoryCreation ? [path.dirname(repositorySeedEntry)] : [])
 ],

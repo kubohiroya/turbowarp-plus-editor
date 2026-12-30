@@ -88,6 +88,7 @@
     "@kubohiroya/turbowarp-plus-editor-actor-state": "0.1.4",
     "@kubohiroya/turbowarp-plus-editor-auth": "0.5.6",
     "@kubohiroya/turbowarp-plus-editor-chat": "0.2.0",
+    "@kubohiroya/turbowarp-plus-editor-co-creation": "0.3.0",
     "@kubohiroya/turbowarp-plus-editor-code-views": "0.52.3",
     "@kubohiroya/turbowarp-plus-editor-fonts": "0.1.5",
     "@kubohiroya/turbowarp-plus-editor-git": "0.53.0",
@@ -130,7 +131,7 @@
     "@kubohiroya/turbowarp-plus-editor-guide": "0.20.8",
     "@kubohiroya/turbowarp-plus-editor-recorder": "0.1.1",
     "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.10",
-    "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.2.8",
+    "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.3.1",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
     "@turbowarp/jszip": "^3.12.0"
   },

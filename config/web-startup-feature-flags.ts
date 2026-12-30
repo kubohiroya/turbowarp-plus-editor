@@ -31,6 +31,7 @@ export function readWebStartupFeatureFlags(search = '', newLayout = null) {
         twPlusWorkspaceMinimap: params.get('twPlusWorkspaceMinimap'),
         twPlusStageCodePrewarm: params.get('twPlusStageCodePrewarm'),
         twPlusSaveWorkspace: params.get('twPlusSaveWorkspace'),
-        twPlusNewProjectSb3Format: params.get('twPlusNewProjectSb3Format')
+        twPlusNewProjectSb3Format: params.get('twPlusNewProjectSb3Format'),
+        twPlusCoCreation: params.get('twPlusCoCreation')
     });
 }
