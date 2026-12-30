@@ -86,7 +86,7 @@ test('a disposed Plus view does not navigate or update its parent after a delaye
     const {setExtensionAuthoringHost} = require('@kubohiroya/turbowarp-extension-loader/scratch-vm');
     const {vm, loaded} = fixture();
     let finish;
-    setExtensionAuthoringHost(vm, {configure: () => new Promise(resolve => { finish = resolve; })});
+    setExtensionAuthoringHost(vm, {inspect: async () => null, configure: () => new Promise(resolve => { finish = resolve; })});
     const callbacks = [];
     const PlusLibrary = createPlusLibrary(() => callbacks.push('suggest'));
     const view = new PlusLibrary({vm, locale: 'en', permissions,
@@ -129,7 +129,7 @@ test('the screen\'s answer configures exactly the chosen rows, with the form it 
     const {vm, loaded} = fixture();
     loaded.add('base');
     const requests = [];
-    setExtensionAuthoringHost(vm, {configure: async received => {
+    setExtensionAuthoringHost(vm, {inspect: async () => null, configure: async received => {
         requests.push(...received);
         for (const request of received) loaded.add(request.id);
     }});
@@ -209,7 +209,7 @@ test('the library hands retryable failures to the review and its retry repeats t
     const {LoaderError} = require('@kubohiroya/turbowarp-extension-loader');
     const {vm} = fixture();
     const attempts = [];
-    setExtensionAuthoringHost(vm, {configure: async received => {
+    setExtensionAuthoringHost(vm, {inspect: async () => null, configure: async received => {
         attempts.push(received.map(request => [request.id, request.execution, request.distribution]));
         if (attempts.length === 1) throw new LoaderError('TIMEOUT', 'The operation timed out');
     }});
@@ -241,7 +241,7 @@ test('the library hands refusal codes and messages to the review as non-retryabl
     ]) {
         const {vm} = fixture();
         let calls = 0;
-        setExtensionAuthoringHost(vm, {configure: async () => { calls++; throw error; }});
+        setExtensionAuthoringHost(vm, {inspect: async () => null, configure: async () => { calls++; throw error; }});
         const {view, callbacks} = retryView(vm);
         await view.handleComplete(new Map([['base', {execution: 'unsandboxed', loading: 'embedded-data'}]]));
         assert.deepEqual(view.state.failure, {code: error.code || 'LOAD_FAILED', message: error.message,
