@@ -6,6 +6,7 @@ import React from 'react';
 import {PairProgrammingControls} from './lib/tw-plus-pair-programming.ts';
 import '@kubohiroya/turbowarp-plus-editor-pair-programming/styles.css';
 import '@kubohiroya/turbowarp-plus-editor-chat/styles.css';
+import '@kubohiroya/turbowarp-plus-editor-server-compiler/styles.css';
 import {connect} from 'react-redux';
 import {injectIntl} from 'react-intl';
 import PaintFontsButton from '@kubohiroya/turbowarp-plus-editor-fonts/paint-fonts-button';

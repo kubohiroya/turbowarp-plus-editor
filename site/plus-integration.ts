@@ -84,6 +84,8 @@ import {offerDebugger} from '@kubohiroya/turbowarp-plus-editor-workbench/debugge
 import {connectVariablePanel} from '@kubohiroya/turbowarp-plus-editor-workbench/variable-panel';
 import {mountVariableTable} from '@kubohiroya/turbowarp-plus-editor-variable-table';
 import {connectProblemsPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/problems-panel';
+import {connectServerCompilerPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/server-compiler-panel';
+import {mountServerCompiler} from '@kubohiroya/turbowarp-plus-editor-server-compiler';
 import {connectPairPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/pair-panel';
 import {connectChatPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/chat-panel';
 import {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
@@ -212,6 +214,20 @@ export const plusProblemsPanel = (vm, options) => {
     });
 };
 
+/** Converting the project into a program for a server, in the drawer, a tab or a separate window, from the Panels menu. */
+export const plusServerCompilerPanel = (vm, options) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    if (!document?.defaultView || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
+    return connectServerCompilerPanel(vm, document, {
+        mountCompiler: mountServerCompiler,
+        getTitle: () => (document.defaultView as {ReduxStore?: HubStore}).ReduxStore?.getState().scratchGui.projectTitle,
+        popup: createDesktopPanelHost('server-compiler', 'twPlusServerCompilerPopout', 480, 720) ??
+            createWebPanelHost('server-compiler', 480, 720),
+        decorate: decorateSurface,
+        getLocale: () => options?.getLocale?.() ?? options?.locale ?? 'en'
+    });
+};
+
 /** Pair programming in the drawer, a tab or a separate window, from the Panels menu. It needs the local Git panel. */
 export const plusPairPanel = (vm, options) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
@@ -266,6 +282,7 @@ export const createPlusIntegration = ({
     variablePanel = plusVariablePanel,
     palettePanel = plusPalettePanel,
     problemsPanel = plusProblemsPanel,
+    serverCompilerPanel = plusServerCompilerPanel,
     pairPanel = plusPairPanel,
     chatPanel = plusChatPanel,
     libraryTab = createPlusLibraryTab({
@@ -308,6 +325,7 @@ export const createPlusIntegration = ({
         const variables = variablePanel(vm, options);
         const palette = palettePanel(vm, options);
         const problems = problemsPanel(vm, options);
+        const serverCompiler = serverCompilerPanel(vm, options);
         const pair = pairPanel(vm, options);
         const chat = chatPanel(vm, options);
         // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
@@ -318,9 +336,10 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables || palette || problems || pair || chat ? {...host, dispose () {
+        return hub || variables || palette || problems || serverCompiler || pair || chat ? {...host, dispose () {
             chat?.dispose();
             pair?.dispose();
+            serverCompiler?.dispose();
             problems?.dispose();
             palette?.dispose();
             variables?.dispose();
