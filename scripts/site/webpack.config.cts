@@ -354,6 +354,7 @@ config.plugins.push(new (hostRequire('copy-webpack-plugin'))({patterns: [
 const globalStyles = layoutGlobalStyleEntries.map(entry => config.resolve.alias[`@kubohiroya/turbowarp-plus-editor-workbench/${entry}$`]);
 globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-pair-programming/styles.css'));
 globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-chat/styles.css'));
+globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-plus-editor-server-compiler/styles.css'));
 // The block editor's Plus theme is global: its class names are the data editor's plusBlockEditorClassNames.
 globalStyles.push(rootRequire.resolve('@kubohiroya/turbowarp-extension-data-editor/plus.css'));
 globalStyles.push(config.resolve.alias['@kubohiroya/turbowarp-plus-editor-git/style.css$'], windowsStyles, codeViewsStyles, fontsStyles,
