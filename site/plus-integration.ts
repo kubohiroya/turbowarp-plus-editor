@@ -10,6 +10,7 @@ import './styles/preview-reload.css';
 import {
     mountDocumentEditor, registerDocumentSourceRootHatShape, type ExternalEditorPort
 } from '@kubohiroya/turbowarp-plus-editor-document-editor';
+import {installHostServices} from '@kubohiroya/turbowarp-extension-loader/scratch-vm/runtime';
 import {stageRuntime} from './extension-host/builtins.ts';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-plus-editor-guide/host';
@@ -355,10 +356,12 @@ export const createPlusIntegration = ({
         // workspaceUpdate listener and remove it on dispose, which passes EventEmitter's default
         // limit of 10 at startup. Raise it, but keep a finite limit so a real leak still warns.
         vm.setMaxListeners?.(30);
-        registerGuide(vm);
+        installHostServices(vm);
+        const offer = stageRuntime?.editorExtensions(vm)?.offer;
+        registerGuide(vm, offer);
         stageRuntime?.registerStage(vm, options?.getLocale ?? (() => options?.locale));
         // Registered before a project loads, so a project that uses the actor-state blocks finds them.
-        actorState.register(vm, {getLocale: options?.getLocale ?? (() => options?.locale)});
+        actorState.register(vm, {offer, getLocale: options?.getLocale ?? (() => options?.locale)});
         const host = installExtensionHost(vm, options);
         const hub = workspaceHub(vm, options);
         const variables = variablePanel(vm, options);
@@ -480,7 +483,6 @@ export const createPlusIntegration = ({
             requestTutorialLayout: isCurrent => requestTutorialLayout(layoutPreference, hostDocument, locale,
                 enabled => prepareLayoutChange(vm, enabled, locale, hostDocument), isCurrent)}));
         stageRuntime?.stageController(vm)?.attach(locale).catch(error => console.error(error));
-        // The actor-state blocks are in every palette, in the editor's language; the package owns them.
         // With Scratch Blocks, a hat it writes into the shown workspace can be undone.
         actorState.attach(vm, {locale, getBlockly}).catch(error => console.error(error));
         attached.push(attachAssetContextMenuIcons(hostDocument, getMessages));

@@ -23,7 +23,7 @@ import {registerPackagedBuiltins} from './builtins.ts';
 export const installPlusExtensionHost = (vm, {embeddedProjectData = false, ...options}: Record<string, unknown> = {}) => {
     installHostServices(vm);
     useFastRendererReadback(vm);
-    // The built-in extensions are registered before the project loads, as in the editor.
+    // Host extensions are offered before the project loads, as in the editor.
     registerPackagedBuiltins(vm, typeof options.locale === 'string' ? options.locale : 'en');
     // No authoring controller is supplied: a built HTML plays a project, and the library that would
     // add an extension to one is not in it. That absence is what keeps the controller, and the
