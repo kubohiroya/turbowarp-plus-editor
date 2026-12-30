@@ -301,6 +301,12 @@ Everything below is on by default. Add the parameter to Plus Editor URL and relo
 | `twPlusLocalGit=0` | Hide the Local Git panel |
 | `twPlusExtensionLoader=0` | Turn off the Plus extension loader and its approval UI |
 
+This one is still being checked, so it is off by default.
+
+| Parameter | Effect |
+| --- | --- |
+| `twPlusCoCreation=1` | Add a panel to the Panels menu for two people in the same room to make one project together ([details, in Japanese](docs/co-creation.md)) |
+
 ## How Plus Editor is built
 
 This repository holds no editor fork of its own. It builds Plus Editor from pinned upstream sources and from family packages published on npm, and the `scratch-gui` fork only carries the sockets they plug into.

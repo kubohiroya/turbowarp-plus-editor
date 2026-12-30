@@ -17,7 +17,7 @@ import {attachRecorder} from '@kubohiroya/turbowarp-plus-editor-recorder';
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
-import {attachWindow, attachWorkspaceHub, installWorkspaceHub, undoProvider as workspaceHubUndo, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
+import {attachWindow, attachWorkspaceHub, coCreationRoom, installWorkspaceHub, shareSessionOf, undoProvider as workspaceHubUndo, sharedScriptClipboard, PACKAGE_VERSION as WORKSPACE_HUB_VERSION} from '@kubohiroya/turbowarp-plus-editor-workspace-hub';
 
 // The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.
 declare const __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: () => {type: string};
@@ -88,10 +88,13 @@ import {connectServerCompilerPanel} from '@kubohiroya/turbowarp-plus-editor-work
 import {mountServerCompiler} from '@kubohiroya/turbowarp-plus-editor-server-compiler';
 import {connectPairPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/pair-panel';
 import {connectChatPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/chat-panel';
+import {connectCoCreationPanel} from '@kubohiroya/turbowarp-plus-editor-workbench/co-creation-panel';
+import {showNotice} from '@kubohiroya/turbowarp-plus-editor-workbench/project-notice';
+import {ARGUMENTS as CO_CREATION_ARGUMENTS, createCoCreationHome, createDecoder, withoutJoin} from '@kubohiroya/turbowarp-plus-editor-co-creation';
 import {openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 
 const {standardLayout, workspaceMinimap} = layoutFlags;
-const {paletteDeletePreview, paletteCategoryReorder, horizontalBlockPalette, localGit, gitRestoreVersion} =
+const {paletteDeletePreview, paletteCategoryReorder, horizontalBlockPalette, localGit, gitRestoreVersion, coCreation} =
     readWebStartupFeatureFlags(typeof window === 'undefined' ? '' : window.location.search);
 
 export const BLOCK_EDITOR_MODAL = 'blockEditorModal';
@@ -263,6 +266,41 @@ export const plusChatPanel = (vm, options) => {
 };
 
 /**
+ * Making one project together with a friend in the same room, from the Panels menu (#1073). It is off unless the address
+ * has `twPlusCoCreation=1`. Call it after the workspace hub is installed for the VM: the rooms are the hub's.
+ */
+export const plusCoCreationPanel = (vm, options, enabled = coCreation) => {
+    const document: Document | undefined = options?.document ?? globalThis.document;
+    const view = document?.defaultView;
+    if (!enabled || !view || !projectScreenState(vm) || isTutorialPanelDocument(document)) return undefined;
+    const getLocale = () => options?.getLocale?.() ?? options?.locale ?? 'en';
+    // The friend opens the editor alone, without this page's project. The desktop application sends them to the public editor.
+    const editor = new URL(typeof EditorPreload === 'undefined' ? view.location.pathname : __TW_PLUS_CHAT_INVITATION_PAGE__, view.location.href);
+    editor.searchParams.set('twPlusCoCreation', '1');
+    const address = view.location.href;
+    const home = createCoCreationHome({
+        vm, document, address, editorAddress: editor.href,
+        hub: {coCreationRoom, shareSessionOf},
+        // The positioned element around the code area; there is none while another tab covers it.
+        container: () => document.querySelector<HTMLElement>('.injectionDiv')?.offsetParent ?? null,
+        locale: getLocale,
+        notice: text => {showNotice(document, text, {locale: getLocale()});},
+        // scripts/site/webpack.config.cts copies the pinned reader to this path.
+        decode: createDecoder(new URL('static/co-creation/zxing_reader.wasm', document.baseURI)),
+        log: (message, detail) => console.warn(`[co-creation] ${message}`, detail)
+    });
+    // The request to join counts once: a reload does not ask again.
+    if (new URL(address).searchParams.has(CO_CREATION_ARGUMENTS.join)) {
+        view.history.replaceState(view.history.state, '', withoutJoin(address));
+    }
+    const panel = connectCoCreationPanel(vm, document, {mountCoCreation: home.mount, getLocale});
+    return {dispose() {
+        panel.dispose();
+        home.dispose();
+    }};
+};
+
+/**
  * Build the integration from what it depends on, so a test can hand in its own. The exported
  * `plusIntegration` is this applied to the real package.
  * @param {object} dependencies `mountEditor` and the services below.
@@ -285,6 +323,7 @@ export const createPlusIntegration = ({
     serverCompilerPanel = plusServerCompilerPanel,
     pairPanel = plusPairPanel,
     chatPanel = plusChatPanel,
+    coCreationPanel = plusCoCreationPanel,
     libraryTab = createPlusLibraryTab({
         view: createPlusLibrary((vm, extensionIds) => suggestPaletteReplacements(vm, extensionIds))
     }),
@@ -328,6 +367,7 @@ export const createPlusIntegration = ({
         const serverCompiler = serverCompilerPanel(vm, options);
         const pair = pairPanel(vm, options);
         const chat = chatPanel(vm, options);
+        const together = hub ? coCreationPanel(vm, options) : undefined;
         // The Panels menu lists the debugger even while its add-on is off, and turns it on for this page and later ones.
         if (variables) {
             offerDebugger(vm, () => {
@@ -336,7 +376,8 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables || palette || problems || serverCompiler || pair || chat ? {...host, dispose () {
+        return hub || variables || palette || problems || serverCompiler || pair || chat || together ? {...host, dispose () {
+            together?.dispose();
             chat?.dispose();
             pair?.dispose();
             serverCompiler?.dispose();
