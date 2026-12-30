@@ -57,6 +57,13 @@ for (const hasBlocks of [false, true]) {
                 const blocks = vm.editingTarget.blocks;
                 return blocks.getScripts().map(id => blocks.getBlock(id).opcode);
             })).toContain('motion_movesteps');
+            // The VM hears of the new block first and of where it was dropped a moment later.
+            await expect.poll(() => page.evaluate(() => {
+                const {blocks} = vm.editingTarget;
+                const {id, x, y} = blocks.getBlock(blocks.getScripts()[0]);
+                const at = globalThis.ScratchBlocks.getMainWorkspace().getBlockById(id)?.getRelativeToSurfaceXY();
+                return Boolean(at) && Math.round(at.x) === Math.round(x) && Math.round(at.y) === Math.round(y);
+            })).toBe(true);
         }
         const before = await projectState(page);
         if (hasBlocks) {
