@@ -1,12 +1,13 @@
-:global([class*="gui_blocks-wrapper_"]):has(:global([data-horizontal-block-palette])) + :global([class*="gui_extension-button-container_"]) {
+/* Code Views marks the box of the code area. A `:has()` rule here would make the browser check every block. */
+:global([data-plus-horizontal-palette]) + :global([class*="gui_extension-button-container_"]) {
     inset: 1px auto auto 1px;
     width: var(--plus-extension-button-width, 3.75rem);
     height: 50px;
     box-sizing: border-box;
 }
-:global([class*="gui_blocks-wrapper_"]):has(:global([data-horizontal-block-palette])) + :global([class*="gui_extension-button-container_"])::before {
+:global([data-plus-horizontal-palette]) + :global([class*="gui_extension-button-container_"])::before {
     display: none;
 }
-:global([class*="gui_blocks-wrapper_"]):has(:global([data-horizontal-block-palette])) > :global(.sa-flyout-placeHolder) {
+:global([data-plus-horizontal-palette]) > :global(.sa-flyout-placeHolder) {
     display: none !important;
 }

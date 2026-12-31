@@ -1,0 +1,5 @@
+/* Replaces the add-on's own rule for the sprites. That one starts with a part of a class name, so any changed class
+   around the workspace, such as when a menu opens, made the browser style every block again. */
+[data-plus-sprite-list] div[class*="delete-button_delete-button_"] {
+  display: none;
+}

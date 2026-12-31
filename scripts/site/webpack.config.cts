@@ -345,6 +345,8 @@ for (const request of ['./generated/addon-manifests', '../generated/addon-manife
 }
 config.resolve.alias['@tw-plus/upstream-addon-manifests$'] =
     path.join(gui, 'src', 'addons', 'generated', 'addon-manifests.js');
+// The only add-on with a file of this name is hide-delete-button.
+config.resolve.alias['./sprites.css$'] = path.join(siteSource, 'styles', 'hide-delete-button.css');
 const backpackSurface = path.join(siteSource, 'editor-backpack');
 config.resolve.alias['@tw-plus/backpack-window-host$'] = path.join(backpackSurface, 'window-host.ts');
 const layoutRequire = createRequire(workbenchEntry);
