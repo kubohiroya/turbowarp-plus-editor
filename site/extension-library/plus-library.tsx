@@ -1,4 +1,5 @@
 import {withPaletteExtensionActivation} from '@kubohiroya/turbowarp-plus-editor-code-views/palette-category-visibility';
+import {editorLibraryItems, currentCatalogCategory} from '@kubohiroya/turbowarp-plus-editor-workbench/palette-panel';
 import {createCatalogLibrary} from '@kubohiroya/turbowarp-extension-security-dialog/catalog-library';
 import {resolvePublishedExtension} from '@kubohiroya/sb3-toolchain/web-distribution';
 import {getExtensionAuthoringHost} from '@kubohiroya/turbowarp-extension-loader/scratch-vm';
@@ -12,7 +13,7 @@ import loadPlusExtensions from './load-extensions.ts';
 
 export {reviewRows} from '@kubohiroya/turbowarp-extension-security-dialog/catalog-library';
 export const createPlusLibrary = (onExtensionsEnabled?: (vm: object, extensionIds: readonly string[]) => void) =>
-    createCatalogLibrary({catalog: plusCatalog, readSettings: readPlusCatalogSettings,
+    createCatalogLibrary({catalog: plusCatalog, localItems: editorLibraryItems, initialCategory: currentCatalogCategory, readSettings: readPlusCatalogSettings,
         applySettings: (vm, selection, options) => withPaletteExtensionActivation(vm, selection.entries.map(({id}) => id),
             () => applyPlusCatalogSettings(vm, selection, options), onExtensionsEnabled, options.signal),
         loadExtensions: (vm, entries, modes, permissions) => withPaletteExtensionActivation(vm, entries.map(({id}) => id),

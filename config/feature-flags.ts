@@ -24,7 +24,8 @@ export function readStartupFeatureFlags({
     twPlusWorkspaceMinimap: workspaceMinimap = null,
     twPlusStageCodePrewarm: stageCodePrewarm = null,
     twPlusSaveWorkspace: saveWorkspace = null,
-    twPlusNewProjectSb3Format: newProjectSb3Format = null
+    twPlusNewProjectSb3Format: newProjectSb3Format = null,
+    twPlusCoCreation: coCreation = null
 } = {}) {
     const projectToolsEnabled = projectTools === null || projectTools === '1';
     return Object.freeze({
@@ -53,6 +54,8 @@ export function readStartupFeatureFlags({
         stageCodePrewarm: stageCodePrewarm === null || stageCodePrewarm === '1',
         // Saving writes the screen of the project into its SB3 or project folder; files saved earlier still open as saved.
         saveWorkspace: saveWorkspace === null || saveWorkspace === '1',
-        newProjectSb3Format: projectToolsEnabled && newProjectSb3Format === '1'
+        newProjectSb3Format: projectToolsEnabled && newProjectSb3Format === '1',
+        // Off until two real devices have edited, been cut off and saved without losing the project (#1073).
+        coCreation: coCreation === '1'
     });
 }
