@@ -2,17 +2,17 @@
 
 同じ部屋にいる2人が、QR コードを見せ合ってつながり、1つの作品をいっしょに作るパネルです（[#1073](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1073)）。アカウントも中継サーバーも使いません。
 
-**既定ではオフです。** 2台の実機で編集・切断・保存を通し、作品が失われないと確かめるまで、オンにしません。試すときは、エディターのアドレスに `twPlusCoCreation=1` を付けて開きます。
+**既定でオンです。** 「パネル」メニューに項目が出るだけで、2人がつなぐ操作をするまで通信は始まりません。2台の実機で編集・切断・保存を通す確認は終わっていないので、大事な作品は先に保存してから使います。出さないときは、エディターのアドレスに `twPlusCoCreation=0` を付けて開きます。
 
 ```
-https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?twPlusCoCreation=1
+https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?twPlusCoCreation=0
 ```
 
 メニューバーの「パネル」→「友だちといっしょに作る」で開き、1人が招待、もう1人が参加を選びます。招待の画面には、友だちがエディターを開くための QR コードも出ます。この QR コードには、共同編集を有効にする引数と、参加の画面を開く印が入っています。
 
 ## 引数
 
-`twPlusCoCreation=1` といっしょに使います。
+パネルの動きを変えます。`twPlusCoCreation=0` を付けたときは使われません。
 
 | 引数 | 意味 |
 | --- | --- |
@@ -39,4 +39,4 @@ https://kubohiroya.github.io/turbowarp-plus-editor/editor.html?twPlusCoCreation=
 
 ## 切り戻し
 
-引数を付けなければ、パネルも接続もありません。結線を戻しても、1人の編集には影響しません。
+`twPlusCoCreation=0` を付けて開くと、パネルも接続もありません。全体で止めるときは、`config/feature-flags.ts` の既定値をオフに戻します。どちらも、1人の編集には影響しません。
