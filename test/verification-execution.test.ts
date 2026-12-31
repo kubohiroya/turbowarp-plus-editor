@@ -170,6 +170,9 @@ test('the same pinned save regression gates site builds and checks the deployed 
     assert.equal(check.if, "steps.site-build.outcome == 'success'");
     assert.equal(check.env.E2E_GUI_ROOT, '${{ github.workspace }}/.host/scratch-gui');
     assert.ok(!check['continue-on-error']);
+    const prepare = steps.find(step => step.uses === `${action}/prepare`);
+    assert.equal(prepare.if, steps.find(step => step.id === 'site-build').if);
+    assert.ok(steps.indexOf(prepare) < steps.findIndex(step => step.id === 'site-build'));
     assert.ok(steps.indexOf(check) > steps.findIndex(step => step.id === 'site-build'));
     assert.ok(steps.indexOf(check) < steps.findIndex(step => step.with?.name?.startsWith('editor-site-')));
 

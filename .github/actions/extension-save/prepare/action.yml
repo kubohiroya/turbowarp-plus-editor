@@ -1,0 +1,11 @@
+name: Prepare the extension save regression
+description: Start installing its browser in the background; the extension save action waits for it
+runs:
+  using: composite
+  steps:
+    - name: Start installing headless Chromium
+      shell: bash
+      run: |
+        touch "$RUNNER_TEMP/chromium.started"
+        (status=0; npx --no-install playwright install --with-deps --only-shell chromium || status=$?
+          echo "$status" > "$RUNNER_TEMP/chromium.status") > "$RUNNER_TEMP/chromium.log" 2>&1 &
