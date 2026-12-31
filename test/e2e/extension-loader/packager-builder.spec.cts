@@ -58,3 +58,53 @@ test('local Packager asks permission, downloads one HTML and executes it offline
         await rm(directory, {recursive: true, force: true});
     }
 });
+
+test('a project that mixes a Plus, an included and a custom extension runs offline from one HTML', async ({page, context}) => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), 'tw-plus-package-mixed-e2e-'));
+    const address = 'https://custom-fixture.invalid/custom.js';
+    const code = `Scratch.extensions.register({getInfo(){return {id:'customfixture',name:'Custom fixture',
+        blocks:[{opcode:'value',blockType:Scratch.BlockType.REPORTER,text:'custom'}]};},value(){return 'custom VM';}});`;
+    await context.route(address, route => route.fulfill({contentType: 'text/javascript',
+        headers: {'Access-Control-Allow-Origin': '*'}, body: code}));
+    // Each extension's reporter goes into a variable, so the packaged project shows what its blocks return.
+    const opcodes = ['plusfixture_value', 'customfixture_value', 'plusstage_width'];
+    const block = {next: null, parent: null, inputs: {}, fields: {}, shadow: false, topLevel: false};
+    const stageBlocks = {start: {...block, opcode: 'event_whenflagclicked', next: 'set0', topLevel: true, x: 0, y: 0}};
+    opcodes.forEach((opcode, index) => {
+        stageBlocks[`set${index}`] = {...block, opcode: 'data_setvariableto', parent: index ? `set${index - 1}` : 'start',
+            next: opcodes[index + 1] ? `set${index + 1}` : null, inputs: {VALUE: [3, `value${index}`, [10, '']]},
+            fields: {VARIABLE: [opcode, opcode]}};
+        stageBlocks[`value${index}`] = {...block, opcode, parent: `set${index}`};
+    });
+    try {
+        await page.goto('plus-packager.html');
+        await page.getByTestId('plus-package-file').setInputFiles({name: 'Mixed.sb3', mimeType: 'application/x.scratch.sb3',
+            buffer: await project({stageBlocks, extensionURLs: {customfixture: address},
+                stageVariables: Object.fromEntries(opcodes.map(opcode => [opcode, [opcode, '']]))})});
+        await page.getByTestId('plus-package-resources').check();
+        await page.getByTestId('plus-package-generate').click();
+        const allowBoth = async target => {
+            for (const id of ['plusfixture', 'customfixture']) {
+                await expect(target.getByTestId('tw-plus-permission')).toContainText(id);
+                await target.getByTestId('tw-plus-allow').click();
+            }
+        };
+        await allowBoth(page);
+        const downloading = page.waitForEvent('download');
+        await page.getByTestId('plus-package-download').click();
+        const output = path.join(directory, 'mixed.html');
+        await (await downloading).saveAs(output);
+        await context.setOffline(true);
+        const packaged = await context.newPage();
+        await packaged.goto(pathToFileURL(output).href);
+        await allowBoth(packaged);
+        await expect.poll(() => packaged.evaluate(() => vm.runtime.targets.length)).toBe(1);
+        await packaged.evaluate(() => { vm.start(); vm.greenFlag(); });
+        await expect.poll(() => packaged.evaluate(ids => ids.map(id => vm.runtime.getTargetForStage().variables[id].value), opcodes))
+            .toEqual(['verified VM', 'custom VM', 480]);
+        await expect(packaged.locator('#error')).toBeHidden();
+    } finally {
+        await context.setOffline(false);
+        await rm(directory, {recursive: true, force: true});
+    }
+});
