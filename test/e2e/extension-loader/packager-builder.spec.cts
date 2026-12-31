@@ -108,3 +108,41 @@ test('a project that mixes a Plus, an included and a custom extension runs offli
         await rm(directory, {recursive: true, force: true});
     }
 });
+
+test('the settings chosen on the page go into the HTML, over those the project carries', async ({page, context}) => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), 'tw-plus-package-settings-e2e-'));
+    try {
+        await page.goto('plus-packager.html');
+        await page.getByTestId('plus-package-file').setInputFiles({name: 'Settings.sb3', mimeType: 'application/x.scratch.sb3',
+            buffer: await project({stageComments: {config: {blockId: null, x: 0, y: 0, width: 300, height: 200, minimized: false,
+                text: 'Configuration\n{"framerate":60,"width":640} // _twconfig_'}}})});
+        await expect(page.getByTestId('plus-package-runtime')).toContainText('640×360');
+        const settings = page.getByTestId('plus-package-settings');
+        await settings.locator('summary').click();
+        await expect(settings.locator('[name="framerate"]')).toHaveValue('60');
+        await settings.locator('[name="framerate"]').fill('20');
+        await settings.locator('[name="width"]').fill('600');
+        await settings.locator('[name="fullscreen"]').check();
+        await page.getByTestId('plus-package-resources').check();
+        await page.getByTestId('plus-package-generate').click();
+        await page.getByTestId('tw-plus-allow').click();
+        const downloading = page.waitForEvent('download');
+        await page.getByTestId('plus-package-download').click();
+        const output = path.join(directory, 'settings.html');
+        await (await downloading).saveAs(output);
+        await context.setOffline(true);
+        const packaged = await context.newPage();
+        await packaged.goto(pathToFileURL(output).href);
+        await packaged.getByTestId('tw-plus-allow').click();
+        await expect(packaged.locator('#launch')).toBeVisible();
+        expect(await packaged.evaluate(() => [vm.runtime.stageWidth, vm.runtime.stageHeight, vm.runtime.frameLoop.framerate]))
+            .toEqual([600, 360, 20]);
+        await packaged.locator('#launch').click();
+        // The panel of checked extensions must not cover the button.
+        await packaged.locator('.standalone-fullscreen-button').click();
+        await expect.poll(() => packaged.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+    } finally {
+        await context.setOffline(false);
+        await rm(directory, {recursive: true, force: true});
+    }
+});

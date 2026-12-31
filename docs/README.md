@@ -19,6 +19,7 @@
 | [block-editor.md](block-editor.md) | フォーム型ブロックエディターの差し込み | 2026-11-19 |
 | [document-window.md](document-window.md) | 組み込み文書のウィンドウ操作 | 2026-11-16 |
 | [project-tools.md](project-tools.md) | 作品のプロパティと診断 | 2026-11-19 |
+| [stage-settings.md](stage-settings.md) | 「ステージ」設定の保存先と、「高度な設定」に相乗りしない決定 | 2026-12-31、Workbench 0.111.0 |
 | [sb3-save-format.md](sb3-save-format.md) | SB3 の保存形式の指定と読み込み | 2026-11-16 |
 | [script-stage-transfer.md](script-stage-transfer.md) | スクリプトとステージの転送。仕様の正本は script-transfer リポジトリ | 2026-11-25 |
 | [workspace-hub.md](workspace-hub.md) | 複数プロジェクトの編集状態の共有（SharedWorker）。設計の正本は workspace-hub リポジトリ | 2026-12-08 |
