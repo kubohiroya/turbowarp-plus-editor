@@ -13,13 +13,13 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('sb3-toolchain 0.44.1, which plans the upgrades, is pinned and is the only copy', () => {
-    assert.equal(pinned[toolchain], '0.44.1');
+test('sb3-toolchain 0.45.0, which plans the upgrades, is pinned and is the only copy', () => {
+    assert.equal(pinned[toolchain], '0.45.0');
     assert.equal(manifest.overrides[toolchain], `$${toolchain}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
         .filter(([key]) => key.endsWith(`node_modules/${toolchain}`))
         .map(([key, entry]) => [key, entry.version]);
-    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.44.1']]);
+    assert.deepEqual(copies, [[`node_modules/${toolchain}`, '0.45.0']]);
 });
 
 test('the File menu receives every action Workbench returns, so Upgrade Extensions is not dropped', () => {
@@ -65,4 +65,10 @@ test('the pinned Workbench says an upgrade that opens a new tab leaves this tab 
     const form = fs.readFileSync(`${dist}/extension-upgrade-form.js`, 'utf8');
     assert.match(form, /updates\.opensInNewPage\(/);
     assert.match(form, /新しいタブで開きます。このタブの作品は元のままです。/);
+});
+
+test('Workbench is given the lookup of published code, so embedded code that names no version can be upgraded', () => {
+    const site = fs.readFileSync('site/project-tools/index.ts', 'utf8');
+    assert.match(site, /locatePublishedExtension: code => plusTrustedCatalog\.publishedURL\(code\)/);
+    assert.match(fs.readFileSync(`node_modules/${workbench}/dist/project-tools/integration.js`, 'utf8'), /locatePublished: locatePublishedExtension/);
 });
