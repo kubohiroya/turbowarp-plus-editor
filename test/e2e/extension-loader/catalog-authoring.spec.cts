@@ -16,6 +16,18 @@ const projectJSON = page => page.evaluate(() => JSON.parse(vm.toJSON()));
 async function openEditor(page, enabled = true) {
     await page.goto(`editor.html?lang=ja&twPlusStandardLayout=1${enabled ? '' : '&twPlusExtensionLoader=0&twPlusExtensions=1'}`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
+    if (enabled) await includeUnusedExtensions(page);
+}
+
+// These tests save extensions without placing their blocks, which a new project leaves out by default.
+async function includeUnusedExtensions(page) {
+    await page.getByText('ファイル', {exact: true}).click();
+    await page.getByRole('button', {name: '作品の設定', exact: true}).click();
+    await page.getByRole('button', {name: '機能拡張…', exact: true}).click();
+    const dialog = page.getByRole('dialog', {name: '機能拡張', exact: true});
+    await dialog.getByRole('checkbox', {name: 'ブロックを使用していない機能拡張も作品に含める'}).check();
+    await dialog.getByRole('button', {name: '適用', exact: true}).click();
+    await expect(dialog).toHaveCount(0);
 }
 
 test('catalog checkboxes alone exclude packages, dependencies stay selected, and nothing asks how they run', async ({page, context}) => {
@@ -178,7 +190,7 @@ test('catalog writes all four loading forms, restores them, and packages one off
         await expect(builder.getByTestId('plus-package-download')).toBeVisible();
         await expect(permission(builder)).toHaveCount(0);
         await expect(builder.getByTestId('plus-package-status'))
-            .toHaveText('HTMLを生成しました。拡張はすべてカタログに載っているので、このHTMLを開いても許可の確認は出ません。');
+            .toHaveText('HTMLを生成しました。拡張はすべてカタログに載っているので、開いても許可の確認は出ません。');
         const downloading = builder.waitForEvent('download');
         await builder.getByTestId('plus-package-download').click();
         const output = path.join(directory, 'catalog-authored.html');

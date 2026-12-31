@@ -1,8 +1,10 @@
 const {test, expect} = require('./fixtures.cts');
-const {mkdtemp, rm} = require('node:fs/promises');
+const {createHash} = require('node:crypto');
+const {mkdtemp, readFile, rm} = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
+const Zip = require('@turbowarp/jszip');
 const {project, digest} = require('./project.cts');
 
 test('local Packager asks permission, downloads one HTML and executes it offline only after approval, asking again each time it is opened', async ({page, context}) => {
@@ -24,7 +26,7 @@ test('local Packager asks permission, downloads one HTML and executes it offline
         await expect(page.getByTestId('plus-package-download')).toBeVisible();
         await expect(waitCursor).toHaveCount(0);
         await expect(page.getByTestId('plus-package-status'))
-            .toHaveText('HTMLを生成しました。カタログにない拡張があるので、このHTMLを開くたびに、その拡張を許可するか確認します。');
+            .toHaveText('HTMLを生成しました。カタログにない拡張があるので、開くたびに、その拡張を許可するか確認します。');
         expect(await page.evaluate(() => globalThis.__plusFixtureStarted || 0)).toBe(0);
         const downloading = page.waitForEvent('download');
         await page.getByTestId('plus-package-download').click();
@@ -144,5 +146,48 @@ test('the settings chosen on the page go into the HTML, over those the project c
     } finally {
         await context.setOffline(false);
         await rm(directory, {recursive: true, force: true});
+    }
+});
+
+test('a ZIP runs from a web server, reaching only the address its author named and its recipient allowed', async ({page, context}) => {
+    // Playwright answers for both sites, so the policy of the page is all that can refuse a request.
+    const site = 'https://packaged-project.invalid/';
+    const code = Buffer.from(`Scratch.extensions.register({
+        getInfo(){return {id:'plusfixture',name:'Network',blocks:[{opcode:'value',blockType:'reporter',text:'value'}]};},
+        value(){return '';}
+    });`);
+    await page.goto('plus-packager.html');
+    await page.getByTestId('plus-package-file').setInputFiles({name: 'Network.sb3', mimeType: 'application/x.scratch.sb3',
+        buffer: await project({code, sha256: createHash('sha256').update(code).digest('hex')})});
+    await page.getByTestId('plus-package-format').selectOption('zip');
+    await page.getByTestId('plus-package-settings').locator('summary').click();
+    await page.getByTestId('plus-package-settings').locator('[name="network"]').fill('https://api.invalid');
+    await page.getByTestId('plus-package-resources').check();
+    await page.getByTestId('plus-package-generate').click();
+    await page.getByTestId('tw-plus-allow').click();
+    const downloading = page.waitForEvent('download');
+    await page.getByTestId('plus-package-download').click();
+    const download = await downloading;
+    expect(download.suggestedFilename()).toBe('Network.zip');
+    const archive = await Zip.loadAsync(await readFile(await download.path()));
+    await context.route(/^https:\/\/(?:api|other)\.invalid\//, route =>
+        route.fulfill({headers: {'access-control-allow-origin': '*'}, body: 'answer'}));
+    await context.route(`${site}**`, async route => {
+        const entry = archive.file(new URL(route.request().url()).pathname.slice(1) || 'index.html');
+        if (!entry) return route.fulfill({status: 404});
+        return route.fulfill({contentType: entry.name.endsWith('.html') ? 'text/html' : entry.name.endsWith('.js') ? 'text/javascript' : 'application/zip',
+            body: await entry.async('nodebuffer')});
+    });
+    for (const [choice, expected] of [['allow', ['answer', 'refused', 'refused']], ['deny', ['refused', 'refused', 'refused']]]) {
+        const packaged = await context.newPage();
+        await packaged.goto(site);
+        await expect(packaged.getByTestId('tw-plus-network')).toContainText('https://api.invalid');
+        await packaged.getByTestId(`tw-plus-network-${choice}`).click();
+        await packaged.getByTestId('tw-plus-allow').click();
+        await expect(packaged.locator('#launch')).toBeVisible();
+        expect(await packaged.evaluate(addresses => Promise.all(addresses.map(address =>
+            fetch(address).then(response => response.text(), () => 'refused'))),
+        ['https://api.invalid/', 'https://other.invalid/', `${site}project.zip`])).toEqual(expected);
+        await packaged.close();
     }
 });
