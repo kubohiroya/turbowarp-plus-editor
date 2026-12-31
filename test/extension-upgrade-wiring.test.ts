@@ -66,3 +66,9 @@ test('the pinned Workbench says an upgrade that opens a new tab leaves this tab 
     assert.match(form, /updates\.opensInNewPage\(/);
     assert.match(form, /新しいタブで開きます。このタブの作品は元のままです。/);
 });
+
+test('Workbench is given the lookup of published code, so embedded code that names no version can be upgraded', () => {
+    const site = fs.readFileSync('site/project-tools/index.ts', 'utf8');
+    assert.match(site, /locatePublishedExtension: code => plusTrustedCatalog\.publishedURL\(code\)/);
+    assert.match(fs.readFileSync(`node_modules/${workbench}/dist/project-tools/integration.js`, 'utf8'), /locatePublished: locatePublishedExtension/);
+});
