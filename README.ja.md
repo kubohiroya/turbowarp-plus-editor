@@ -305,12 +305,7 @@ await handle.dispose();
 | `twPlusDockview=0` | 組み込み文書をDockviewのタブではなく以前のモーダルで開く |
 | `twPlusLocalGit=0` | ローカル Git パネルを隠す |
 | `twPlusExtensionLoader=0` | Plusの拡張ローダーと確認画面を止める |
-
-次の機能は確認中のため、既定ではオフです。
-
-| パラメーター | 効果 |
-| --- | --- |
-| `twPlusCoCreation=1` | 同じ部屋の2人で1つの作品を作るパネルを「パネル」メニューに出す（[使い方と制限](docs/co-creation.md)） |
+| `twPlusCoCreation=0` | 同じ部屋の2人で1つの作品を作るパネルを「パネル」メニューに出さない（[使い方と制限](docs/co-creation.md)） |
 
 ## エディターの組み立て
 

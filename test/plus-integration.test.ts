@@ -143,12 +143,14 @@ test('PE-02: the workspace hub is installed with the extension host for the same
     assert.deepEqual(calls, ['hub', 'host']);
 });
 
-test('making one project together stays off without its startup argument, and needs the workspace hub (#1073)', async () => {
+test('making one project together is on unless its startup argument turns it off, and needs the workspace hub (#1073)', async () => {
     const {readWebStartupFeatureFlags} = await import('../config/web-startup-feature-flags.ts');
-    for (const search of ['', '?twPlusCoCreation=', '?twPlusCoCreation=0', '?twPlusCoCreation=true', '?twPlusCoCreationJoin=rear']) {
+    for (const search of ['?twPlusCoCreation=', '?twPlusCoCreation=0', '?twPlusCoCreation=true']) {
         assert.equal(readWebStartupFeatureFlags(search).coCreation, false, search);
     }
-    assert.equal(readWebStartupFeatureFlags('?twPlusCoCreation=1').coCreation, true);
+    for (const search of ['', '?twPlusCoCreation=1', '?twPlusCoCreationJoin=rear']) {
+        assert.equal(readWebStartupFeatureFlags(search).coCreation, true, search);
+    }
     for (const connected of [true, false]) {
         const calls: string[] = [];
         const integration = createPlusIntegration({

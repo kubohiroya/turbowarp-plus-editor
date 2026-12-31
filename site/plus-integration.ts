@@ -268,8 +268,8 @@ export const plusChatPanel = (vm, options) => {
 };
 
 /**
- * Making one project together with a friend in the same room, from the Panels menu (#1073). It is off unless the address
- * has `twPlusCoCreation=1`. Call it after the workspace hub is installed for the VM: the rooms are the hub's.
+ * Making one project together with a friend in the same room, from the Panels menu (#1073). It is there unless the address
+ * has `twPlusCoCreation=0`. Call it after the workspace hub is installed for the VM: the rooms are the hub's.
  */
 export const plusCoCreationPanel = (vm, options, enabled = coCreation) => {
     const document: Document | undefined = options?.document ?? globalThis.document;
