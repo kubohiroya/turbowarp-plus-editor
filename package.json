@@ -59,6 +59,7 @@
     "test:e2e:native": "E2E_NATIVE=1 npm run test:e2e",
     "build:extension-preview": "node scripts/site/build-extension-preview.ts",
     "test:e2e:extension-loader": "playwright test --config test/e2e/extension-loader/playwright.config.cts",
+    "test:e2e:extension-save": "playwright test --config test/e2e/extension-save/playwright.config.cts",
     "test:extension-loader:desktop": "node test/e2e/extension-loader/desktop.cts",
     "build:yaml-tools": "node scripts/site/build-yaml-editor.ts",
     "editor:yaml": "node scripts/yaml-editor/cli.ts",

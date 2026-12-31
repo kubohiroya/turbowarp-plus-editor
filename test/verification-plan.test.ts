@@ -7,7 +7,7 @@ import {test} from 'node:test';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {planForEvent, readChangedPaths, selectVerification} from '../scripts/ci/verification-plan.ts';
 
-test('CI selects no browser checks: those run locally during development', () => {
+test('the planner leaves extension saving to the site build and selects no separate browser suite', () => {
     for (const paths of [[], ['package.json'], ['test/e2e/extension-loader/catalog-authoring.spec.cts']]) {
         const plan = selectVerification(paths);
         assert.equal(plan.mode, 'full', JSON.stringify(paths));
