@@ -152,6 +152,23 @@ jobs:
           upstream="$(node -p "JSON.parse(require('node:fs').readFileSync('../../docs/gui-integration/relocation.json')).upstream")"
           [[ "$upstream" =~ ^[a-f0-9]{40}$ ]]
           git fetch --no-tags --depth=1 https://github.com/TurboWarp/scratch-gui.git "$upstream"
+      # The site build takes longer than the GUI checks below together, and shares no output with them:
+      # it writes the GUI's build/ and .host/issue-4-artifacts. So it runs in the background while
+      # they run, and `site-build` below waits for it and reports its log and its result.
+      # The unit tests above stay ahead of the GUI checkout: with one present, their asset hooks
+      # resolve React to the GUI's copy.
+      - name: Start building TurboWarp Plus Editor
+        if: steps.scope.outputs.mode != 'scoped' || contains(steps.scope.outputs.checks, '|site-build|')
+        env:
+          E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
+          TW_PLUS_PACKAGER_ROOT: ${{ github.workspace }}/.host/packager
+          NODE_OPTIONS: --max-old-space-size=6144
+          # Cloudflare Git host (keybroker). keybroker-dev is the only deployment for now; it allows https://kubohiroya.github.io.
+          TW_PLUS_GIT_BFF_ORIGIN: https://keybroker-dev.kubohiroya.workers.dev
+          TW_PLUS_GIT_PROXY_ORIGIN: https://keybroker-dev.kubohiroya.workers.dev
+        run: |
+          (status=0; npm run build:pages || status=$?; echo "$status" > "$RUNNER_TEMP/site-build.status") \
+            > "$RUNNER_TEMP/site-build.log" 2>&1 &
       # The extension host is supplied from here, but what it installs on is the pinned GUI's VM,
       # and the registration it drives must use that VM's own modules. So these run against the
       # checkout above rather than this repository's dependencies, and only once it is prepared.
@@ -173,14 +190,11 @@ jobs:
       - name: Build TurboWarp Plus Editor
         id: site-build
         if: steps.scope.outputs.mode != 'scoped' || contains(steps.scope.outputs.checks, '|site-build|')
-        env:
-          E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
-          TW_PLUS_PACKAGER_ROOT: ${{ github.workspace }}/.host/packager
-          NODE_OPTIONS: --max-old-space-size=6144
-          # Cloudflare Git host (keybroker). keybroker-dev is the only deployment for now; it allows https://kubohiroya.github.io.
-          TW_PLUS_GIT_BFF_ORIGIN: https://keybroker-dev.kubohiroya.workers.dev
-          TW_PLUS_GIT_PROXY_ORIGIN: https://keybroker-dev.kubohiroya.workers.dev
-        run: npm run build:pages
+        timeout-minutes: 15
+        run: |
+          until [ -s "$RUNNER_TEMP/site-build.status" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/site-build.log"
+          exit "$(cat "$RUNNER_TEMP/site-build.status")"
       - name: Check extension saving in the built site
         if: steps.site-build.outcome == 'success'
         uses: ./.github/actions/extension-save
