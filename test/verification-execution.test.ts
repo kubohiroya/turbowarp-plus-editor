@@ -154,10 +154,40 @@ test('only normal main publishes a site archive and only GUI integration fetches
     assert.doesNotMatch(steps.find(step => step.name === 'Install the pinned host dependencies').run, /git fetch/);
 });
 
-test('no workflow installs a browser or runs browser tests: those run locally during development', () => {
+test('workflows keep general browser suites local and delegate only the extension save check', () => {
     const directory = new URL('../.github/workflows/', import.meta.url);
     for (const name of ['ci', 'pages', 'release']) {
         const text = readFileSync(new URL(`${name}.yml`, directory), 'utf8');
         assert.doesNotMatch(text, /playwright|\.browser\.ts|test:e2e:(?!infrastructure)|test:yaml:/, name);
     }
+});
+
+test('the same pinned save regression gates site builds and checks the deployed revision read-only', () => {
+    const read = (file: string) => parse(readFileSync(new URL(`../.github/${file}.yml`, import.meta.url), 'utf8'));
+    const action = './.github/actions/extension-save';
+    const steps = read('workflows/ci').jobs.check.steps;
+    const check = steps.find(step => step.uses === action);
+    assert.equal(check.if, "steps.site-build.outcome == 'success'");
+    assert.equal(check.env.E2E_GUI_ROOT, '${{ github.workspace }}/.host/scratch-gui');
+    assert.ok(!check['continue-on-error']);
+    assert.ok(steps.indexOf(check) > steps.findIndex(step => step.id === 'site-build'));
+    assert.ok(steps.indexOf(check) < steps.findIndex(step => step.with?.name?.startsWith('editor-site-')));
+
+    const deployed = read('workflows/pages').jobs['verify-extension-save'];
+    assert.deepEqual(deployed.needs, ['prepare', 'deploy']);
+    assert.deepEqual(deployed.permissions, {contents: 'read'});
+    const revision = '${{ needs.prepare.outputs.revision }}';
+    assert.equal(deployed.steps.find(step => step.uses?.startsWith('actions/checkout')).with.ref, revision);
+    assert.deepEqual(deployed.steps.find(step => step.uses === action).env, {
+        E2E_BASE_URL: 'https://kubohiroya.github.io/turbowarp-plus-editor/', E2E_EXPECT_SITE_REVISION: revision
+    });
+
+    const suite = read('actions/extension-save/action').runs.steps;
+    const owner = suite.find(step => step.uses?.startsWith('actions/checkout')).with;
+    assert.equal(owner.repository, 'kubohiroya/turbowarp-plus-editor-workbench');
+    assert.match(owner.ref, /^[0-9a-f]{40}$/);
+    assert.equal(owner['persist-credentials'], false);
+    assert.equal(owner['sparse-checkout'], 'test/extension-save');
+    assert.deepEqual(suite.filter(step => step.run?.startsWith('npm run')).map(step => step.run),
+        ['npm run test:e2e:extension-save']);
 });

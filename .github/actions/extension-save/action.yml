@@ -1,0 +1,25 @@
+name: Extension save regression
+description: Run the Workbench scenarios against the selected Plus Editor build
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: kubohiroya/turbowarp-plus-editor-workbench
+        ref: 8af84436b313c2986f365782544e9facd28ae373
+        sparse-checkout: test/extension-save
+        path: .host/extension-save-workbench
+        persist-credentials: false
+    - name: Install headless Chromium
+      shell: bash
+      run: npx --no-install playwright install --with-deps --only-shell chromium
+    - name: Check extension save and reload
+      shell: bash
+      run: npm run test:e2e:extension-save
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: extension-save-${{ github.run_id }}-${{ github.run_attempt }}
+        path: test-results/extension-save/
+        retention-days: 7
+        if-no-files-found: warn

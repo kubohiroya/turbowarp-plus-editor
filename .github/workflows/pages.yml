@@ -88,3 +88,23 @@ jobs:
         run: node scripts/ci/publication.ts
       - uses: actions/deploy-pages@v4
         id: deployment
+  verify-extension-save:
+    needs: [prepare, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: ./.github/actions/extension-save
+        env:
+          E2E_BASE_URL: https://kubohiroya.github.io/turbowarp-plus-editor/
+          E2E_EXPECT_SITE_REVISION: ${{ needs.prepare.outputs.revision }}
