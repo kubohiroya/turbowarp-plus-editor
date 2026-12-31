@@ -5,7 +5,7 @@ const {tmpdir} = require('node:os');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const Zip = require('@turbowarp/jszip');
-const {catalogURL, specifications, installFixtures, selection, row, form, openExtensionLibrary, openCatalog, saveSB3, reopenSB3} =
+const {catalogURL, specifications, installFixtures, includeUnusedExtensions, selection, row, form, openExtensionLibrary, openCatalog, saveSB3, reopenSB3} =
     require('./catalog.cts');
 
 test.use({userAgent: devices['Pixel 7'].userAgent});
@@ -17,17 +17,6 @@ async function openEditor(page, enabled = true) {
     await page.goto(`editor.html?lang=ja&twPlusStandardLayout=1${enabled ? '' : '&twPlusExtensionLoader=0&twPlusExtensions=1'}`);
     await page.waitForFunction(() => globalThis.vm?.runtime?.targets?.length > 0);
     if (enabled) await includeUnusedExtensions(page);
-}
-
-// These tests save extensions without placing their blocks, which a new project leaves out by default.
-async function includeUnusedExtensions(page) {
-    await page.getByText('ファイル', {exact: true}).click();
-    await page.getByRole('button', {name: '作品の設定', exact: true}).click();
-    await page.getByRole('button', {name: '機能拡張…', exact: true}).click();
-    const dialog = page.getByRole('dialog', {name: '機能拡張', exact: true});
-    await dialog.getByRole('checkbox', {name: 'ブロックを使用していない機能拡張も作品に含める'}).check();
-    await dialog.getByRole('button', {name: '適用', exact: true}).click();
-    await expect(dialog).toHaveCount(0);
 }
 
 test('catalog checkboxes alone exclude packages, dependencies stay selected, and nothing asks how they run', async ({page, context}) => {

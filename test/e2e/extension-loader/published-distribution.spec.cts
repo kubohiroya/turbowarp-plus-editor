@@ -1,5 +1,5 @@
 const {test, expect} = require('@playwright/test');
-const {catalogURL, openExtensionLibrary} = require('./catalog.cts');
+const {catalogURL, includeUnusedExtensions, openExtensionLibrary} = require('./catalog.cts');
 
 const extensionId = 'kubohiroyaexampleextension';
 const references = [
@@ -16,6 +16,7 @@ for (const [provider, reference] of references) {
         }));
         await page.goto('editor.html?lang=ja&twPlusStandardLayout=1');
         await page.waitForFunction(() => Boolean(vm.runtime.getTargetForStage()));
+        await includeUnusedExtensions(page);
         await openExtensionLibrary(page);
         await page.getByRole('button', {name: 'TurboWarp Plus', exact: true}).click();
         const section = page.getByRole('region', {name: '公開済みの拡張機能'});
