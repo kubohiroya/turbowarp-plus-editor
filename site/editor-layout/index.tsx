@@ -99,7 +99,8 @@ const WebLayout = ({activeEditorTab, onActivateEditorTab, editorTargetIsStage, v
             return workspace.subscribeSave(publish);
         };
         const onSelectionChange = view => workspace.setSaveScope(view === 'project' ? 'tab' : 'project');
-        const createFolder = () => createFolderFromCurrentProject(vm, projectFolderWorkflows(vm)?.createFolder);
+        const createFolder = (location?: 'browser' | 'device') =>
+            createFolderFromCurrentProject(vm, projectFolderWorkflows(vm)?.createFolder, location);
         return {onSelectionChange, views: [
             {id: 'project' as const, searchLabel: explorerSearchLabel,
                 render: ({locale, query}) =>
