@@ -1,7 +1,7 @@
 const {test, expect, review, individualReview, executionChoice, completeReview, trackExecutionFetches, showLoadFailureDetails} = require('./fixtures.cts');
 const {devices} = require('@playwright/test');
 const Zip = require('@turbowarp/jszip');
-const {specifications, installFixtures, selection, row, form, openCatalog, saveSB3, reopenSB3} =
+const {specifications, installFixtures, includeUnusedExtensions, selection, row, form, openCatalog, saveSB3, reopenSB3} =
     require('./catalog.cts');
 const {project, bytes, digest, remoteURL} = require('./project.cts');
 
@@ -35,6 +35,7 @@ for (const distribution of forms) {
         const spec = specifications.find(item => item.distribution === distribution);
         const fetched = await installFixtures(context, [spec]);
         await openEditor(page);
+        await includeUnusedExtensions(page);
         await openCatalog(page, 1);
         await row(page, spec).getByRole('checkbox').check();
         // Chosen by its label, which is what the author reads; the value is what the Manifest says.

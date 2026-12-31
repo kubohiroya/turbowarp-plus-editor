@@ -1,7 +1,7 @@
 const {test, expect} = require('./fixtures.cts');
 const {devices} = require('@playwright/test');
 const Zip = require('@turbowarp/jszip');
-const {specifications, installFixtures, selection, row, openCatalog, saveSB3, reopenSB3} =
+const {specifications, installFixtures, includeUnusedExtensions, selection, row, openCatalog, saveSB3, reopenSB3} =
     require('./catalog.cts');
 
 test.use({userAgent: devices['Pixel 7'].userAgent});
@@ -82,6 +82,7 @@ test('changing the URI preserves the embedded extension and its contents when sa
     await openEditor(page);
     await openProperties(page);
     await setURI(page, firstURI);
+    await includeUnusedExtensions(page);
     await openCatalog(page, 1);
     await expect(page.getByRole('dialog', {name: '機能拡張を作品に追加する'})).toBeVisible();
     await expect(selection(page)).toContainText('作品に追加する機能拡張を選んでください。');

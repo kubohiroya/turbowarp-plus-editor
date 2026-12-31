@@ -1,5 +1,5 @@
 const {test, expect} = require('./fixtures.cts');
-const {fixture, installFixtures, row, form, selection, saveSB3, reopenSB3} = require('./catalog.cts');
+const {fixture, installFixtures, includeUnusedExtensions, row, form, selection, saveSB3, reopenSB3} = require('./catalog.cts');
 
 const alternative = fixture('palettealternative', 'embedded-file', ['variables', 'lists']);
 const variableOnly = fixture('palettevariables', 'embedded-file', ['variables']);
@@ -120,6 +120,7 @@ test('replacement offers change only the active palette and never appear while r
     });
     await page.goto('editor.html?lang=ja&twPlusStandardLayout=1');
     await page.waitForFunction(() => window.vm?.editingTarget && window.ScratchBlocks?.getMainWorkspace());
+    await includeUnusedExtensions(page);
     await selectStage(page, false);
     await copyStandardPalette(page, firstPalette);
     await copyStandardPalette(page, secondPalette);
@@ -186,5 +187,7 @@ test('classic layout offers replacement after adding from its palette menu', asy
     await page.waitForFunction(() => window.vm?.editingTarget && window.ScratchBlocks?.getMainWorkspace());
     await copyStandardPalette(page, firstPalette);
     await add(page, variableOnly, '標準の変数を隠しますか？', '隠す');
+    // Inspect the edited palette even if the classic layout switched to the extensions tab.
+    await choosePalette(page, firstPalette);
     await expectStandardGroups(page, {variables: false, lists: true});
 });

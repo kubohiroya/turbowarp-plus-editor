@@ -65,10 +65,23 @@ const form = (page, spec, distribution = spec.distribution) =>
     row(page, spec).locator(`input[name="loading-${spec.id}"][value="${distribution}"]`);
 
 // The menu labels are the GUI's. The tests run in Japanese unless they name the English label.
-async function openExtensionLibrary(page, fileLabel = 'ファイル', addLabel = '機能拡張の追加') {
+async function openExtensionSettings(page, fileLabel) {
     await page.getByText(fileLabel, {exact: true}).click();
     await page.getByRole('button', {name: fileLabel === 'File' ? 'Project Settings' : '作品の設定', exact: true}).click();
     await page.getByRole('button', {name: fileLabel === 'File' ? 'Extensions…' : '機能拡張…', exact: true}).click();
+}
+
+// Fixtures with no extension blocks require explicit opt-in before the project is saved.
+async function includeUnusedExtensions(page, fileLabel = 'ファイル') {
+    await openExtensionSettings(page, fileLabel);
+    const dialog = page.getByRole('dialog').filter({has: page.getByTestId('include-unused-extensions')});
+    await dialog.getByTestId('include-unused-extensions').check();
+    await dialog.getByRole('button', {name: fileLabel === 'File' ? 'Apply' : '適用', exact: true}).click();
+    await expect(dialog).toHaveCount(0);
+}
+
+async function openExtensionLibrary(page, fileLabel = 'ファイル', addLabel = '機能拡張の追加') {
+    await openExtensionSettings(page, fileLabel);
     await page.getByRole('button', {name: addLabel, exact: true}).click();
 }
 
@@ -109,4 +122,4 @@ async function reopenSB3(page, bytes, name = 'catalog-authored.sb3') {
 }
 
 module.exports = {catalogURL, fixture, specifications, installFixtures, selection, row, form, openExtensionLibrary, openCatalog,
-    dismissDownloadNotice, saveSB3, reopenSB3};
+    includeUnusedExtensions, dismissDownloadNotice, saveSB3, reopenSB3};

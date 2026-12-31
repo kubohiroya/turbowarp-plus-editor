@@ -1,5 +1,5 @@
 const {test, expect, provideReviewMetadata} = require('./fixtures.cts');
-const {fixture, installFixtures, openCatalog, row, form, selection} = require('./catalog.cts');
+const {fixture, installFixtures, includeUnusedExtensions, openCatalog, row, form, selection} = require('./catalog.cts');
 
 const extension = fixture('catalogprojectprobe', 'embedded-file');
 const projectState = page => page.evaluate(() => {
@@ -28,6 +28,7 @@ for (const hasBlocks of [false, true]) {
     test(`adding a catalog extension preserves a project ${hasBlocks ? 'with' : 'without'} blocks`, async ({page, context}) => {
         await installFixtures(context, [extension]);
         await openEditor(page);
+        await includeUnusedExtensions(page, 'File');
         if (hasBlocks) {
             await page.evaluate(() => {
                 const id = 'catalogProbeVariable';
