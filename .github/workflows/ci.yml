@@ -181,6 +181,11 @@ jobs:
           TW_PLUS_GIT_BFF_ORIGIN: https://keybroker-dev.kubohiroya.workers.dev
           TW_PLUS_GIT_PROXY_ORIGIN: https://keybroker-dev.kubohiroya.workers.dev
         run: npm run build:pages
+      - name: Check extension saving in the built site
+        if: steps.site-build.outcome == 'success'
+        uses: ./.github/actions/extension-save
+        env:
+          E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
       - name: Require all selected verification to pass
         if: >-
           ${{ !cancelled() && (inputs.release_revision != '' ||

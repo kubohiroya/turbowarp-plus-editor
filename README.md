@@ -355,7 +355,9 @@ TW_PLUS_PACKAGER_ROOT=/absolute/path/to/pinned/packager npm run build:pages
 
 For the browser-side Local Git option, also set `TW_PLUS_GIT_BFF_ORIGIN` and `TW_PLUS_GIT_PROXY_ORIGIN` to exact HTTPS origins at build time.
 
-**Tests.** `npm test` and the other `test:*` scripts are unit and integration tests. The Playwright E2E (`npm run test:e2e` with `E2E_GUI_ROOT` set) and the `*.browser.ts` suites run against a built Plus Editor and are run locally during development, not in CI.
+**Tests.** Run `npm test` and the other `test:*` scripts for unit and integration checks. Run the general Playwright suite (`npm run test:e2e` with `E2E_GUI_ROOT` set) and `*.browser.ts` locally during development.
+
+CI also runs the [extension save regression](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1426) after building the site and after deploying to GitHub Pages. The [shared action](.github/actions/extension-save/action.yml) pins the Workbench scenarios for `npm run test:e2e:extension-save`. A failed build check blocks the site upload. A failed post-deployment check reports the failure and leaves the deployed site in place. Failure traces and screenshots are retained for seven days. See the [local setup](README.ja.md#開発) for the required checkout and revision.
 
 **CI and release.** CI runs the typecheck, unit and integration tests, package checks and the site build. With the repository variable `TW_PLUS_CI_SCOPED=1`, a PR runs only the checks its diff needs and `main` reuses checks already passed for the same tree; unreadable diffs fall back to full verification. Pages deploys the artifact of a green `main` run for that exact SHA. npm releases are published through a Trusted Publisher over OIDC from tags that match the package version.
 

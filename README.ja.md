@@ -360,7 +360,21 @@ TW_PLUS_PACKAGER_ROOT=/absolute/path/to/pinned/packager npm run build:pages
 
 ブラウザー版のローカル Git を使うときは、ビルド時に `TW_PLUS_GIT_BFF_ORIGIN` と `TW_PLUS_GIT_PROXY_ORIGIN` を正確なHTTPSオリジンで指定します。
 
-**テスト。** `npm test` とほかの `test:*` は単体・結合テストです。Playwright の E2E（`E2E_GUI_ROOT` を指定して `npm run test:e2e`）と `*.browser.ts` はビルド済みのPlus Editorに対して開発中にローカルで実行するもので、CIでは走らせません。
+**テスト。** `npm test` と各 `test:*` スクリプトで単体・結合テストを実行します。Playwright の E2E（`E2E_GUI_ROOT` を指定して `npm run test:e2e`）と `*.browser.ts` は開発中に手元で実行します。
+
+[機能拡張の保存設定 #1426](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1426) の回帰テストは、CI でサイトをビルドした直後と GitHub Pages への公開後にも実行します。保存した SB3 と開き直したパレットを確認します。ビルド時の失敗は配信用成果物のアップロードを止めます。公開後の失敗は検証ジョブで報告し、公開した版はそのまま残ります。失敗時のトレースと画面は Actions の成果物から7日間取得できます。
+
+手元での再現には Node.js 26、`npm ci`、ビルド済みの GUI と Workbench のローカルリポジトリを使います。`E2E_GUI_ROOT` は GUI の絶対パス、`E2E_EXPECT_SITE_REVISION` は対象の Plus Editor の40桁のコミット SHA です。次の例は両リポジトリが同じ親ディレクトリにある場合です。
+
+```sh
+npx playwright install --only-shell chromium
+ref=$(node -p "require('yaml').parse(require('node:fs').readFileSync('.github/actions/extension-save/action.yml','utf8')).runs.steps[0].with.ref")
+mkdir -p .host/extension-save-workbench
+git -C ../turbowarp-plus-editor-workbench archive "$ref" test/extension-save | tar -x -C .host/extension-save-workbench
+E2E_EXPECT_SITE_REVISION=$(git rev-parse HEAD) npm run test:e2e:extension-save
+```
+
+公開版を検証するときは `E2E_BASE_URL=https://kubohiroya.github.io/turbowarp-plus-editor/` と公開対象の `E2E_EXPECT_SITE_REVISION` を指定します。テストの版は [共通アクション](.github/actions/extension-save/action.yml) で固定します。
 
 **CIとリリース。** CIは型検査、単体・結合テスト、パッケージの検査、サイトのビルドを実行します。リポジトリ変数 `TW_PLUS_CI_SCOPED=1` のとき、PRは差分に必要な検査だけを実行し、`main` は同じツリーで通った検査を再利用します。差分が読めなければ全体の検証に戻ります。Pagesは、`main` で成功した実行の成果物を、そのSHAのまま配信します。npmへは、パッケージの版と一致するタグから、OIDCのTrusted Publisherで公開します。
 
