@@ -342,6 +342,8 @@ test('block texts are measured on a canvas before any block shape is drawn', () 
     const site = fs.readFileSync('site/plus-integration.ts', 'utf8');
     assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-code-views\/block-text-width'/);
     assert.match(site, /registerBlockShapes \(ScratchBlocks\) \{\n(?:\s*\/\/.*\n)*\s*installCanvasTextWidth\(ScratchBlocks/);
+    assert.match(site, /from '@kubohiroya\/turbowarp-plus-editor-code-views\/label-line-breaks'/);
+    assert.match(site, /installCanvasTextWidth\(ScratchBlocks[^\n]*\n\s*installLabelLineBreaks\(ScratchBlocks\);/);
 });
 
 test('the pinned Workbench calls the exercise beside a lesson by name', () => {

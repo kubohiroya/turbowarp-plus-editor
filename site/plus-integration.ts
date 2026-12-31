@@ -72,6 +72,7 @@ import {isCodeWorkspace} from '@kubohiroya/turbowarp-plus-editor-code-views/code
 import {attachVariableMerge} from '@kubohiroya/turbowarp-plus-editor-code-views/variable-merge';
 import {installBlockNumberInput} from '@kubohiroya/turbowarp-plus-editor-code-views/block-number-input';
 import {installCanvasTextWidth, type TextWidthScratchBlocks} from '@kubohiroya/turbowarp-plus-editor-code-views/block-text-width';
+import {installLabelLineBreaks} from '@kubohiroya/turbowarp-plus-editor-code-views/label-line-breaks';
 import {attachReviewNavigation, attachWorkspaceNavigation} from '@kubohiroya/turbowarp-plus-editor-workbench/workspace-navigation';
 
 import {prepareLayoutChange, requestTutorialLayout} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
@@ -581,6 +582,7 @@ const integration = createPlusIntegration({
     registerBlockShapes (ScratchBlocks) {
         // The fork passes ScratchBlocks itself; the default above only types the part the YAML hat reads.
         installCanvasTextWidth(ScratchBlocks as unknown as TextWidthScratchBlocks);
+        installLabelLineBreaks(ScratchBlocks);
         registerDocumentSourceRootHatShape(ScratchBlocks);
         if (paletteDeletePreview) installPaletteDeletePreview(ScratchBlocks);
         if (horizontalBlockPalette || standardLayout || paletteCategoryReorder) {
