@@ -13,7 +13,7 @@ const remoteURL = 'https://plus-fixture.invalid/extension.js';
 async function project({type = 'embedded-file', code = bytes, sha256 = digest, id = 'plusfixture', url = remoteURL,
     schemaVersion = 1, extraManifest = {}, extensionURLs = {}, source = undefined, execution = 'unsandboxed',
     embeddedPath = 'extensions/plusfixture.js',
-    stageVariables = {}, stageBlocks = {fixture: {opcode: `${id}_value`, next: null, parent: null, inputs: {}, fields: {},
+    stageVariables = {}, stageComments = {}, stageBlocks = {fixture: {opcode: `${id}_value`, next: null, parent: null, inputs: {}, fields: {},
         shadow: false, topLevel: true, x: 40, y: 40}}} = {}) {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"></svg>';
     const assetId = createHash('md5').update(svg).digest('hex');
@@ -25,7 +25,7 @@ async function project({type = 'embedded-file', code = bytes, sha256 = digest, i
     const spec = {id, execution, sha256,
         source: source || (type.startsWith('remote-') ? {type, url} :
             type === 'embedded-data' ? {type} : {type, path: embeddedPath})};
-    const json = {targets: [{isStage: true, name: 'Stage', variables: stageVariables, lists: {}, broadcasts: {}, comments: {},
+    const json = {targets: [{isStage: true, name: 'Stage', variables: stageVariables, lists: {}, broadcasts: {}, comments: stageComments,
         blocks: stageBlocks, currentCostume: 0,
         costumes: [{name: 'Blank', assetId, dataFormat: 'svg', md5ext: `${assetId}.svg`, rotationCenterX: 240, rotationCenterY: 180}],
         sounds: [], volume: 100, layerOrder: 0, tempo: 60, videoTransparency: 50, videoState: 'off', textToSpeechLanguage: null}],
