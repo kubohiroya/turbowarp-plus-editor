@@ -203,7 +203,7 @@ jobs:
         uses: ./.github/actions/extension-save
         env:
           E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
-      # Uses the browser the step above installed. The rest of test:e2e:extension-loader stays local.
+      # Uses the browser the step above installed. The other extension Loader scenarios stay local.
       - name: Check the export page and the extension catalog in the built site
         id: packager-e2e
         if: steps.site-build.outcome == 'success'
