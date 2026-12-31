@@ -12,7 +12,15 @@ runs:
         persist-credentials: false
     - name: Install headless Chromium
       shell: bash
-      run: npx --no-install playwright install --with-deps --only-shell chromium
+      # CI starts this ahead of the site build (see prepare/); the published check installs it here.
+      run: |
+        if [ ! -e "$RUNNER_TEMP/chromium.started" ]; then
+          npx --no-install playwright install --with-deps --only-shell chromium
+          exit
+        fi
+        for _ in $(seq 600); do [ -s "$RUNNER_TEMP/chromium.status" ] && break; sleep 1; done
+        cat "$RUNNER_TEMP/chromium.log"
+        exit "$(cat "$RUNNER_TEMP/chromium.status")"
     - name: Check extension save and reload
       shell: bash
       run: npm run test:e2e:extension-save
