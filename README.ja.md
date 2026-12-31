@@ -357,7 +357,7 @@ TW_PLUS_PACKAGER_ROOT=/absolute/path/to/pinned/packager npm run build:pages
 
 **テスト。** `npm test` と各 `test:*` スクリプトで単体・結合テストを実行します。Playwright の E2E（`E2E_GUI_ROOT` を指定して `npm run test:e2e`）と `*.browser.ts` は開発中に手元で実行します。
 
-[機能拡張の保存設定 #1426](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1426) の回帰テストは、CI でサイトをビルドした直後と GitHub Pages への公開後にも実行します。保存した SB3 と開き直したパレットを確認します。ビルド時の失敗は配信用成果物のアップロードを止めます。公開後の失敗は検証ジョブで報告し、公開した版はそのまま残ります。失敗時のトレースと画面は Actions の成果物から7日間取得できます。
+[機能拡張の保存設定 #1426](https://github.com/kubohiroya/turbowarp-plus-editor/issues/1426) の回帰テストは、CI でサイトをビルドした直後と GitHub Pages への公開後にも実行します。保存した SB3 と開き直したパレットを確認します。ビルド時の失敗は配信用成果物のアップロードを止めます。公開後の失敗は検証ジョブで報告し、公開した版はそのまま残ります。失敗時のトレースと画面は Actions の成果物から7日間取得できます。CI は、ビルドしたサイトで書き出しページと拡張カタログの E2E（`npm run test:e2e:packager`）も実行し、失敗すると配信を止めます。
 
 手元での再現には Node.js 26、`npm ci`、ビルド済みの GUI と Workbench のローカルリポジトリを使います。`E2E_GUI_ROOT` は GUI の絶対パス、`E2E_EXPECT_SITE_REVISION` は対象の Plus Editor の40桁のコミット SHA です。次の例は両リポジトリが同じ親ディレクトリにある場合です。
 

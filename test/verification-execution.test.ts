@@ -154,11 +154,13 @@ test('only normal main publishes a site archive and only GUI integration fetches
     assert.doesNotMatch(steps.find(step => step.name === 'Install the pinned host dependencies').run, /git fetch/);
 });
 
-test('workflows keep general browser suites local and delegate only the extension save check', () => {
+test('workflows keep general browser suites local, apart from the extension save, export page and catalog checks', () => {
     const directory = new URL('../.github/workflows/', import.meta.url);
     for (const name of ['ci', 'pages', 'release']) {
         const text = readFileSync(new URL(`${name}.yml`, directory), 'utf8');
-        assert.doesNotMatch(text, /playwright|\.browser\.ts|test:e2e:(?!infrastructure)|test:yaml:/, name);
+        const allowed = name === 'ci' ? ['infrastructure', 'packager'] : ['infrastructure'];
+        assert.doesNotMatch(text, /playwright|\.browser\.ts|test:yaml:/, name);
+        for (const [, suite] of text.matchAll(/test:e2e(?::([\w-]+))?/g)) assert.ok(allowed.includes(suite!), `${name}: ${suite}`);
     }
 });
 
@@ -193,4 +195,15 @@ test('the same pinned save regression gates site builds and checks the deployed 
     assert.equal(owner['sparse-checkout'], 'test/extension-save');
     assert.deepEqual(suite.filter(step => step.run?.startsWith('npm run')).map(step => step.run),
         ['npm run test:e2e:extension-save']);
+});
+
+test('the export page and catalog scenarios gate the built site before it can be published', () => {
+    const {steps} = parse(readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')).jobs.check;
+    const check = steps.find(step => step.run === 'npm run test:e2e:packager');
+    assert.equal(check.if, "steps.site-build.outcome == 'success'");
+    assert.equal(check.env.E2E_GUI_ROOT, '${{ github.workspace }}/.host/scratch-gui');
+    assert.ok(!check['continue-on-error']);
+    // The save regression installs the browser that these scenarios use.
+    assert.ok(steps.indexOf(check) > steps.findIndex(step => step.uses === './.github/actions/extension-save'));
+    assert.ok(steps.indexOf(check) < steps.findIndex(step => step.with?.name?.startsWith('editor-site-')));
 });

@@ -203,6 +203,21 @@ jobs:
         uses: ./.github/actions/extension-save
         env:
           E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
+      # Uses the browser the step above installed. The other extension Loader scenarios stay local.
+      - name: Check the export page and the extension catalog in the built site
+        id: packager-e2e
+        if: steps.site-build.outcome == 'success'
+        timeout-minutes: 10
+        run: npm run test:e2e:packager
+        env:
+          E2E_GUI_ROOT: ${{ github.workspace }}/.host/scratch-gui
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.packager-e2e.outcome == 'failure'
+        with:
+          name: packager-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/extension-loader/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Require all selected verification to pass
         if: >-
           ${{ !cancelled() && (inputs.release_revision != '' ||

@@ -12,7 +12,7 @@
 
 | 文書 | 内容 | 最終更新 |
 | --- | --- | --- |
-| [architecture.md](architecture.md) | 本リポジトリの責務、固定ソース、GitHub Pages 配信 | 2026-11-26 |
+| [architecture.md](architecture.md) | 本リポジトリの責務、固定ソース、GitHub Pages 配信 | 2026-12-31 |
 | [plus-integration-sockets.md](plus-integration-sockets.md) | フォークに残す差し込み口の設計。現在の配置は [gui-integration/README.md](gui-integration/README.md)。後半は各時点の判断の履歴 | 2026-11-16 |
 | [extension-loader-integration.md](extension-loader-integration.md) | 拡張ローダーの統合（Embedded / Remote 拡張）と依存方向 | 2026-12-07 |
 | [extension-authoring-ui.md](extension-authoring-ui.md) | 機能拡張一覧で Embedded／Remote を設定する | 2026-12-29 |
