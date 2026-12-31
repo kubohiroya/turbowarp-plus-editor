@@ -12,6 +12,8 @@ module.exports = {
     outputDir,
     reporter: [['list'], ['json', {outputFile: path.join(outputDir, 'results.json')}]],
     timeout: 120_000,
-    workers: 1,
+    // Every scenario has its own browser context and only reads the site, so they can run side by side.
+    fullyParallel: true,
+    workers: 3,
     use: {...config.use, actionTimeout: 20_000, viewport: {width: 1540, height: 980}, screenshot: 'only-on-failure'}
 };
