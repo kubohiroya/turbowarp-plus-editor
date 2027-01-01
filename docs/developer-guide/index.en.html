@@ -1249,7 +1249,7 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
     </li>
     <li>
       <h5 id="howto-3-3">Raise the version and publish to npm</h5>
-      <p>Each package publishes to npm from its own repository, and the trigger differs per repository. Most publish through GitHub Actions trusted publishing (OIDC) when a version bump in <code>package.json</code> reaches main and that version is not yet on npm. <code>turbowarp-plus-editor-git</code>, <code>-project-folder</code> and <code>-guide</code> publish when a <code>v&lt;version&gt;</code> tag is pushed. Check each repository's <code>.github/workflows/release.yml</code> for its trigger. Publish the first version of a new package by hand, then configure its Trusted Publisher on npm (trusted publishing can only be set up for an existing package). Don't bundle tgz files into Plus Editor.</p>
+      <p>Each package publishes to npm from its own repository through GitHub Actions. When a version bump in <code>package.json</code> reaches main and that version is not yet on npm, the workflow creates the tag and publishes with trusted publishing (OIDC). Pushing a <code>v&lt;version&gt;</code> tag publishes too. Check each repository's <code>.github/workflows/release.yml</code> for the steps. Publish the first version of a new package by hand, then configure its Trusted Publisher on npm (trusted publishing can only be set up for an existing package). Don't bundle tgz files into Plus Editor.</p>
     </li>
     <li>
       <h5 id="howto-3-4">(D only) Open a socket in the fork</h5>

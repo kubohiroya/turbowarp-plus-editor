@@ -371,7 +371,7 @@ E2E_EXPECT_SITE_REVISION=$(git rev-parse HEAD) npm run test:e2e:extension-save
 
 公開版を検証するときは `E2E_BASE_URL=https://kubohiroya.github.io/turbowarp-plus-editor/` と公開対象の `E2E_EXPECT_SITE_REVISION` を指定します。テストの版は [共通アクション](.github/actions/extension-save/action.yml) で固定します。
 
-**CIとリリース。** CIは型検査、単体・結合テスト、パッケージの検査、サイトのビルドを実行します。リポジトリ変数 `TW_PLUS_CI_SCOPED=1` のとき、PRは差分に必要な検査だけを実行し、`main` は同じツリーで通った検査を再利用します。差分が読めなければ全体の検証に戻ります。Pagesは、`main` で成功した実行の成果物を、そのSHAのまま配信します。npmへは、パッケージの版と一致するタグから、OIDCのTrusted Publisherで公開します。
+**CIとリリース。** CIは型検査、単体・結合テスト、パッケージの検査、サイトのビルドを実行します。リポジトリ変数 `TW_PLUS_CI_SCOPED=1` のとき、PRは差分に必要な検査だけを実行し、`main` は同じツリーで通った検査を再利用します。差分が読めなければ全体の検証に戻ります。Pagesは、`main` で成功した実行の成果物を、そのSHAのまま配信します。npmへは、`package.json` の版を上げて `main` に入れると、検証とタグ付けの後に、OIDCのTrusted Publisherで自動的に公開します。
 
 ### ローカル Git と GitHub の接続
 

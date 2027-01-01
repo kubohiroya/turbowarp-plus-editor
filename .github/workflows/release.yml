@@ -1,15 +1,39 @@
 name: Release
+# A push to main releases when npm does not have the package.json version yet, and creates the
+# v<version> tag itself. So merging a version bump publishes it; other merges release nothing.
+# A pushed v<version> tag releases too.
 on:
   push:
+    branches: [main]
     tags: ['v*']
 permissions:
   contents: read
+# One release at a time: two merges in quick succession must not both publish the same version.
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.repository }}
   cancel-in-progress: false
 jobs:
+  target:
+    if: github.repository == 'kubohiroya/turbowarp-plus-editor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.decide.outputs.release }}
+      tag: ${{ steps.decide.outputs.tag }}
+      stable: ${{ steps.decide.outputs.stable }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Decide whether this push releases
+        id: decide
+        run: node scripts/ci/release-target.ts
   verify-stable:
-    if: github.repository == 'kubohiroya/turbowarp-plus-editor' && (!contains(github.ref_name, '-') || contains(github.ref_name, '+'))
+    needs: target
+    if: needs.target.outputs.release == 'true' && needs.target.outputs.stable == 'true'
     permissions:
       contents: read
       actions: read
@@ -17,13 +41,15 @@ jobs:
     with:
       release_revision: ${{ github.sha }}
   release:
-    needs: verify-stable
+    needs: [target, verify-stable]
     if: >-
-      !cancelled() && github.repository == 'kubohiroya/turbowarp-plus-editor' &&
+      !cancelled() && needs.target.outputs.release == 'true' &&
       (needs.verify-stable.result == 'success' ||
-       (contains(github.ref_name, '-') && !contains(github.ref_name, '+') && needs.verify-stable.result == 'skipped'))
+       (needs.target.outputs.stable == 'false' && needs.verify-stable.result == 'skipped'))
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      RELEASE_TAG: ${{ needs.target.outputs.tag }}
     permissions:
       contents: write
       actions: read
@@ -43,13 +69,13 @@ jobs:
           version: 11.28.8
       - run: |
           npm ci
-      # Stable tags already passed both suites in verify-stable on this exact commit.
-      # Prerelease tags skip that job, so the publisher still runs both suites for them.
+      # Stable versions already passed both suites in verify-stable on this exact commit.
+      # Prereleases skip that job, so the publisher still runs both suites for them.
       - run: npm test
         if: needs.verify-stable.result == 'skipped'
       - run: npm run test:e2e:infrastructure
         if: needs.verify-stable.result == 'skipped'
-      - name: Require a matching release tag on main
+      - name: Require a matching release tag and a revision on main
         env:
           FULL_VERIFICATION_RESULT: ${{ needs.verify-stable.result }}
         run: |
@@ -60,6 +86,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_REVISION: ${{ github.sha }}
         run: node scripts/ci/publication.ts --release
+      # A tag created with this token starts no other workflow. An existing tag is never moved.
+      - name: Create or verify the immutable release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --tags origin
+          if git rev-parse --verify --quiet "refs/tags/$RELEASE_TAG" > /dev/null; then
+            test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$GITHUB_SHA" ||
+              { echo "$RELEASE_TAG is already on another commit." >&2; exit 1; }
+          else
+            test "$GITHUB_REF_TYPE" = branch
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA" > /dev/null
+          fi
       - name: Pack the package
         id: pack
         run: |
@@ -70,14 +110,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ARCHIVE: ${{ steps.pack.outputs.file }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "TurboWarp Plus Editor $GITHUB_REF_NAME" --generate-notes
+          if ! gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --verify-tag --title "TurboWarp Plus Editor $RELEASE_TAG" --generate-notes
           fi
-          existing="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" --jq '.assets[] | "\(.name)\t\(.digest)"')"
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.assets[] | "\(.name)\t\(.digest)"')"
           want="sha256:$(sha256sum "$ARCHIVE" | cut -d' ' -f1)"
           have="$(printf '%s\n' "$existing" | awk -F'\t' -v n="$ARCHIVE" '$1 == n {print $2}')"
           if [ -z "$have" ]; then
-            gh release upload "$GITHUB_REF_NAME" "$ARCHIVE"
+            gh release upload "$RELEASE_TAG" "$ARCHIVE"
           elif [ "$have" != "$want" ]; then
             echo 'The existing release archive differs from the verified package.' >&2
             exit 1

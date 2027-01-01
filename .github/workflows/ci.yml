@@ -15,7 +15,9 @@ permissions:
   # Read-only, to find the pull request run that already verified a merged tree.
   actions: read
 concurrency:
-  group: ci-${{ github.ref }}
+  # A release called from a push to main has its own group: in a shared one it would wait for, or
+  # replace, the normal main CI of a later commit.
+  group: ci-${{ inputs.release_revision && 'release-' || '' }}${{ github.ref }}
   # main must not be cancelled: Publish is chained to each main CI completing, and cancelling one
   # would leave that commit undeployed.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -37,7 +39,7 @@ jobs:
         env:
           CI_RELEASE_REVISION: ${{ inputs.release_revision }}
         run: |
-          test "$GITHUB_REF_TYPE" = tag
+          test "$GITHUB_REF_TYPE" = tag || test "$GITHUB_REF" = refs/heads/main
           test "$CI_RELEASE_REVISION" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$CI_RELEASE_REVISION"
       - uses: actions/setup-node@v4
