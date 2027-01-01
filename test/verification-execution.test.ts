@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {parse} from 'yaml';
+import {releaseTarget} from '../scripts/ci/release-target.ts';
 import {requireReleaseVerification} from '../scripts/ci/release-verification.ts';
 import {selectExecution} from '../scripts/ci/verification-execution.ts';
 
@@ -104,13 +105,32 @@ test('publication refuses stable tags without successful verification of their m
         revision, result: 'skipped'}));
 });
 
-test('the stable release publisher is gated by a full check of the tagged commit', () => {
+test('a push to main releases only a version npm lacks, and a pushed tag always does', () => {
+    const main = {refType: 'branch', refName: 'main', version: '1.2.3', published: () => ['1.2.2']};
+    assert.deepEqual(releaseTarget(main), {release: true, tag: 'v1.2.3', stable: true});
+    assert.deepEqual(releaseTarget({...main, published: () => ['1.2.2', '1.2.3']}), {release: false, tag: 'v1.2.3', stable: true});
+    assert.deepEqual(releaseTarget({...main, version: '1.2.3-rc.1'}), {release: true, tag: 'v1.2.3-rc.1', stable: false});
+    const unreachable = () => { throw new Error('registry unreachable'); };
+    assert.throws(() => releaseTarget({...main, published: unreachable}), /registry unreachable/);
+    const tag = {...main, refType: 'tag', published: unreachable};
+    assert.deepEqual(releaseTarget({...tag, refName: 'v1.2.3'}), {release: true, tag: 'v1.2.3', stable: true});
+    assert.equal(releaseTarget({...tag, refName: 'v1.2.3-rc.1'}).stable, false);
+    assert.equal(releaseTarget({...tag, refName: 'v1.2.3+build-name'}).stable, true);
+    assert.throws(() => releaseTarget({...main, refName: 'topic'}), /Only main/);
+});
+
+test('the stable release publisher is gated by a full check of the released commit', () => {
     const read = name => parse(readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8'));
     const ci = read('ci');
-    const {jobs} = read('release');
+    const {on, jobs} = read('release');
+    assert.deepEqual(on.push, {branches: ['main'], tags: ['v*']});
+    assert.equal(jobs['verify-stable'].needs, 'target');
+    assert.match(jobs['verify-stable'].if, /needs\.target\.outputs\.release == 'true' && needs\.target\.outputs\.stable == 'true'/);
     assert.equal(jobs['verify-stable'].uses, './.github/workflows/ci.yml');
     assert.equal(jobs['verify-stable'].with.release_revision, '${{ github.sha }}');
-    assert.equal(jobs.release.needs, 'verify-stable');
+    assert.deepEqual(jobs.release.needs, ['target', 'verify-stable']);
+    assert.match(jobs.release.if, /needs\.target\.outputs\.release == 'true'/);
+    assert.match(jobs.release.if, /needs\.target\.outputs\.stable == 'false' && needs\.verify-stable\.result == 'skipped'/);
     assert.match(jobs.release.if, /needs\.verify-stable\.result == 'success'/);
     assert.match(jobs.release.if, /needs\.verify-stable\.result == 'skipped'/);
     for (const [command, check] of [['npm test', 'unit-tests'], ['npm run test:e2e:infrastructure', 'infrastructure-tests']]) {
@@ -121,7 +141,14 @@ test('the stable release publisher is gated by a full check of the tagged commit
     }
     const preflight = jobs.release.steps.findIndex(step => step.run?.includes('release-verification.ts'));
     const pack = jobs.release.steps.findIndex(step => step.id === 'pack');
-    assert.ok(preflight >= 0 && preflight < pack);
+    const integration = jobs.release.steps.findIndex(step => step.run?.includes('publication.ts --release'));
+    const tag = jobs.release.steps.findIndex(step => step.run?.includes('/git/refs'));
+    assert.ok(preflight >= 0 && preflight < integration && integration < tag && tag < pack);
+    assert.equal(jobs.release.env.RELEASE_TAG, '${{ needs.target.outputs.tag }}');
+    // On a push to main the ref name is "main", which is never the tag.
+    assert.doesNotMatch(JSON.stringify(jobs.release), /GITHUB_REF_NAME|github\.ref_name/);
+    // The called run must not share a group with the normal main CI, which the publisher waits for.
+    assert.match(ci.concurrency.group, /inputs\.release_revision && 'release-'/);
     assert.equal(ci.on.workflow_call.inputs.release_revision.required, true);
     const scope = ci.jobs.check.steps.find(step => step.id === 'scope');
     assert.match(scope.if, /inputs\.release_revision == ''/);

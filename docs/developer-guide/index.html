@@ -1253,7 +1253,7 @@ export const attachSpriteBadges = (hostDocument, {vm, getMessages}) =&gt; {
     </li>
     <li>
       <h5 id="howto-3-3">版を上げて npm に公開する</h5>
-      <p>各パッケージは自分のリポジトリから npm に公開します。公開の契機はリポジトリごとに異なります。多くは、<code>package.json</code> の版を上げて main に入れると、その版が npm にまだ無ければ GitHub Actions が trusted publishing（OIDC）で公開します。<code>turbowarp-plus-editor-git</code>、<code>-project-folder</code>、<code>-guide</code> は、<code>v&lt;版&gt;</code> のタグを push したときに公開します。契機は各リポジトリの <code>.github/workflows/release.yml</code> で確かめます。新しいパッケージの最初の版は手で公開し、そのあと npm で Trusted Publisher を設定します（trusted publishing は既存のパッケージにしか設定できないため）。tgz を Plus Editor に同梱する方法は使いません。</p>
+      <p>各パッケージは自分のリポジトリから npm に公開します。<code>package.json</code> の版を上げて main に入れると、その版が npm にまだ無ければ、GitHub Actions がタグを付け、trusted publishing（OIDC）で公開します。<code>v&lt;版&gt;</code> のタグを push して公開することもできます。公開の手順は各リポジトリの <code>.github/workflows/release.yml</code> で確かめます。新しいパッケージの最初の版は手で公開し、そのあと npm で Trusted Publisher を設定します（trusted publishing は既存のパッケージにしか設定できないため）。tgz を Plus Editor に同梱する方法は使いません。</p>
     </li>
     <li>
       <h5 id="howto-3-4">（D のときだけ）フォークに口を開ける</h5>
