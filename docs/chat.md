@@ -32,6 +32,23 @@ Web 版と同じ部屋で話せます。Desktop 版から送る招待リンク�
 
 配備と検証が終わったら、専用 HTTPS オリジンをパスや末尾のスラッシュなしで指定して再ビルドする。`TW_PLUS_PROJECT_CHAT_RELAY_ORIGIN` の指定が優先され、空文字は無効化を意味する。プレビューには `http://127.0.0.1:8964` も使える。作品用だけを切り戻すには、環境変数を外し、`projectOrigin` を `null` に戻して再ビルドする。
 
+## 公開チャットの動作確認
+
+GitHub Pages のデプロイ成功後に `verify-chat` が公開サイトの `build-info.json` を取得し、対象のコミットと、ロックファイルにある Workbench・Plus Editor Chat・WebRTC Group Chat の版を照合します。配信の反映を最大60秒待ち、照合できなければ部屋を作る前に失敗します。
+
+ヘッドレス Chromium の2つの独立した環境で、暗号化した専用の部屋への招待と承認、HTTP/HTTPS の自動リンクと別タブ、👍 の集計と取り消し、PNG の縮小表示、PNG とテキストの双方向のダウンロードと内容の一致を確認します。検証には生成したテストデータだけを使います。終了時は失敗時も参加者、作成者の順で退出を試みます。招待リンクを記録しないため、トレース・録画・スクリーンショットは保存しません。
+
+公開版と同じコミットで手元から実行する場合は次のコマンドを使います。公開中継に接続するので、通常の単体テストには含めません。
+
+```sh
+npm ci --ignore-scripts
+npx --no-install playwright install --only-shell chromium
+E2E_BASE_URL=https://kubohiroya.github.io/turbowarp-plus-editor/ \
+E2E_EXPECT_SITE_REVISION="$(git rev-parse HEAD)" npm run test:e2e:pages-chat
+```
+
+検証に失敗すると Pages ワークフローが失敗します。デプロイ済みのサイトはそのままです。検証の導入を切り戻す場合は、テストとワークフロー変更を含むコミットを revert します。
+
 ## 切り戻し
 
 `origin` を `null` に戻してビルドし直すと、項目も接続もなくなります。作品には影響しません。
