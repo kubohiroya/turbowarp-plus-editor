@@ -91,7 +91,7 @@
     "@kubohiroya/turbowarp-plus-editor-auth": "0.5.8",
     "@kubohiroya/turbowarp-plus-editor-chat": "0.2.2",
     "@kubohiroya/turbowarp-plus-editor-co-creation": "0.4.0",
-    "@kubohiroya/turbowarp-plus-editor-code-views": "0.52.14",
+    "@kubohiroya/turbowarp-plus-editor-code-views": "0.52.15",
     "@kubohiroya/turbowarp-plus-editor-fonts": "0.1.5",
     "@kubohiroya/turbowarp-plus-editor-git": "0.54.1",
     "@kubohiroya/turbowarp-plus-editor-host": "0.1.2",
