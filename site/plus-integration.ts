@@ -11,10 +11,14 @@ import {
     mountDocumentEditor, registerDocumentSourceRootHatShape, type ExternalEditorPort
 } from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {installHostServices} from '@kubohiroya/turbowarp-extension-loader/scratch-vm/runtime';
+import {registerQueryExtensions} from '@kubohiroya/turbowarp-plus-editor-workbench/query-host';
+import {createStageGuideHost} from '@kubohiroya/turbowarp-plus-editor-guide/stage';
 import {stageRuntime} from './extension-host/builtins.ts';
 import {getDocumentWorkspace} from '@kubohiroya/turbowarp-plus-editor-workbench/sprite-tabs';
 import {attachEditorGuide, installGuideExtension} from '@kubohiroya/turbowarp-plus-editor-guide/host';
-import {attachRecorder} from '@kubohiroya/turbowarp-plus-editor-recorder';
+import {Chat} from '@kubohiroya/turbowarp-plus-editor-chat';
+import {installEditorProjectChat} from '@kubohiroya/turbowarp-chat';
+import {attachRecorder, registerProjectRecorder} from '@kubohiroya/turbowarp-plus-editor-recorder';
 import {attachActorStateExtension, registerActorStateExtension} from '@kubohiroya/turbowarp-plus-editor-actor-state';
 
 import {attachScriptTransfer, createProjectJSONTransfer, stageTransferMenu, finalizeTransferMenu} from '@kubohiroya/turbowarp-plus-editor-script-transfer';
@@ -22,6 +26,7 @@ import {attachWindow, attachWorkspaceHub, coCreationRoom, installWorkspaceHub, s
 
 // The GUI's action creator and the VM's asset loaders, injected by scripts/site/webpack.config.cts.
 declare const __TW_PLUS_WORKSPACE_HUB_SET_CHANGED__: () => {type: string};
+declare const __TW_PLUS_PROJECT_CHAT_RELAY__: string | null;
 declare const __TW_PLUS_CHAT_RELAY__: string | null;
 declare const __TW_PLUS_CHAT_INVITATION_PAGE__: string;
 declare const __TW_PLUS_PROJECT_FOLDER_SET_UNCHANGED__: () => {type: string};
@@ -348,11 +353,25 @@ export const createPlusIntegration = ({
         vm.setMaxListeners?.(30);
         installHostServices(vm);
         const offer = stageRuntime?.editorExtensions(vm)?.offer;
-        registerGuide(vm, offer);
-        stageRuntime?.registerStage(vm, options?.getLocale ?? (() => options?.locale));
+        const stage = stageRuntime?.registerStage(vm, options?.getLocale ?? (() => options?.locale));
+        registerGuide(vm, offer, createStageGuideHost(vm, stage?.layout));
         // Registered before a project loads, so a project that uses the actor-state blocks finds them.
         actorState.register(vm, {offer, getLocale: options?.getLocale ?? (() => options?.locale)});
+        const recorder = registerProjectRecorder(vm, offer, options?.getLocale ?? (() => options?.locale));
+        const projectChat = recorder && typeof __TW_PLUS_PROJECT_CHAT_RELAY__ !== 'undefined' && __TW_PLUS_PROJECT_CHAT_RELAY__ ?
+            installEditorProjectChat(vm.runtime, {
+                Chat, document: globalThis.document, destination: __TW_PLUS_PROJECT_CHAT_RELAY__,
+                collaborationDestination: __TW_PLUS_CHAT_RELAY__ ?? undefined, recording: recorder.recording,
+                events: recorder.events, locale: options?.getLocale?.() ?? options?.locale
+            }) : undefined;
         const host = installExtensionHost(vm, options);
+        const guiMode = (options?.document ?? globalThis.document)?.defaultView?.ReduxStore?.getState().scratchGui?.mode;
+        const disposeQueries = registerQueryExtensions(vm, {
+            offer, getLocale: options?.getLocale ?? (() => options?.locale),
+            features: {recording: format => recorder?.supported(format)},
+            environment: {mode: guiMode?.isPlayerOnly || guiMode?.isEmbedded ? 'player' : 'editor',
+                platform: typeof EditorPreload === 'undefined' ? 'web' : 'desktop'}
+        });
         const hub = workspaceHub(vm, options);
         const variables = variablePanel(vm, options);
         const palette = palettePanel(vm, options);
@@ -369,7 +388,10 @@ export const createPlusIntegration = ({
                     {detail: {addonId: 'debugger', dynamicEnable: true}}));
             });
         }
-        return hub || variables || palette || problems || serverCompiler || pair || chat || together ? {...host, dispose () {
+        return recorder || hub || variables || palette || problems || serverCompiler || pair || chat || together || disposeQueries ? {...host, dispose () {
+            disposeQueries?.();
+            projectChat?.();
+            recorder?.dispose();
             together?.dispose();
             chat?.dispose();
             pair?.dispose();

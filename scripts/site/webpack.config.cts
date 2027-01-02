@@ -96,7 +96,15 @@ const chatRelay = process.env.TW_PLUS_CHAT_RELAY_ORIGIN || rootRequire('./config
 if (chatRelay && !(URL.parse(chatRelay)?.origin === chatRelay && /^(https:|http:\/\/127\.0\.0\.1(:|$))/.test(chatRelay))) {
     throw new Error('The chat relay requires an exact HTTPS origin');
 }
+// Project consent and invitations must never address the collaboration service.
+const projectRelay = process.env.TW_PLUS_PROJECT_CHAT_RELAY_ORIGIN;
+if (projectRelay && (URL.parse(projectRelay)?.origin !== projectRelay ||
+    !/^(https:|http:\/\/127\.0\.0\.1(:|$))/.test(projectRelay) ||
+    URL.parse(projectRelay)?.host === URL.parse(chatRelay)?.host)) {
+    throw new Error('Project chat requires a separate, exact HTTPS origin or loopback preview');
+}
 config.plugins.push(new (hostRequire('webpack').DefinePlugin)({
+    __TW_PLUS_PROJECT_CHAT_RELAY__: JSON.stringify(projectRelay ? projectRelay.replace(/^http/, 'ws') : null),
     __TW_PLUS_CHAT_RELAY__: JSON.stringify(chatRelay ? chatRelay.replace(/^http/, 'ws') : null),
     __TW_PLUS_CHAT_INVITATION_PAGE__: JSON.stringify(rootRequire('./config/chat-relay.json').invitationPage),
     __TW_PLUS_EDITOR_VERSION__: JSON.stringify(rootRequire('./package.json').version),
@@ -433,6 +441,8 @@ config.module.rules.push({
     }
 });
 config.module.rules.push({test: /\.jsx?$/, include: [
+    path.join(path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-chat/package.json')), 'lib-module'),
+    path.join(path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-runtime-adapter/package.json')), 'dist'),
     siteSource, path.dirname(rootRequire.resolve('@kubohiroya/turbowarp-sb3-save-format/package.json')),
     documentSourceRoot, transferSource, workbenchSource, codeViewsSource, fontsSource,
     projectModelSource, windowsSource, spritePanesSource, ...historySources, testRunSource, actorStateSource, workspaceHubSource, coCreationSource,
@@ -463,6 +473,7 @@ const {withExtensionLoaderWebpack4} = rootRequire('@kubohiroya/turbowarp-extensi
 const {withBlockEditorWebpack4} = rootRequire('@kubohiroya/turbowarp-extension-data-editor/webpack4');
 const {installPackageExports, packageDirectory} = require('./package-exports.cts');
 installPackageExports(config, rootRequire, [
+    '@kubohiroya/turbowarp-chat', '@kubohiroya/turbowarp-runtime-adapter',
     '@kubohiroya/turbowarp-plus-editor-pair-programming', '@kubohiroya/turbowarp-plus-editor-chat',
     '@kubohiroya/turbowarp-extension-loader', '@kubohiroya/turbowarp-extension-security-dialog',
     '@kubohiroya/turbowarp-sb3-save-format', '@kubohiroya/turbowarp-extension-manifest'
