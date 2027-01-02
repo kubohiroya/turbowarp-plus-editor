@@ -1,4 +1,6 @@
 import type {APIRequestContext, Locator, Page} from '@playwright/test';
+import type {CheckRelay, Relay} from './relay-health.cts';
+const {checkRelay}: {checkRelay: CheckRelay} = require('./relay-health.cts');
 const {test: base, expect}: typeof import('@playwright/test') = require('@playwright/test');
 const {readFile} = require('node:fs/promises');
 const {packages} = require('../../../package-lock.json');
@@ -25,7 +27,7 @@ async function checkDeployment(request: APIRequestContext) {
 // Only count frames for the collaboration relay. The socket URL identifies the room.
 function observeRelay(page: Page) {
     const origin = require('../../../config/chat-relay.json').origin.replace(/^https:/, 'wss:');
-    const status = {state: 'idle', attempts: 0, sent: 0, received: 0, errors: 0};
+    const status: Relay['host'] = {state: 'idle', attempts: 0, sent: 0, received: 0, errors: 0};
     page.on('websocket', socket => {
         const url = new URL(socket.url());
         if (url.origin !== origin || !url.pathname.startsWith('/v1/rooms/')) return;
@@ -44,22 +46,6 @@ function observeRelay(page: Page) {
         });
     });
     return status;
-}
-
-type Relay = Record<'host' | 'guest', ReturnType<typeof observeRelay>>;
-
-function checkRelay(relay: Relay, atAdmission?: Relay) {
-    for (const side of ['host', 'guest'] as const) {
-        const peer = relay[side];
-        const label = `${side} WebSocket ${atAdmission ? 'before leaving' : 'after admission'}`;
-        expect(peer.state, `${label}: state`).toBe('open');
-        expect(peer.attempts, `${label}: connection attempts`).toBe(1);
-        expect(peer.errors, `${label}: errors`).toBe(0);
-        // Frame totals vary with heartbeats and attachment chunking.
-        for (const direction of ['sent', 'received'] as const) {
-            expect(peer[direction], `${label}: frames ${direction}`).toBeGreaterThan(atAdmission?.[side][direction] ?? 0);
-        }
-    }
 }
 
 // Chat uses WebSockets. This independent browser check never exchanges SDP or sends chat data.
