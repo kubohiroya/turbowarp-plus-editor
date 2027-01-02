@@ -156,6 +156,8 @@ test('the GUI pins both forks, while dependencies from TurboWarp stay upstream',
         assert.throws(() => verifyGuiForks(dependencies, {...packages, 'node_modules/scratch-paint': locked(other)}, pins),
             /Lockfile differs for scratch-paint/);
     }
+    assert.throws(() => verifyGuiForks({...dependencies, 'scratch-audio': 'github:kubohiroya/scratch-audio#develop'},
+        packages, pins), /Unregistered fork: scratch-audio/);
     assert.throws(() => verifyGuiForks(dependencies, {...packages,
         'node_modules/scratch-render': locked('kubohiroya/scratch-render.git#' + pins.vmRevision)}, pins), /Unregistered fork/);
 });

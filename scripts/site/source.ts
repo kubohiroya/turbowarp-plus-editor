@@ -100,18 +100,25 @@ export function verifyGuiForks(dependencies, packages, pins) {
             `git+ssh://git@github.com/${repository}.git#${revision}`, `Lockfile differs for ${name}`);
         forks[name] = revision;
     }
+    const upstream = (source: string) => {
+        const owner = source.match(/^(?:(?:git\+)?(?:ssh|https?):\/\/(?:git@)?github\.com[/:]|github:)([^/]+)\//i)?.[1];
+        return !owner || owner.toLowerCase() === 'turbowarp';
+    };
+    for (const [name, source] of Object.entries<string>(dependencies)) {
+        if (!name.startsWith('scratch-') || Object.hasOwn(forks, name)) continue;
+        assert.ok(upstream(source), `Unregistered fork: ${name}`);
+    }
     for (const [location, entry] of Object.entries<{resolved?: string}>(packages)) {
         const name = location.split('node_modules/').at(-1);
         if (!name?.startsWith('scratch-') || !entry.resolved) continue;
-        const owner = entry.resolved.match(/github\.com[/:]([^/]+)\//i)?.[1];
-        if (owner && owner !== 'TurboWarp') {
+        if (!upstream(entry.resolved)) {
             assert.ok(Object.hasOwn(forks, name), `Unregistered fork: ${name}`);
             assert.equal(entry.resolved, packages[`node_modules/${name}`].resolved, `Conflicting fork: ${name}`);
         }
     }
     return forks;
-
 }
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const pins = await readPins();
     if (process.env.GITHUB_OUTPUT) {
