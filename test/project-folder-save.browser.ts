@@ -110,13 +110,11 @@ test('Editor confirms project folder overwrite and commits only project files', 
     }, name);
     await choose('occupied');
     const clickWithConfirmation = async (button: typeof create, accept: boolean) => {
-        const decision = page.waitForEvent('dialog').then(async dialog => {
-            const actual = {type: dialog.type(), message: dialog.message()};
-            if (accept && actual.message === confirmOverwrite) await dialog.accept();
-            else await dialog.dismiss();
-            assert.deepEqual(actual, {type: 'confirm', message: confirmOverwrite});
-        });
-        await Promise.all([button.click(), decision]);
+        await button.click();
+        const decision = page.getByRole('dialog', {name: 'Folder Is Not Empty', exact: true});
+        await expect(decision.getByText(confirmOverwrite, {exact: true})).toBeVisible();
+        await decision.getByRole('button', {name: accept ? 'Overwrite' : 'Cancel', exact: true}).click();
+        await expect(decision).toBeHidden();
     };
     await clickWithConfirmation(create, false);
     await expect(create).toBeEnabled();
