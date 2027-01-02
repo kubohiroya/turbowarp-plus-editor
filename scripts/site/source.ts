@@ -1,3 +1,4 @@
+import {familyForks} from './family-notices.ts';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -81,20 +82,35 @@ export async function verifyHost(gui, pins) {
     // The core is not the GUI's dependency any more either: `build.ts` verifies the copy this
     // repository installs, which is the one its modules import.
     const manifest = JSON.parse(await fs.readFile(path.join(gui, 'package.json'), 'utf8'));
-    if (pins.loaderRepository) {
-        // The VM is still the GUI's own dependency. The Loader is not: `build.ts` checks it against
-        // this repository's install, which is the side that imports it.
-        const lock = JSON.parse(await fs.readFile(path.join(gui, 'package-lock.json'), 'utf8'));
-        const name = 'scratch-vm';
-        assert.equal(manifest.dependencies[name],
-            `git+https://github.com/${pins.vmRepository}.git#${pins.vmRevision}`);
-        assert.equal(lock.packages[`node_modules/${name}`].resolved,
-            `git+ssh://git@github.com/${pins.vmRepository}.git#${pins.vmRevision}`, `Lockfile differs for ${name}`);
+    const lock = JSON.parse(await fs.readFile(path.join(gui, 'package-lock.json'), 'utf8'));
+    const forks = verifyGuiForks(manifest.dependencies, lock.packages, pins);
+    return {revision, forks};
+}
+
+/** The pinned GUI decides the Paint revision. The VM also has a site pin for other consumers. */
+export function verifyGuiForks(dependencies, packages, pins) {
+    const forks: Record<string, string> = {};
+    for (const [name, repository] of Object.entries(familyForks)) {
+        const prefix = `git+https://github.com/${repository}.git#`;
+        const declared = dependencies[name];
+        assert.ok(declared?.startsWith(prefix) && sha(declared.slice(prefix.length)), `Invalid fork pin for ${name}`);
+        const revision = declared.slice(prefix.length);
+        if (name === 'scratch-vm') assert.equal(revision, pins.vmRevision, 'VM differs from site pin');
+        assert.equal(packages[`node_modules/${name}`]?.resolved,
+            `git+ssh://git@github.com/${repository}.git#${revision}`, `Lockfile differs for ${name}`);
+        forks[name] = revision;
     }
-    // None of the family packages is the GUI's dependency any more: the side that imports them is
-    // this repository, so `build.ts` verifies each against this repository's own manifest, lock and
-    // installed bytes. What is left here is the GUI's own: its revision and its VM.
-    return {revision};
+    for (const [location, entry] of Object.entries<{resolved?: string}>(packages)) {
+        const name = location.split('node_modules/').at(-1);
+        if (!name?.startsWith('scratch-') || !entry.resolved) continue;
+        const owner = entry.resolved.match(/github\.com[/:]([^/]+)\//i)?.[1];
+        if (owner && owner !== 'TurboWarp') {
+            assert.ok(Object.hasOwn(forks, name), `Unregistered fork: ${name}`);
+            assert.equal(entry.resolved, packages[`node_modules/${name}`].resolved, `Conflicting fork: ${name}`);
+        }
+    }
+    return forks;
+
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const pins = await readPins();

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {
-    readPins, root, validatePins, verifyDocumentEditorDependency, verifyHost, verifyInstalledCore,
+    readPins, root, validatePins, verifyDocumentEditorDependency, verifyHost, verifyGuiForks, verifyInstalledCore,
     verifyLoaderDependency, verifyScriptTransferDependency, verifySecurityDependency
 } from '../scripts/site/source.ts';
 
@@ -126,10 +126,14 @@ test('the GUI checkout is checked against its revision and its VM', async () => 
             '-c', 'commit.gpgsign=false', 'commit', '--quiet', '--allow-empty', '-m', 'fixture'], {cwd: gui});
         const pins = {...await readPins(), guiRevision: execFileSync('git', ['rev-parse', 'HEAD'], {cwd: gui, encoding: 'utf8'}).trim()};
         const vm = `${pins.vmRepository}.git#${pins.vmRevision}`;
-        await writeJSON(path.join(gui, 'package.json'), {dependencies: {'scratch-vm': `git+https://github.com/${vm}`}});
+        const paint = 'kubohiroya/scratch-paint.git#' + 'b'.repeat(40);
+        await writeJSON(path.join(gui, 'package.json'), {dependencies: {'scratch-vm': `git+https://github.com/${vm}`,
+            'scratch-paint': `git+https://github.com/${paint}`}});
         await writeJSON(path.join(gui, 'package-lock.json'),
-            {packages: {'node_modules/scratch-vm': {resolved: `git+ssh://git@github.com/${vm}`}}});
-        assert.deepEqual(await verifyHost(gui, pins), {revision: pins.guiRevision});
+            {packages: {'node_modules/scratch-vm': {resolved: `git+ssh://git@github.com/${vm}`},
+                'node_modules/scratch-paint': {resolved: `git+ssh://git@github.com/${paint}`}}});
+        assert.deepEqual(await verifyHost(gui, pins), {revision: pins.guiRevision,
+            forks: {'scratch-vm': pins.vmRevision, 'scratch-paint': 'b'.repeat(40)}});
         await assert.rejects(verifyHost(gui, {...pins, guiRevision: 'a'.repeat(40)}), /GUI checkout differs/);
         await writeJSON(path.join(gui, 'package-lock.json'),
             {packages: {'node_modules/scratch-vm': {resolved: 'git+ssh://git@github.com/other/vm.git#' + pins.vmRevision}}});
@@ -137,4 +141,21 @@ test('the GUI checkout is checked against its revision and its VM', async () => 
     } finally {
         await fs.rm(gui, {recursive: true, force: true});
     }
+});
+
+test('the GUI pins both forks, while dependencies from TurboWarp stay upstream', () => {
+    const pins = {vmRevision: 'a'.repeat(40)};
+    const vm = 'kubohiroya/scratch-vm.git#' + pins.vmRevision;
+    const paint = 'kubohiroya/scratch-paint.git#' + 'b'.repeat(40);
+    const dependencies = {'scratch-vm': 'git+https://github.com/' + vm, 'scratch-paint': 'git+https://github.com/' + paint};
+    const locked = name => ({resolved: 'git+ssh://git@github.com/' + name});
+    const packages = {'node_modules/scratch-vm': locked(vm), 'node_modules/scratch-paint': locked(paint),
+        'node_modules/scratch-render': locked('TurboWarp/scratch-render.git#' + 'd'.repeat(40))};
+    assert.deepEqual(Object.keys(verifyGuiForks(dependencies, packages, pins)).sort(), ['scratch-paint', 'scratch-vm']);
+    for (const other of [paint.replace('kubohiroya', 'other'), paint.slice(0, -1) + 'c']) {
+        assert.throws(() => verifyGuiForks(dependencies, {...packages, 'node_modules/scratch-paint': locked(other)}, pins),
+            /Lockfile differs for scratch-paint/);
+    }
+    assert.throws(() => verifyGuiForks(dependencies, {...packages,
+        'node_modules/scratch-render': locked('kubohiroya/scratch-render.git#' + pins.vmRevision)}, pins), /Unregistered fork/);
 });
