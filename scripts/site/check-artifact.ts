@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {readPins, sha} from './source.ts';
 import {contentHash} from './extension-assets.ts';
-import {requiredFamilyPackages} from './family-notices.ts';
+import {familyForks, requiredFamilyPackages} from './family-notices.ts';
 
 const pins = await readPins();
 assert.ok(sha(process.env.EXPECTED_REVISION), 'Full site revision required');
@@ -30,6 +30,13 @@ const family = JSON.parse(await fs.readFile(path.join(directory, info.familyNoti
 for (const name of requiredFamilyPackages) {
     assert.ok(family.packages.some(entry => entry.package === name), `Bundled family package without notices: ${name}`);
 }
+for (const [name, repository] of Object.entries(familyForks)) {
+    const entry = family.packages.find(pkg => pkg.package === name);
+    assert.equal(entry.source?.repository, `https://github.com/${repository}`, `Unexpected source for ${name}`);
+    assert.ok(sha(info.guiForks?.[name]), `Missing GUI fork revision for ${name}`);
+    assert.equal(entry.source.revision, info.guiForks[name], `Fork revision differs for ${name}`);
+}
+assert.equal(info.guiForks['scratch-vm'], pins.vmRevision);
 const lock = JSON.parse(await fs.readFile(new URL('../../package-lock.json', import.meta.url), 'utf8'));
 const layout = '@kubohiroya/turbowarp-plus-editor-workbench';
 const layoutLock = lock.packages[`node_modules/${layout}`];

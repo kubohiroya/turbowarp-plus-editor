@@ -1,4 +1,4 @@
-import {openProjectVersionEditor as openVersionEditor, openProjectVersionPreview as openVersionPreview,
+import {PROJECT_VERSION_PLAYER_PAGE, openProjectVersionEditor as openVersionEditor, openProjectVersionPreview as openVersionPreview,
     packProjectVersion as packVersion, type MergePlanCodeEdit, type MergePlaytestRequest, type PlaytestObserver}
     from '@kubohiroya/turbowarp-plus-editor-git/project-version-preview';
 import JSZip from '@turbowarp/jszip';
@@ -25,7 +25,7 @@ export const packProjectVersion = (files: ReadonlyMap<string, Uint8Array>, valid
 export const openProjectVersionPreview = (document: Document, oid: string, archive: ArrayBuffer, locale: string,
     title?: string, playtest?: MergePlaytestRequest,
     observe?: PlaytestObserver) => {
-    const options = {page: 'git-project-preview.html', params: {
+    const options = {page: PROJECT_VERSION_PLAYER_PAGE, params: {
         twPlusLocalGit: '0', twPlusStandardLayout: '0',
         ...playtest && {twPlusProjectTools: '0', twPlusSaveWorkspace: '0'}
     }, title, playtest, observe};
@@ -34,7 +34,7 @@ export const openProjectVersionPreview = (document: Document, oid: string, archi
 
 export const openProjectVersionEditor = (document: Document, archive: ArrayBuffer, locale: string, title: string,
     save: (edit: MergePlanCodeEdit) => Promise<string>) => openVersionEditor(document, archive, locale, {
-    page: 'git-project-preview.html', title, params: {
+    page: PROJECT_VERSION_PLAYER_PAGE, title, params: {
         twPlusLocalGit: '0', twPlusStandardLayout: '0', twPlusProjectTools: '0', twPlusSaveWorkspace: '0'
     }
 }, save);

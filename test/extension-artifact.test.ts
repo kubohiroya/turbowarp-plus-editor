@@ -35,20 +35,25 @@ test('the deployment gate rejects changed builder assets and disabled-by-default
         for (const name of ['plus-packager.html', 'plus-packager.js']) integration.assets[name] = contentHash('checked asset');
         const familyNotices = await buildFamilyNotices(directory,
             [{origin: 'turbowarp-plus-editor', directory: root, includeDev: true}], {
-                required: requiredFamilyPackages.filter(name => name !== 'scratch-vm'),
+                required: requiredFamilyPackages.filter(name => !name.startsWith('scratch-')),
                 warn: () => {}
             });
         const info = {siteRepository: 'https://github.com/kubohiroya/turbowarp-plus-editor', siteRevision: revision,
             repository: `https://github.com/${pins.guiRepository}`, revision: pins.guiRevision,
             coreRepository: `https://github.com/${pins.coreRepository}`, coreRevision: pins.coreRevision, coreVersion: pins.coreVersion,
             securityPackage: pins.securityPackage, securityVersion: pins.securityVersion, securityRevision: pins.securityRevision,
-            previewReloadStyles: pins.previewReloadStyles,
+            previewReloadStyles: pins.previewReloadStyles, guiForks: {'scratch-paint': 'b'.repeat(40), 'scratch-vm': pins.vmRevision},
             extensionIntegration: integration, familyNotices};
         const writeInfo = () => fs.writeFile(path.join(directory, 'build-info.json'), JSON.stringify(info));
         const familyPath = path.join(directory, familyNotices.index);
         const family = JSON.parse(await fs.readFile(familyPath, 'utf8'));
         const vmNotice = {package: 'scratch-vm', version: '1.0.0',
-            files: ['notices/scratch-vm/LICENSE'], source: {repository: 'https://github.com/kubohiroya/scratch-vm'}};
+            files: ['notices/scratch-vm/LICENSE'], source: {repository: 'https://github.com/kubohiroya/scratch-vm', revision: pins.vmRevision}};
+        const paintNotice = {package: 'scratch-paint', version: '2.1.61', files: ['notices/scratch-paint/LICENSE'],
+            source: {repository: 'https://github.com/kubohiroya/scratch-paint', revision: info.guiForks['scratch-paint']}};
+        await fs.mkdir(path.join(directory, 'notices/scratch-paint'), {recursive: true});
+        await fs.writeFile(path.join(directory, paintNotice.files[0]), 'license text');
+        family.packages.push(paintNotice);
         const vmLicense = path.join(directory, vmNotice.files[0]);
         await fs.mkdir(path.dirname(vmLicense), {recursive: true});
         await fs.writeFile(vmLicense, 'license text');
@@ -98,6 +103,10 @@ test('the deployment gate rejects changed builder assets and disabled-by-default
         await writeInfo();
         assert.equal(check().status, 0);
         // Every bundled family package keeps its license text and source in the published notices.
+        paintNotice.source.revision = 'c'.repeat(40);
+        await writeFamily();
+        assert.match(check().stderr, /Fork revision differs for scratch-paint/);
+        paintNotice.source.revision = info.guiForks['scratch-paint'];
         family.packages.pop();
         await writeFamily();
         assert.match(check().stderr, /Bundled family package without notices/);

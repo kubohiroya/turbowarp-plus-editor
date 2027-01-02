@@ -1,8 +1,10 @@
 {
   "feature-facade": [
+    "site/gui-integration/lib/tw-preview-vm.ts",
     "site/packager/handoff.ts",
     "site/packager/page.ts",
     "site/project-folder-host.ts",
+    "site/project-tools/index.ts",
     "site/test-run/editor.ts",
     "site/test-run/frame.ts",
     "site/trusted-extensions.ts"
@@ -60,7 +62,6 @@
     "site/gui-integration/lib/tw-plus-integration-points.ts",
     "site/gui-integration/lib/tw-plus-pair-programming.ts",
     "site/gui-integration/lib/tw-plus-transfer.ts",
-    "site/gui-integration/lib/tw-preview-vm.ts",
     "site/gui-integration/lib/tw-sprite-properties-panel.tsx",
     "site/horizontal-block-palette/index.ts",
     "site/palette-delete-preview/index.ts",
@@ -73,7 +74,6 @@
     "site/project-tools/diagnostics.ts",
     "site/project-tools/dialog.ts",
     "site/project-tools/history.ts",
-    "site/project-tools/index.ts",
     "site/project-tools/info-menu.tsx",
     "site/project-tools/links.ts",
     "site/project-tools/properties.ts"

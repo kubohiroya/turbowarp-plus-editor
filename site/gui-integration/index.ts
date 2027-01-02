@@ -42,7 +42,7 @@ import '@kubohiroya/turbowarp-plus-editor-workbench/project-file-menu.css';
 import '@kubohiroya/turbowarp-plus-editor-workbench/project-load-progress.css';
 import '@kubohiroya/turbowarp-plus-editor-workbench/project-search.css';
 import '@kubohiroya/turbowarp-plus-editor-workbench/stage-controls.css';
-import {collectBeforeSaving, projectSaveShortcut} from '@kubohiroya/turbowarp-plus-editor-workbench/project-file-dialogs';
+import {collectBeforeSaving, saveFromFileMenu} from '@kubohiroya/turbowarp-plus-editor-workbench/project-file-dialogs';
 import {GitFileMenu} from '@kubohiroya/turbowarp-plus-editor-git';
 import {projectFolderActions} from '@kubohiroya/turbowarp-plus-editor-project-folder';
 import {attachRestartIndicator} from '@kubohiroya/turbowarp-plus-editor-workbench/restart-indicator';
@@ -67,7 +67,7 @@ import {decorateSurface} from '../editor-backpack/surface-styles.ts';
 import {renderMenuIcon} from '../context-menu-icons/index.ts';
 import {flushPendingSurfaceEdits} from '@kubohiroya/turbowarp-plus-editor-windows/surfaces';
 import {commitBeforeLeaving} from '@kubohiroya/turbowarp-plus-editor-windows/opener-document';
-import {bindProjectOpenTabActions, openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
+import {bindProjectOpenTabActions, createProjectCommands, openProjectInNewTab} from '@kubohiroya/turbowarp-plus-editor-workbench/project-open-tabs';
 import {isObservedProjectVersion, registerPlaytestDebugger, type PlaytestDebugger}
     from '@kubohiroya/turbowarp-plus-editor-git/project-version-preview';
 
@@ -271,7 +271,7 @@ const externalYamlMenuAction = (vm, locale) => {
     return entry.action;
 };
 
-import {captureRecordingTarget, createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-code-views/asset-edit-session';
+import {captureRecordingTarget, createAssetEditSession, moveSoundHistory} from '@kubohiroya/turbowarp-plus-editor-sprite-panes/asset-edit-session';
 import {extendPaintEditor as addCostumeEdits, extendRecordModal as addRecordingTarget} from '@kubohiroya/turbowarp-plus-editor-workbench/gui-asset-edits';
 export const extendSoundEditor = SoundEditor => addSoundEdits(SoundEditor,
     {createSession: () => createAssetEditSession('sound'), moveHistory: moveSoundHistory});
@@ -292,11 +292,7 @@ export const loadProjectUrl = typeof EditorPreload === 'undefined' ?
 export const extendProjectSaver = (ProjectSaver, downloadBlob) => extendSaver(ProjectSaver, downloadBlob,
     {prepare: prepareProjectSb3Save, saveFromMenu: saveProjectFromFileMenu, saved: projectSb3Saved});
 
-const projectFileTypes = [
-    {description: 'Scratch 3 Project', accept: {'*/*': ['.sb3']}},
-    {description: 'Scratch 1 and 2 Projects', accept: {'*/*': ['.sb', '.sb2']}}
-];
-export const extendFileUploader = (Uploader, {closeLoadingProject}) => extendUploader(Uploader, {fileTypes: projectFileTypes,
+export const extendFileUploader = (Uploader, {closeLoadingProject}) => extendUploader(Uploader, {
     openInNewTab: openProjectInNewTab, loadedTitle: loadedProjectTitle, fileOpened: projectFileOpened,
     recoverLoad: error => recoverProjectLoad(error, () => window.ReduxStore.dispatch(closeLoadingProject()))});
 
@@ -316,18 +312,28 @@ const openProjectURLFromMenu = (vm, locale, storage) => openProjectURL(document,
     isCancelled: error => extensionLoadErrors.isCancelled(error)
 });
 
-export const bindProjectOpenTabStorage = ({vm, locale = 'en', storage, create, defaultTitle}) => {
+const bindProjectCommands = ({vm, locale = 'en', storage, create, defaultTitle}) => {
     const createNew = () => {
         const {createIn, newProject} = projectCreation(vm, locale, create, projectFolderWorkflows(vm), defaultTitle);
         return openNewProjectDialog(document, locale, {...newProject, create, createIn});
     };
-    bindProjectOpenTabActions(vm, {storage, fileOpened: file => projectFileOpened(vm, file), commands: {
+    const binding = createProjectCommands({
+        desktop: typeof EditorPreload !== 'undefined',
         url: () => openProjectURLFromMenu(vm, locale, storage),
-        folder: () => projectFolderActions(vm, locale)?.open(),
-        'browser-folder': () => projectFolderActions(vm, locale)?.openBrowser?.(),
-        remote: () => projectFolderOpenRemote(vm)?.(locale),
-        catalog: () => projectCatalog(vm, locale, storage, createNew)
-    }});
+        folder: () => projectFolderActions(vm, locale),
+        remote: () => {
+            const open = projectFolderOpenRemote(vm);
+            return open && (() => open(locale));
+        },
+        catalog: createProject => projectCatalog(vm, locale, storage, createProject),
+        create: createNew
+    }, request => openProjectInNewTab(vm, request));
+    bindProjectOpenTabActions(vm, {storage, fileOpened: file => projectFileOpened(vm, file), commands: binding.commands});
+    return binding;
+};
+
+export const bindProjectOpenTabStorage = options => {
+    bindProjectCommands(options);
     return null;
 };
 
@@ -340,41 +346,20 @@ export const renderProjectFileWorkflow = startup.standardLayout ? ({
     const {createIn, newProject} = projectCreation(vm, locale, create, workflows, defaultTitle);
     const inline = {vm, locale, MenuItem, MenuSection: React.Fragment, onRequestClose: close};
     const openExport = exportProject && (actions.exportProject ? () => actions.exportProject(exportProject) : exportProject);
-    const openRemote = projectFolderOpenRemote(vm);
-    bindProjectOpenTabActions(vm, {storage: gui, fileOpened: file => projectFileOpened(vm, file), commands: {
-        url: () => openProjectURLFromMenu(vm, locale, gui),
-        folder: folder?.open, 'browser-folder': folder?.openBrowser,
-        remote: openRemote && (() => openRemote(locale)),
-        catalog: () => projectCatalog(vm, locale, gui, () =>
-            openNewProjectDialog(document, locale, {...newProject, create, createIn}))
-    }});
+    const binding = bindProjectCommands({vm, locale, storage: gui, create, defaultTitle});
     return React.createElement(ProjectFileMenu, {locale, MenuItem, MenuSection, close, entries: {
         ...actions, create, createIn, newProject, newWindow, open, storage,
-        openURL: () => openProjectInNewTab(vm, {kind: 'command', command: 'url'}) || openProjectURLFromMenu(vm, locale, gui),
-        folder: folder && {...folder,
-            open: () => (typeof EditorPreload === 'undefined' &&
-                openProjectInNewTab(vm, {kind: 'command', command: 'folder'})) || folder.open(),
-            openBrowser: folder.openBrowser && (() => openProjectInNewTab(vm, {kind: 'command', command: 'browser-folder'}) || folder.openBrowser())},
-        restore,
-        catalog: createProject => openProjectInNewTab(vm, {kind: 'command', command: 'catalog'}) ||
-            projectCatalog(vm, locale, gui, createProject),
-        exportProject: openExport,
-        openRemote: openRemote && (() => openProjectInNewTab(vm, {kind: 'command', command: 'remote'}) || openRemote(locale)),
+        ...binding.menu(folder), restore, exportProject: openExport,
         git: layoutFlags.localGit && workflows &&
             React.createElement(GitFileMenu, {...inline, exportProject: openExport}),
         externalYamlAction: externalYamlMenuAction(vm, locale)
     }, workspace: getDocumentWorkspace(vm)});
 } : undefined;
 
-export const saveProjectFromFileMenu = (vm, gui, promptForTarget) => {
-    const workspace = getDocumentWorkspace(vm);
-    if (!promptForTarget && workspace.saveScope === 'tab') {
-        void workspace.saveActive();
-        return;
-    }
-    const locale = document.documentElement.lang || 'en';
-    const {storage, folder} = collectingSaves(gui, projectFolderActions(vm, locale));
-    // A project with no save target yet asks where to save it, and that place becomes its target (#679).
-    projectSaveShortcut(storage, folder, promptForTarget ?
-        () => projectFileActions(vm, locale, storage, () => folder?.detach(), undefined, projectFolderWorkflows(vm)).saveNew?.() : undefined);
-};
+export const saveProjectFromFileMenu = (vm, gui, promptForTarget) =>
+    saveFromFileMenu(getDocumentWorkspace(vm), promptForTarget, () => {
+        const locale = document.documentElement.lang || 'en';
+        const {storage, folder} = collectingSaves(gui, projectFolderActions(vm, locale));
+        return {storage, folder, saveNew: () => projectFileActions(vm, locale, storage, () => folder?.detach(),
+            undefined, projectFolderWorkflows(vm)).saveNew?.()};
+    });

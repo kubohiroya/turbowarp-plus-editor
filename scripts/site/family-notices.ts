@@ -7,7 +7,7 @@ import path from 'node:path';
 // keeps its own license, so the build records each one's license text and where to get its source.
 export const familyScope = '@kubohiroya/';
 /** Family packages published under an upstream name: the fork is not the npm package of that name. */
-export const familyForks = {'scratch-vm': 'kubohiroya/scratch-vm'};
+export const familyForks = {'scratch-vm': 'kubohiroya/scratch-vm', 'scratch-paint': 'kubohiroya/scratch-paint'};
 /** Packages every Editor build bundles; a build whose notices lack one of them is incomplete. */
 export const requiredFamilyPackages = [
     '@kubohiroya/turbowarp-extension-security-dialog',
@@ -15,7 +15,7 @@ export const requiredFamilyPackages = [
     '@kubohiroya/turbowarp-extension-data-editor',
     '@kubohiroya/turbowarp-plus-editor-document-editor',
     '@kubohiroya/turbowarp-document-data',
-    'scratch-vm'
+    ...Object.keys(familyForks)
 ];
 /**
  * Published versions that declare no license and ship no license file. The source has declared
@@ -88,6 +88,7 @@ async function sourceOf(name: string, manifest, {lock, local}, directory: string
     // trust its source only while it still matches the version the installed package reports.
     const git = lock.version === manifest.version && typeof lock.resolved === 'string' &&
         lock.resolved.match(/^git\+(?:ssh:\/\/git@|https:\/\/)github\.com[/:]([^/]+\/[^/#]+?)(?:\.git)?#([0-9a-f]{40})$/u);
+    if (git && Object.hasOwn(familyForks, name)) assert.equal(git[1], familyForks[name], `Unexpected fork for ${name}`);
     if (git) return {npm: null, repository: `https://github.com/${git[1]}`, revision: git[2]};
     assert.ok(!Object.hasOwn(familyForks, name), `${name} must be installed from its fork's Git revision`);
     return {npm: `https://www.npmjs.com/package/${name}/v/${manifest.version}`,

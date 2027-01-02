@@ -280,7 +280,7 @@ const windowsStyles = config.resolve.alias['@kubohiroya/turbowarp-plus-editor-wi
 // them too, and three of them carry a global stylesheet.
 const spritePanesGlobalStyleEntries = ['sprite-asset-pane.css', 'sprite-editor-toolbar.css', 'sprite-properties.css'];
 const spritePanesSource = path.dirname([
-    'sprite-asset-pane', 'sprite-message-pane', 'sprite-function-pane', 'sprite-properties', 'sprite-editor-toolbar', 'sprite-clone-inspector', 'temporary-variables', 'block-image', 'script-start', 'native-tile-title',
+    'sprite-asset-pane', 'sprite-message-pane', 'sprite-function-pane', 'sprite-properties', 'sprite-editor-toolbar', 'sprite-clone-inspector', 'temporary-variables', 'block-image', 'script-start', 'native-tile-title', 'asset-edit-session',
     ...spritePanesGlobalStyleEntries
 ].map(entry => {
     const specifier = `@kubohiroya/turbowarp-plus-editor-sprite-panes/${entry}`;
@@ -327,7 +327,7 @@ for (const specifier of ['@kubohiroya/turbowarp-plus-editor-project-folder', '@k
     '@kubohiroya/turbowarp-plus-editor-project-folder/snapshot-workflows',
     '@kubohiroya/turbowarp-plus-editor-git', '@kubohiroya/turbowarp-plus-editor-git/style.css',
     ...['project-publication', 'cloudflare-publication', 'project-commit-dialog', 'project-publication-dialog',
-        'project-repository-creation', 'project-repository-host', 'project-version-preview', 'repository-rename',
+        'project-repository-creation', 'project-repository-host', 'project-version-preview', 'project-version-player', 'repository-rename',
         'save-commit-workflows', 'pages-asset-publication', 'local-repository'].map(entry => `@kubohiroya/turbowarp-plus-editor-git/${entry}`)]) {
     config.resolve.alias[`${specifier}$`] = projectSaveRequire.resolve(specifier);
 }

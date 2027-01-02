@@ -1,3 +1,4 @@
+import {isProjectVersionPlayer} from '@kubohiroya/turbowarp-plus-editor-git/project-version-player';
 import {createLayoutPreference} from '@kubohiroya/turbowarp-plus-editor-workbench/layout-preference';
 import type {ExternalEditorPort, ExternalYamlFilePort} from '@kubohiroya/turbowarp-plus-editor-document-editor';
 import {connectDesktopWorkspaceLayouts, type DesktopWorkspaceLayouts} from './desktop-workspace-layout.ts';
@@ -9,7 +10,7 @@ export const layoutPreference = createLayoutPreference({search: startupSearch});
 // The Git package's player for past versions and merge candidates opens this page with twPlusStandardLayout=0
 // (site/git-project-preview.ts). It has no layout menu, and the new layout's focusable stage would take the
 // keyboard from the project after the green flag is clicked (Editor #920), so it keeps the flags its URL asks for.
-const projectVersionPlayer = typeof window !== 'undefined' && window.location.pathname.endsWith('/git-project-preview.html');
+const projectVersionPlayer = typeof window !== 'undefined' && isProjectVersionPlayer(window);
 // Keep the optional GUI hooks installed so either layout can be selected without reloading the project.
 // The preference controls presentation; these flags describe the available layout services.
 export const layoutFlags = readWebStartupFeatureFlags(startupSearch, projectVersionPlayer ? null : true);

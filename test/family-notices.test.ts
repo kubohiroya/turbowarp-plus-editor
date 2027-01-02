@@ -14,6 +14,7 @@ const installed = [
     ['@kubohiroya/turbowarp-plus-editor-document-editor', '0.1.0-rc.1', 'MPL-2.0', ['LICENSE', 'NOTICE']],
     ['@kubohiroya/turbowarp-plus-editor-document-editor/node_modules/@kubohiroya/turbowarp-extension-data-editor', '0.7.0', undefined, []],
     ['@kubohiroya/turbowarp-document-data', '0.5.0-rc.1', 'MPL-2.0', ['LICENSE', 'THIRD_PARTY_NOTICES.md']],
+    ['scratch-paint', '2.1.61', 'GPL-3.0', ['LICENSE'], `git+ssh://git@github.com/kubohiroya/scratch-paint.git#${'b'.repeat(40)}`],
     ['scratch-vm', '2.1.46', 'MPL-2.0', ['LICENSE'], `git+ssh://git@github.com/kubohiroya/scratch-vm.git#${vmRevision}`],
     ['@kubohiroya/turbowarp-structured-data', '0.11.0-rc.0', 'MPL-2.0', [], undefined, true],
     ['react', '16.14.0', 'MIT', []]
@@ -58,6 +59,7 @@ test('the Editor build records the license text and source of every bundled fami
             for (const file of entry.files) assert.match(await fs.readFile(path.join(output, file), 'utf8'), new RegExp(entry.package));
         }
         assert.deepEqual(find('scratch-vm').source, {npm: null, repository: 'https://github.com/kubohiroya/scratch-vm', revision: vmRevision});
+        assert.equal(find('scratch-paint').source.revision, 'b'.repeat(40));
         // The released data editor declares no license; it is recorded as published, once.
         const dataEditor = find('@kubohiroya/turbowarp-extension-data-editor');
         assert.equal(dataEditor.licenseStatus, 'undeclared');

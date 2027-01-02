@@ -19,7 +19,7 @@ export async function buildPages(pins = undefined) {
     assert.ok(!process.env.TW_PLUS_PROJECT_SAVE_PREVIEW_ROOT, 'Use the local webpack preview for unpublished project save dependencies');
     pins = pins || await readPins();
     const gui = process.env.E2E_GUI_ROOT;
-    const {revision} = await verifyHost(gui, pins);
+    const {revision, forks} = await verifyHost(gui, pins);
     const {coreRevision, coreVersion} = await verifyInstalledCore(root, pins);
     if (pins.documentEditorRepository) await verifyDocumentEditorDependency(root, pins);
     if (pins.loaderRepository) await verifyLoaderDependency(root, pins);
@@ -67,6 +67,7 @@ export async function buildPages(pins = undefined) {
         version: pins.scriptTransferVersion, integrity: pins.scriptTransferIntegrity, featureDefault: true
     };
     info.previewReloadStyles = pins.previewReloadStyles;
+    info.guiForks = forks;
     info.familyNotices = await buildFamilyNotices(output, [
         {origin: 'scratch-gui', directory: gui},
         {origin: 'turbowarp-plus-editor', directory: root, includeDev: true}]);
