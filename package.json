@@ -55,7 +55,7 @@
     "test:e2e": "playwright test --config test/e2e/turbowarp/playwright.config.cts",
     "test:e2e:block-editor": "npm run test:e2e",
     "test:e2e:fixed-inputs": "E2E_FIXED_INPUTS=1 npm run test:e2e",
-    "test:e2e:infrastructure": "node --test test/e2e/ci-gate.test.ts test/e2e/turbowarp/infrastructure.test.cts test/e2e/pages-chat/relay-health.test.cts",
+    "test:e2e:infrastructure": "node --test test/e2e/ci-gate.test.ts test/e2e/turbowarp/infrastructure.test.cts test/e2e/pages-chat/relay-health.test.cts test/e2e/pages-chat/direct-candidates.test.cts",
     "test:e2e:native": "E2E_NATIVE=1 npm run test:e2e",
     "build:extension-preview": "node scripts/site/build-extension-preview.ts",
     "test:e2e:extension-loader": "playwright test --config test/e2e/extension-loader/playwright.config.cts",
