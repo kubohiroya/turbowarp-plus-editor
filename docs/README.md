@@ -29,7 +29,7 @@
 | [preview-reload-overlay.ja.md](preview-reload-overlay.ja.md) | 紙芝居プレビューのリロード状態 UI。CSS は `site/source.json` のコミットと SHA-256 で固定 | 2026-11-10 |
 | [problems-panel.md](problems-panel.md) | エラー・警告パネルの結線と切り戻し | 2026-12-29 |
 | [server-compiler-panel.md](server-compiler-panel.md) | 作品をサーバー用プログラムに変換するパネルの結線と切り戻し | 2026-12-30 |
-| [co-creation.md](co-creation.md) | 同じ部屋の2人で1つの作品を作るパネルの結線、引数、切り戻し | 2026-12-31 |
+| [co-creation.md](co-creation.md) | 同じ部屋の2〜5人で1つの作品を作るパネルの結線、引数、切り戻し | 2027-01-02 |
 | [chat.md](chat.md) | チャットパネルの結線、中継サーバーの指定、切り戻し | 2026-12-29 |
 | [scratch-numeric-input-spec.md](scratch-numeric-input-spec.md) | Scratch 数値入力の仕様メモ。確認済みの挙動と**提案**を文中で区別している | 2026-11-19 |
 
