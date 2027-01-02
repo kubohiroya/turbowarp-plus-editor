@@ -90,7 +90,11 @@ test('the recorder is attached before the guide, with the record actions of the 
     const integration = createPlusIntegration({
         mountEditor: () => ({dispose() {}}),
         stageControls: () => bar,
-        attachScreenRecorder: options => {assert.equal(options.controls, bar.recordActions); return {open() {}, ...attach('recorder')()};},
+        attachScreenRecorder: options => {
+            assert.equal(options.controls, bar.recordActions);
+            const recording = {active: () => false, subscribe: () => () => {}};
+            return {recording, open() {}, ...attach('recorder')()};
+        },
         attachGuide: () => ({guide: null, ready: Promise.resolve(false), ...attach('guide')()})
     });
     const attachment = integration.attachToWorkspace(context());
