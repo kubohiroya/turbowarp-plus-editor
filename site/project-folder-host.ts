@@ -94,4 +94,4 @@ const integration = createProjectFolderIntegration({
         };
     }
 });
-export const {attachProjectFolder, projectFolderWorkflows, projectFolderOpenRemote, projectFolderDirectory} = integration;
+export const {attachProjectFolder, projectFolderWorkflows, projectFolderOpenRemote, projectFolderDirectory, projectFolderIssueLog} = integration;
