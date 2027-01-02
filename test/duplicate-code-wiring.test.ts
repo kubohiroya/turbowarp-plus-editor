@@ -15,15 +15,15 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.112.8 and the project model 0.4.7 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.112.8');
-    assert.equal(pinned[projectModel], '0.4.7');
+test('Workbench 0.112.9 and the project model 0.4.8 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.112.9');
+    assert.equal(pinned[projectModel], '0.4.8');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
         .filter(([key]) => key.endsWith(`node_modules/${projectModel}`))
         .map(([key, entry]) => [key, entry.version]);
     // A second copy would hold its own connections, and the search would not find the editor's navigation.
-    assert.deepEqual(copies, [[`node_modules/${projectModel}`, '0.4.7']]);
+    assert.deepEqual(copies, [[`node_modules/${projectModel}`, '0.4.8']]);
 });
 
 test('the menu bar shows the Workbench Code menu and hands it the VM, so Find Duplicate Code opens for that project', async () => {
