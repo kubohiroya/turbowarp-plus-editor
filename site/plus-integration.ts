@@ -50,7 +50,7 @@ import {plusProjectPackager} from './packager/handoff.ts';
 
 import {installControlsDock} from './controls-dock.ts';
 import {followProjectFolder, keepProjectFolder, noteSharedProjectSave, projectFolderActions} from '@kubohiroya/turbowarp-plus-editor-project-folder';
-import {attachProjectFolder, projectFolderDirectory} from './project-folder-host.ts';
+import {attachProjectFolder, projectFolderDirectory, projectFolderIssueLog} from './project-folder-host.ts';
 import {attachProjectComparisonLink, attachProjectHistoryLink, createScratchBlocksDiffRenderer, showRepository} from '@kubohiroya/turbowarp-plus-editor-git';
 import {fetchProjectUrl} from '@kubohiroya/turbowarp-plus-editor-workbench/project-url';
 import JSZip from '@turbowarp/jszip';
@@ -254,6 +254,7 @@ export const plusChatPanel = (vm, options) => {
         isTutorialPanelDocument(document)) return undefined;
     return connectChatPanel(vm, document, {
         relay,
+        issues: localGit ? projectFolderIssueLog(vm) : undefined,
         page: typeof EditorPreload === 'undefined' ? undefined : __TW_PLUS_CHAT_INVITATION_PAGE__,
         popup: createDesktopPanelHost('chat', 'twPlusChatPopout', 420, 680) ?? createWebPanelHost('chat', 420, 680),
         decorate: decorateSurface,

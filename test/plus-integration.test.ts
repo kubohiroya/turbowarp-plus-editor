@@ -364,3 +364,10 @@ test('the pinned Workbench shows the faces of SVG actors in a lesson chat', () =
     const chat = fs.readFileSync('node_modules/@kubohiroya/turbowarp-plus-editor-workbench/dist/tutorial-chat.js', 'utf8');
     assert.match(chat, /\['png', 'svg'\]\.includes\(asset\?\.dataFormat\)/);
 });
+
+test('the collaboration chat receives the GitHub connection of its own VM when local Git is enabled', async () => {
+    const {projectFolderIssueLog} = await import('../site/project-folder-host.ts');
+    assert.equal(typeof projectFolderIssueLog, 'function');
+    const site = fs.readFileSync('site/plus-integration.ts', 'utf8');
+    assert.match(site, /connectChatPanel\(vm, document, \{[^}]*issues: localGit \? projectFolderIssueLog\(vm\) : undefined/);
+});
