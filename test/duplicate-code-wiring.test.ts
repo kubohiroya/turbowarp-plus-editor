@@ -15,8 +15,8 @@ const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const pinned = {...manifest.dependencies, ...manifest.devDependencies};
 const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
 
-test('Workbench 0.112.12 and the project model 0.4.9 it searches with are pinned together', () => {
-    assert.equal(pinned[workbench], '0.112.12');
+test('Workbench 0.112.13 and the project model 0.4.9 it searches with are pinned together', () => {
+    assert.equal(pinned[workbench], '0.112.13');
     assert.equal(pinned[projectModel], '0.4.9');
     assert.equal(manifest.overrides[projectModel], `$${projectModel}`);
     const copies = Object.entries(lock.packages as Record<string, {version: string}>)
@@ -41,11 +41,8 @@ test('Code Views is pinned to the version the pinned Workbench builds and tests 
     // The Code menu calls the code area's methods (`unattachedBlocks`, ...). An older Code Views inside the
     // peer range lacked them, and opening the menu crashed the editor (#971).
     const workbenchManifest = JSON.parse(fs.readFileSync(`node_modules/${workbench}/package.json`, 'utf8'));
-    // Workbench 0.62 names it as a caret range whose floor is the version it builds with. The pin may be a
-    // later patch of that minor version (a 0.x caret range), but never older than the floor.
-    const range = workbenchManifest.devDependencies[codeViews];
-    assert.match(range, /^\^0\.\d+\.\d+$/);
-    const [floor, version] = [range.slice(1), pinned[codeViews]].map(text => text.split('.').map(Number));
-    assert.deepEqual(version.slice(0, 2), floor.slice(0, 2), `${pinned[codeViews]} is outside ${range}`);
-    assert.ok(version[2] >= floor[2], `${pinned[codeViews]} is older than ${range}`);
+    const tested = workbenchManifest.devDependencies[codeViews];
+    assert.match(tested, /^0\.\d+\.\d+$/);
+    assert.equal(pinned[codeViews], tested);
+    assert.equal(lock.packages[`node_modules/${codeViews}`].version, tested);
 });
