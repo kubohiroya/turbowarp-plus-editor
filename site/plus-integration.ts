@@ -119,20 +119,9 @@ type HubStore = {
 };
 type HubVm = {quit(): void; loadProject(json: string): Promise<unknown>; renderer?: {draw(): void} | null};
 
-// The dedicated Git version page owns an isolated archive, not a live document.
-// All its modes (player, observed playtest and temporary merge editor) exchange
-// snapshots with the parent through the Git package, never through the hub.
-export const isIsolatedGitVersionDocument = (document?: Document) =>
-    document?.location?.pathname.split('/').pop() === 'git-project-preview.html';
-
-// The lesson panel is an iframe of the player that only plays its lesson, so there is nothing to
-// share. Its document has no focus while the exercise beside it is edited, which the hub's edit
-// gate would take for another tab editing. The workbench package sets the parameter.
-export const isTutorialPanelDocument = (document?: Document) => {
-    const view = document?.defaultView;
-    return !!view && view.parent !== view &&
-        new URLSearchParams(document.location?.search).get('twPlusTutorialPanel') === '1';
-};
+import {isProjectVersionPlayer as isIsolatedGitVersionDocument} from '@kubohiroya/turbowarp-plus-editor-git/project-version-player';
+import {isTutorialPanelDocument} from '@kubohiroya/turbowarp-plus-editor-workbench/project-tools';
+export {isIsolatedGitVersionDocument, isTutorialPanelDocument};
 
 /**
  * Connect one editing VM to the workspace hub (turbowarp-plus-editor#991). The package owns the hub,
