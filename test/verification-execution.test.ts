@@ -181,14 +181,37 @@ test('only normal main publishes a site archive and only GUI integration fetches
     assert.doesNotMatch(steps.find(step => step.name === 'Install the pinned host dependencies').run, /git fetch/);
 });
 
-test('workflows keep general browser suites local, apart from the extension save, export page and catalog checks', () => {
+test('workflows only run the selected browser suites for CI and Pages', () => {
     const directory = new URL('../.github/workflows/', import.meta.url);
     for (const name of ['ci', 'pages', 'release']) {
         const text = readFileSync(new URL(`${name}.yml`, directory), 'utf8');
-        const allowed = name === 'ci' ? ['infrastructure', 'packager'] : ['infrastructure'];
-        assert.doesNotMatch(text, /playwright|\.browser\.ts|test:yaml:/, name);
+        const allowed = ['infrastructure'];
+        if (name === 'ci') allowed.push('packager');
+        if (name === 'pages') allowed.push('pages-chat');
+        const browserInstall = 'npx --no-install playwright install --with-deps --only-shell chromium';
+        assert.doesNotMatch(name === 'pages' ? text.replace(browserInstall, '') : text, /playwright|\.browser\.ts|test:yaml:/, name);
         for (const [, suite] of text.matchAll(/test:e2e(?::([\w-]+))?/g)) assert.ok(allowed.includes(suite!), `${name}: ${suite}`);
     }
+});
+
+test('only a successful Pages deployment runs the live chat check against the selected revision', () => {
+    const workflow = parse(readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8'));
+    const job = workflow.jobs['verify-chat'];
+    assert.deepEqual(job.needs, ['prepare', 'deploy']);
+    assert.deepEqual(job.permissions, {contents: 'read'});
+    assert.equal(job.if, undefined);
+    assert.ok(!job['continue-on-error']);
+    const revision = '${{ needs.prepare.outputs.revision }}';
+    const checkout = job.steps.find(step => step.uses?.startsWith('actions/checkout'));
+    assert.equal(checkout.with.ref, revision);
+    assert.equal(checkout.with['persist-credentials'], false);
+    const check = job.steps.find(step => step.run === 'npm run test:e2e:pages-chat');
+    assert.deepEqual(check.env, {
+        E2E_BASE_URL: 'https://kubohiroya.github.io/turbowarp-plus-editor/', E2E_EXPECT_SITE_REVISION: revision
+    });
+    assert.equal(check.if, undefined);
+    assert.ok(!check['continue-on-error']);
+    assert.ok(!job.steps.some(step => step.uses?.startsWith('actions/upload-artifact')));
 });
 
 test('the same pinned save regression gates site builds and checks the deployed revision read-only', () => {

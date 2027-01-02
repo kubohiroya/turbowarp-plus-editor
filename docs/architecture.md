@@ -59,11 +59,11 @@ E2E_PROJECT_FOLDER_BUILD="$E2E_GUI_ROOT/build" \
 
 ## CIとPages
 
-1. 通常CIがnpmの単体テスト、統合基盤、固定GUIの接続テスト、ビルドを実行します。ビルドしたサイトでは、ブラウザーE2Eのうち、拡張の保存（`test:e2e:extension-save`）と、書き出しページ・拡張カタログ（`test:e2e:packager`）を実行します。どちらかが失敗すると、サイトは配信しません。ほかのブラウザーE2E（Playwright、`*.browser.ts`、YAMLの往復テストなど）は、開発時にローカルで実行します。
+1. 通常CIがnpmの単体テスト、統合基盤、固定GUIの接続テスト、ビルドを実行します。ビルドしたサイトでは、ブラウザーE2Eのうち、拡張の保存（`test:e2e:extension-save`）と、書き出しページ・拡張カタログ（`test:e2e:packager`）を実行します。どちらかが失敗すると、サイトは配信しません。公開後のチャット検証を除き、ほかのブラウザーE2E（Playwright、`*.browser.ts`、YAMLの往復テストなど）は、開発時にローカルで実行します。
 2. 最新 `main` の通常 push CI で全件が成功し、サイトをビルドした場合だけ `editor-site-<site SHA>-<attempt>` を保存します。PR/tagの検証では配信用サイトを保存しません。
 3. mainのpush CI成功を受けたPages workflowが、そのmainの最新性と同一SHAの通常CI全体の最新attempt成功を照合します。
 4. 検証済みCI run/attemptのartifactを取得してGUI/core/site/securityの各識別子と必須ファイルを照合し、再ビルドせず配信します。
-5. deploy直前にもmain鮮度とCI結果を確認します。公開後のサイトでは、拡張の保存だけを確かめます。ほかのE2Eが必要なときは、ローカルで `E2E_BASE_URL` に公開URLを指定して実行します。
+5. deploy直前にもmain鮮度とCI結果を確認します。公開後のサイトでは、拡張の保存と[チャットの送受信](chat.md#公開チャットの動作確認)を並行して確かめます。ほかのE2Eが必要なときは、ローカルで `E2E_BASE_URL` に公開URLを指定して実行します。
 
 PRやfork、失敗CI、古いmain、API確認不能、未完了/失敗した最新attemptは配信しません。Pagesのwrite権限とOIDCはdeploy jobに限定します。失敗をskipや無条件retryで成功扱いにしません。
 
