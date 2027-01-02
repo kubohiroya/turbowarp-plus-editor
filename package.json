@@ -133,7 +133,7 @@
     "@kubohiroya/turbowarp-plus-editor-guide": "0.20.10",
     "@kubohiroya/turbowarp-plus-editor-recorder": "0.1.1",
     "@kubohiroya/turbowarp-plus-editor-script-transfer": "0.4.10",
-    "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.3.7",
+    "@kubohiroya/turbowarp-plus-editor-workspace-hub": "0.3.8",
     "@kubohiroya/turbowarp-sb3-save-format": "0.8.6",
     "@turbowarp/jszip": "^3.12.0"
   },
