@@ -20,6 +20,7 @@ module.exports = defineConfig({
     // The invitation URL contains the room key. Never capture it in test artifacts.
     preserveOutput: 'never',
     use: {
+        launchOptions: {args: ['--use-fake-device-for-media-stream']},
         baseURL, headless: true, locale: 'ja-JP', viewport: {width: 1540, height: 1000},
         actionTimeout: 20_000, navigationTimeout: 45_000, trace: 'off', screenshot: 'off', video: 'off'
     }
