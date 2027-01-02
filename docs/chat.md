@@ -58,6 +58,8 @@ GitHub Pages のデプロイ成功後に `verify-chat` が公開サイトの `bu
 
 共有機能の確認後、同じ2画面で WebRTC の候補を独立に検査します。Chromium の入力を仮想デバイスに限定し、公開元のオリジンにだけカメラ権限を付与します。実際のカメラは開きません。`WebRTC candidate check` の `direct` は直接接続のホスト候補数、`mdns` は `.local` の候補数です。チャットが動いていても、片側で `direct` が0件なら検査は失敗します。この検査では端末間の WebRTC 接続は行いません。診断に招待リンク、部屋の識別子、メッセージ内容、IP アドレス、SDP は含めません。
 
+直接接続候補の判定は `node --test test/e2e/pages-chat/direct-candidates.test.cts` で単独でも確認できます。両端に直接候補があれば mDNS 候補が混在しても成功し、片側でも mDNS 候補しかない場合は失敗します。この単体テストも `npm run test:e2e:infrastructure` に含まれます。
+
 公開版と同じコミットで手元から実行する場合は次のコマンドを使います。公開中継に接続するので、通常の単体テストには含めません。
 
 ```sh

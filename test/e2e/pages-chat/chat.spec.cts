@@ -1,5 +1,7 @@
 import type {APIRequestContext, Locator, Page} from '@playwright/test';
+import type {CandidateChecks} from './direct-candidates.cts';
 import type {CheckRelay, Relay} from './relay-health.cts';
+const {checkDirectCandidates}: CandidateChecks = require('./direct-candidates.cts');
 const {checkRelay}: {checkRelay: CheckRelay} = require('./relay-health.cts');
 const {test: base, expect}: typeof import('@playwright/test') = require('@playwright/test');
 const {readFile} = require('node:fs/promises');
@@ -218,9 +220,9 @@ test('published chat connects two editors and shares links, reactions and files'
     await test.step('Check direct ICE candidates independently of the chat relay', async () => {
         const origin = new URL(baseURL!).origin;
         const [host, visitor] = await Promise.all([page, guest].map(peer => gatherCandidates(peer, origin)));
-        console.log('WebRTC candidate check', JSON.stringify({host, guest: visitor}));
-        expect(host.direct, 'Host needs a direct host candidate').toBeGreaterThan(0);
-        expect(visitor.direct, 'Guest needs a direct host candidate').toBeGreaterThan(0);
+        const candidates = {host, guest: visitor};
+        console.log('WebRTC candidate check', JSON.stringify(candidates));
+        checkDirectCandidates(candidates);
     });
     await checkDeployment(request);
     expect(pageErrors, 'Uncaught exceptions in the two editors').toBe(0);
