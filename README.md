@@ -300,7 +300,7 @@ Everything below is on by default. Add the parameter to Plus Editor URL and relo
 | `twPlusDockview=0` | Open embedded documents in the earlier modal instead of Dockview tabs |
 | `twPlusLocalGit=0` | Hide the Local Git panel |
 | `twPlusExtensionLoader=0` | Turn off the Plus extension loader and its approval UI |
-| `twPlusCoCreation=0` | Leave out of the Panels menu the panel for two people in the same room to make one project together ([details, in Japanese](docs/co-creation.md)) |
+| `twPlusCoCreation=0` | Leave out of the Panels menu the panel for two to five people in the same room to make one project together ([details, in Japanese](docs/co-creation.md)) |
 
 ## How Plus Editor is built
 

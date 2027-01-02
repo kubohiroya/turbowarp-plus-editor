@@ -55,7 +55,7 @@ export function readStartupFeatureFlags({
         // Saving writes the screen of the project into its SB3 or project folder; files saved earlier still open as saved.
         saveWorkspace: saveWorkspace === null || saveWorkspace === '1',
         newProjectSb3Format: projectToolsEnabled && newProjectSb3Format === '1',
-        // Only adds an entry to the Panels menu; nothing connects until the two people choose to (#1073).
+        // Only adds an entry to the Panels menu; nothing connects until the people choose to (#1073).
         coCreation: coCreation === null || coCreation === '1'
     });
 }
