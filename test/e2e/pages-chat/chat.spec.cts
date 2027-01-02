@@ -46,6 +46,22 @@ function observeRelay(page: Page) {
     return status;
 }
 
+type Relay = Record<'host' | 'guest', ReturnType<typeof observeRelay>>;
+
+function checkRelay(relay: Relay, atAdmission?: Relay) {
+    for (const side of ['host', 'guest'] as const) {
+        const peer = relay[side];
+        const label = `${side} WebSocket ${atAdmission ? 'before leaving' : 'after admission'}`;
+        expect(peer.state, `${label}: state`).toBe('open');
+        expect(peer.attempts, `${label}: connection attempts`).toBe(1);
+        expect(peer.errors, `${label}: errors`).toBe(0);
+        // Frame totals vary with heartbeats and attachment chunking.
+        for (const direction of ['sent', 'received'] as const) {
+            expect(peer[direction], `${label}: frames ${direction}`).toBeGreaterThan(atAdmission?.[side][direction] ?? 0);
+        }
+    }
+}
+
 // Chat uses WebSockets. This independent browser check never exchanges SDP or sends chat data.
 async function gatherCandidates(page: Page, origin: string) {
     await page.context().grantPermissions(['camera'], {origin});
@@ -90,12 +106,12 @@ async function leave(page: Page) {
 }
 
 // Fixture teardown gets its own timeout even if a step times out. Leave the host last.
-const test = base.extend<{guest: Page}>({
-    guest: async ({browser, page}, use) => {
+const test = base.extend<{session: {guest: Page; relay: Relay}}>({
+    session: async ({browser, page}, use) => {
         const guest = await browser.newPage();
         const relay = {host: observeRelay(page), guest: observeRelay(guest)};
         try {
-            await use(guest);
+            await use({guest, relay});
         } finally {
             console.log('Chat WebSocket relay', JSON.stringify(relay));
             try {
@@ -161,7 +177,8 @@ async function share(sender: Page, receiver: Page, name: string, mimeType: strin
     expect(buffer.equals(await readFile(await download.path()))).toBe(true);
 }
 
-test('published chat connects two editors and shares links, reactions and files', async ({page, guest, request, baseURL}) => {
+test('published chat connects two editors and shares links, reactions and files', async ({page, session, request, baseURL}) => {
+    const {guest, relay} = session;
     // Only the read-only metadata check may retry while the Pages CDN catches up.
     await expect(() => checkDeployment(request)).toPass({timeout: 60_000, intervals: [3000, 5000]});
     console.log('Verified Pages revision and locked chat packages:', process.env.E2E_EXPECT_SITE_REVISION);
@@ -169,6 +186,8 @@ test('published chat connects two editors and shares links, reactions and files'
     for (const peer of [page, guest]) peer.on('pageerror', () => pageErrors++);
     await test.step('Create an encrypted room, invite and admit a second profile', () =>
         join(page, guest, new URL('editor.html', baseURL).href));
+    checkRelay(relay);
+    const atAdmission = structuredClone(relay);
 
     await test.step('Link HTTP and HTTPS on both sides and open a new tab', async () => {
         const https = new URL('build-info.json', baseURL).href;
@@ -219,4 +238,5 @@ test('published chat connects two editors and shares links, reactions and files'
     });
     await checkDeployment(request);
     expect(pageErrors, 'Uncaught exceptions in the two editors').toBe(0);
+    checkRelay(relay, atAdmission);
 });
