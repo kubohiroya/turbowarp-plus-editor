@@ -26,6 +26,12 @@ Web 版と同じ部屋で話せます。Desktop 版から送る招待リンク�
 
 中継サーバーの `ALLOWED_ORIGINS` には、Desktop 版のオリジン `tw-editor://.` も必要です。別ウィンドウは、Desktop 側の `chat` の別窓が有効なときに使えます。
 
+## 作品のブロックから使う中継
+
+共同編集のチャットとは別に、作品用の専用中継を用意する。設定手順は [Plus Editor Chat](https://github.com/kubohiroya/turbowarp-plus-editor-chat/blob/main/README.ja.md) を参照。未配備の場合は `config/chat-relay.json` の `projectOrigin` を `null` のままにする。共同編集の中継には接続しない。
+
+配備と検証が終わったら、専用 HTTPS オリジンをパスや末尾のスラッシュなしで指定して再ビルドする。`TW_PLUS_PROJECT_CHAT_RELAY_ORIGIN` の指定が優先され、空文字は無効化を意味する。プレビューには `http://127.0.0.1:8964` も使える。作品用だけを切り戻すには、環境変数を外し、`projectOrigin` を `null` に戻して再ビルドする。
+
 ## 切り戻し
 
 `origin` を `null` に戻してビルドし直すと、項目も接続もなくなります。作品には影響しません。
