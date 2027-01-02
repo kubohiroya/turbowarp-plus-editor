@@ -22,6 +22,65 @@ async function checkDeployment(request: APIRequestContext) {
     }
 }
 
+// Only count frames for the collaboration relay. The socket URL identifies the room.
+function observeRelay(page: Page) {
+    const origin = require('../../../config/chat-relay.json').origin.replace(/^https:/, 'wss:');
+    const status = {state: 'idle', attempts: 0, sent: 0, received: 0, errors: 0};
+    page.on('websocket', socket => {
+        const url = new URL(socket.url());
+        if (url.origin !== origin || !url.pathname.startsWith('/v1/rooms/')) return;
+        const attempt = ++status.attempts;
+        status.state = 'connecting';
+        const count = (direction: 'sent' | 'received') => {
+            if (attempt !== status.attempts) return;
+            status.state = 'open';
+            status[direction]++;
+        };
+        socket.on('framesent', () => count('sent'));
+        socket.on('framereceived', () => count('received'));
+        socket.on('socketerror', () => status.errors++);
+        socket.on('close', () => {
+            if (attempt === status.attempts) status.state = 'closed';
+        });
+    });
+    return status;
+}
+
+// Chat uses WebSockets. This independent browser check never exchanges SDP or sends chat data.
+async function gatherCandidates(page: Page, origin: string) {
+    await page.context().grantPermissions(['camera'], {origin});
+    try {
+        return await page.evaluate(async () => {
+            const peer = new RTCPeerConnection({iceServers: []});
+            let direct = 0;
+            let mdns = 0;
+            let timer: number | undefined;
+            try {
+                const complete = new Promise<void>(resolve => {
+                    timer = window.setTimeout(resolve, 10_000);
+                    peer.onicecandidate = ({candidate}) => {
+                        if (!candidate) return resolve();
+                        if (candidate.type !== 'host' || !candidate.address) return;
+                        if (candidate.address.endsWith('.local')) mdns++;
+                        else direct++;
+                    };
+                });
+                peer.createDataChannel('candidate-check');
+                await peer.setLocalDescription(await peer.createOffer());
+                await complete;
+                return {gathering: peer.iceGatheringState, direct, mdns};
+            } finally {
+                window.clearTimeout(timer);
+                peer.close();
+            }
+        });
+    } catch {
+        return {gathering: 'error', direct: 0, mdns: 0};
+    } finally {
+        await page.context().clearPermissions();
+    }
+}
+
 async function leave(page: Page) {
     const exit = button(page, '退出');
     if (!await exit.isVisible()) return;
@@ -34,9 +93,11 @@ async function leave(page: Page) {
 const test = base.extend<{guest: Page}>({
     guest: async ({browser, page}, use) => {
         const guest = await browser.newPage();
+        const relay = {host: observeRelay(page), guest: observeRelay(guest)};
         try {
             await use(guest);
         } finally {
+            console.log('Chat WebSocket relay', JSON.stringify(relay));
             try {
                 await leave(guest);
                 if (await field(page).isVisible()) {
@@ -148,6 +209,13 @@ test('published chat connects two editors and shares links, reactions and files'
         });
         await share(guest, page, 'preview.png', 'image/png', Buffer.from(png, 'base64'));
         await share(page, guest, 'test.txt', 'text/plain', Buffer.from('Plus Editor 共有テスト\n'));
+    });
+    await test.step('Check direct ICE candidates independently of the chat relay', async () => {
+        const origin = new URL(baseURL!).origin;
+        const [host, visitor] = await Promise.all([page, guest].map(peer => gatherCandidates(peer, origin)));
+        console.log('WebRTC candidate check', JSON.stringify({host, guest: visitor}));
+        expect(host.direct, 'Host needs a direct host candidate').toBeGreaterThan(0);
+        expect(visitor.direct, 'Guest needs a direct host candidate').toBeGreaterThan(0);
     });
     await checkDeployment(request);
     expect(pageErrors, 'Uncaught exceptions in the two editors').toBe(0);
