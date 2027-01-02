@@ -92,21 +92,23 @@ if (cloudflareGit && ![bffOrigin, proxyOrigin].every(value => {
     return url && url.protocol === 'https:' && url.origin === value;
 })) throw new Error('Cloudflare Git requires both exact HTTPS origins');
 // The relay of the chat panel. Without one the Panels menu does not offer the chat. A local relay can be named for a preview.
-const chatRelay = process.env.TW_PLUS_CHAT_RELAY_ORIGIN || rootRequire('./config/chat-relay.json').origin;
+const relayConfig = rootRequire('./config/chat-relay.json');
+const chatRelay = process.env.TW_PLUS_CHAT_RELAY_ORIGIN || relayConfig.origin;
 if (chatRelay && !(URL.parse(chatRelay)?.origin === chatRelay && /^(https:|http:\/\/127\.0\.0\.1(:|$))/.test(chatRelay))) {
     throw new Error('The chat relay requires an exact HTTPS origin');
 }
 // Project consent and invitations must never address the collaboration service.
-const projectRelay = process.env.TW_PLUS_PROJECT_CHAT_RELAY_ORIGIN;
+const projectRelay = process.env.TW_PLUS_PROJECT_CHAT_RELAY_ORIGIN ?? relayConfig.projectOrigin;
+if (projectRelay != null && typeof projectRelay !== 'string') throw new Error('Invalid project relay origin');
 if (projectRelay && (URL.parse(projectRelay)?.origin !== projectRelay ||
     !/^(https:|http:\/\/127\.0\.0\.1(:|$))/.test(projectRelay) ||
-    URL.parse(projectRelay)?.host === URL.parse(chatRelay)?.host)) {
+    URL.parse(projectRelay)?.hostname.endsWith('.') || URL.parse(projectRelay)?.host === URL.parse(chatRelay)?.host)) {
     throw new Error('Project chat requires a separate, exact HTTPS origin or loopback preview');
 }
 config.plugins.push(new (hostRequire('webpack').DefinePlugin)({
     __TW_PLUS_PROJECT_CHAT_RELAY__: JSON.stringify(projectRelay ? projectRelay.replace(/^http/, 'ws') : null),
     __TW_PLUS_CHAT_RELAY__: JSON.stringify(chatRelay ? chatRelay.replace(/^http/, 'ws') : null),
-    __TW_PLUS_CHAT_INVITATION_PAGE__: JSON.stringify(rootRequire('./config/chat-relay.json').invitationPage),
+    __TW_PLUS_CHAT_INVITATION_PAGE__: JSON.stringify(relayConfig.invitationPage),
     __TW_PLUS_EDITOR_VERSION__: JSON.stringify(rootRequire('./package.json').version),
     __TW_PLUS_LOCAL_CATALOG__: JSON.stringify(localCatalog),
     __TW_PLUS_GIT_CLOUDFLARE__: JSON.stringify(cloudflareGit),
